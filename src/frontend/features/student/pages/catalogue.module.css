@@ -38,32 +38,6 @@
   line-height: 1.6;
 }
 
-/* Hidden until redundant JSX is removed */
-
-.eyebrow,
-.totalCard {
-  display: none;
-}
-
-.totalIcon {
-  display: grid;
-  width: 44px;
-  height: 44px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 11px;
-  background: var(--secondary);
-  color: var(--on-secondary);
-}
-
-.totalLabel {
-  display: block;
-  color: var(--text-muted);
-  font-size: 11px;
-}
-
-/* ==================== Filters ==================== */
-
 .filters {
   min-width: 0;
   padding: 14px 16px;
@@ -299,12 +273,6 @@
   background: var(--surface);
 }
 
-.testCard:hover,
-.testCard:focus-within {
-  border-color: var(--brand-accent);
-  background: var(--surface-hover);
-}
-
 .cardHeading {
   display: flex;
   min-width: 0;
@@ -503,6 +471,9 @@
 
 .catalogue .primaryButton {
   font-size: 13px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--primary) 94%, black);
+  border-color: color-mix(in srgb, var(--primary) 94%, black);
 }
 
 .catalogue .primaryButton:hover {
@@ -791,13 +762,7 @@
   :global([data-theme-ready="true"])
     .catalogue
     :is(
-      .eyebrow,
       .hero p,
-      .totalCard,
-      .totalIcon,
-      .totalLabel,
-      .totalCard strong,
-      .totalCard small,
       .filters,
       .filterTabs,
       .tabButton,

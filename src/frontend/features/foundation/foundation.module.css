@@ -633,7 +633,7 @@
     --surface-hover: light-dark(#eaf0eb, #435154);
 
     --text: light-dark(#26332f, #e3e9e6);
-    --text-muted: light-dark(#5e6d66, #bdc9c4);
+    --text-muted: light-dark(#5e6d66, #cbd5d0);
 
     --primary: light-dark(#376c5c, #a9c8bb);
     --on-primary: light-dark(#ffffff, #24312e);
@@ -644,7 +644,7 @@
 
     --brand-accent: light-dark(#376c5c, #a9c8bb);
 
-    --border: light-dark(#d7dfd9, #52615f);
+    --border: light-dark(#d7dfd9, #60716d);
     --control-border: light-dark(#778780, #879d96);
   }
 }
