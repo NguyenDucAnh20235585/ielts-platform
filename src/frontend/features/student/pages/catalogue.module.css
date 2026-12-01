@@ -255,12 +255,6 @@
   line-height: 1.8;
 }
 
-.catalogueGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
-}
-
 /* ==================== Test card ==================== */
 
 .testCard {
@@ -628,21 +622,9 @@
   }
 }
 
-@media (min-width: 1280px) {
-  .catalogueGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 900px) {
   .filterControls {
     grid-template-columns: minmax(0, 1fr) 210px;
-  }
-}
-
-@media (max-width: 700px) {
-  .catalogueGrid {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
