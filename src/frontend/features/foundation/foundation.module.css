@@ -627,7 +627,7 @@
 /* Quiet Reading v0.2 — Soft Slate prototype */
 
 @supports (color: light-dark(#fff, #000)) {
-  .page:has([data-quiet-catalogue="true"]) {
+  .page:has([data-quiet-catalogue="true"], [data-quiet-detail="true"]) {
     --background: light-dark(#f3f5f2, #30393b);
     --surface: light-dark(#fcfdfb, #394548);
     --surface-hover: light-dark(#eaf0eb, #435154);
@@ -651,10 +651,10 @@
 
 /* Typography prototype — Catalogue only */
 
-.page:has([data-quiet-catalogue="true"]) {
+.page:has([data-quiet-catalogue="true"], [data-quiet-detail="true"]) {
   font-family: "Segoe UI", system-ui, Arial, sans-serif;
 }
 
-.page:has([data-quiet-catalogue="true"]) main {
+.page:has([data-quiet-catalogue="true"], [data-quiet-detail="true"]) main {
   font-family: inherit;
 }

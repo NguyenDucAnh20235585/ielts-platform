@@ -39,7 +39,7 @@ export function TestDetailPage({ testId, initialMode = null }: { testId: string;
   }
   return (
     <StudentThemeShell user={user} onLogout={logout}>
-      <div className={s.detail}>
+      <div className={s.detail} data-quiet-detail="true">
         <nav className={s.breadcrumb} aria-label="Đường dẫn">
           <ol>
             <li><Link href="/student/tests"><AppIcon name="library" width="16" height="16" />Thư viện đề</Link></li>
