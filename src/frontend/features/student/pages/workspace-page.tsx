@@ -95,7 +95,7 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
     <StudentThemeStatus headingAs="h1" error title="Chưa thể mở bài làm" description={attempt.error ?? "Nội dung bài chưa sẵn sàng."} onRetry={attempt.reload} />
   </StudentThemeShell>;
   const saveLabel = { saved: attempt.savedAt ? "Đã lưu lúc " + dateLabel(attempt.savedAt, true) : "Chưa có thay đổi", saving: "Đang lưu…", pending: "Chờ đồng bộ", offline: "Mất kết nối · lưu trên thiết bị", error: "Lưu chưa thành công" }[attempt.saveState];
-  return <FoundationTheme><div className={[s.workspace, listening ? s.listeningWorkspace : ""].join(" ")}>
+  return <FoundationTheme><div className={[s.workspace, listening ? s.listeningWorkspace : ""].join(" ")} data-quiet-workspace="true">
     <a className={foundation.skipLink} href="#noi-dung-bai-lam">Chuyển đến nội dung làm bài</a>
     <header className={s.workspaceHeader}>
       <div className={s.workspaceBrand}>

@@ -627,8 +627,12 @@
 /* Quiet Reading v0.2 — Soft Slate prototype */
 
 @supports (color: light-dark(#fff, #000)) {
-  .page:has([data-quiet-catalogue="true"], [data-quiet-detail="true"]) {
-    --background: light-dark(#f3f5f2, #30393b);
+  .page:has(
+    [data-quiet-catalogue="true"],
+    [data-quiet-detail="true"],
+    [data-quiet-workspace="true"]
+  ) {
+    --background: light-dark(#f3f5f2, #293234);
     --surface: light-dark(#fcfdfb, #394548);
     --surface-hover: light-dark(#eaf0eb, #435154);
 
@@ -646,15 +650,26 @@
 
     --border: light-dark(#d7dfd9, #60716d);
     --control-border: light-dark(#778780, #879d96);
+    --warning: light-dark(#805715, #dfc28b);
+    --warning-surface: light-dark(#f8eedb, #514535);
   }
 }
 
-/* Typography prototype — Catalogue only */
+/* Soft Slate typography scope */
 
-.page:has([data-quiet-catalogue="true"], [data-quiet-detail="true"]) {
+.page:has(
+  [data-quiet-catalogue="true"],
+  [data-quiet-detail="true"],
+  [data-quiet-workspace="true"]
+) {
   font-family: "Segoe UI", system-ui, Arial, sans-serif;
 }
 
-.page:has([data-quiet-catalogue="true"], [data-quiet-detail="true"]) main {
+.page:has(
+    [data-quiet-catalogue="true"],
+    [data-quiet-detail="true"],
+    [data-quiet-workspace="true"]
+  )
+  main {
   font-family: inherit;
 }
