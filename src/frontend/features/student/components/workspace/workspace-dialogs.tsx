@@ -46,7 +46,7 @@ export function NavigatorDialog({
   return <>
     <dialog className={[s.modal, s.navigatorModal].join(" ")} ref={navigatorDialog} aria-labelledby="navigator-title" onCancel={() => setNavigatorOpen(false)} onClose={() => setNavigatorOpen(false)}>
       <div className={`${s.modalHeader} mb-4 flex items-center justify-between gap-4`}><h2 id="navigator-title">Bảng câu hỏi</h2><button type="button" className={s.iconButton} aria-label="Đóng bảng câu hỏi" onClick={() => setNavigatorOpen(false)}><AppIcon name="close" /></button></div>
-      {sections.map((item) => <div key={item.id}><h3>{listening ? "Section" : "Passage"} {item.order_no}</h3><div className="flex flex-wrap gap-[10px] p-[6px]"><QuestionButtons questions={item.question_groups.flatMap((group) => group.questions)} answers={attempt.answers} flags={attempt.flags} current={activeQuestion} onGo={(question) => goTo(item, question)} /></div></div>)}
+      {sections.map((item) => <div key={item.id}><h3>{listening ? "Section" : "Passage"} {item.order_no}</h3><div className="flex flex-wrap gap-[10px] p-[6px]"><QuestionButtons variant={listening ? "listening" : "reading-dialog"} questions={item.question_groups.flatMap((group) => group.questions)} answers={attempt.answers} flags={attempt.flags} current={activeQuestion} onGo={(question) => goTo(item, question)} /></div></div>)}
     </dialog>
   </>;
 }

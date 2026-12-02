@@ -19,7 +19,7 @@
   cursor: not-allowed;
   opacity: 0.55;
 }
-.workspace :is(button, a, input, select):focus-visible {
+.workspace :is(button, a, input, select):where(:not([data-workspace-local-focus])):focus-visible {
   outline: 3px solid var(--brand-accent);
   outline-offset: 4px;
 }
@@ -106,93 +106,6 @@
 .textButton:hover:not(:disabled) {
   background: var(--surface-hover);
   color: var(--brand-accent);
-}
-
-.workspaceTabs {
-  display: flex;
-  min-height: 64px;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 22px;
-  padding: 8px 28px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-}
-.skillLabel {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 8px;
-  color: var(--text);
-  font-family: inherit;
-  font-size: 17px;
-  font-weight: 600;
-}
-.skillLabel svg {
-  color: var(--primary);
-}
-.sectionTabs {
-  gap: 8px;
-  padding: 6px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--control-border) var(--surface);
-}
-.sectionTabs button {
-  min-height: 38px;
-  flex-shrink: 0;
-  padding: 7px 12px;
-  border: 1px solid var(--control-border);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: 13px;
-  line-height: 1.5;
-  white-space: nowrap;
-  font-weight: 500;
-}
-.sectionTabs button:hover {
-  border-color: var(--brand-accent);
-  background: var(--surface-hover);
-  color: var(--brand-accent);
-}
-.sectionTabs .sectionTabActive {
-  border-color: var(--primary);
-  background: var(--secondary);
-  color: var(--on-secondary);
-  font-weight: 600;
-}
-.sectionProgress {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 5px;
-  color: var(--text-muted);
-  font-size: 12px;
-  white-space: nowrap;
-  line-height: 1.5;
-  font-weight: 500;
-}
-.sectionProgress strong {
-  color: var(--text);
-  font-weight: 600;
-}
-.progressTrack {
-  display: block;
-  width: 70px;
-  height: 5px;
-  overflow: hidden;
-  margin-left: 6px;
-  border-radius: 6px;
-  background: var(--secondary);
-}
-.progressTrack > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--primary);
-}
-.mobilePaneTabs {
-  display: none;
 }
 
 .workspaceBody {
@@ -701,171 +614,6 @@
   border-color: var(--brand-accent);
 }
 
-.questionNavigator {
-  display: flex;
-  min-height: 96px;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 22px;
-  padding: 12px 28px max(12px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-}
-.navigatorSummary {
-  display: flex;
-  flex-shrink: 0;
-  flex-direction: column;
-  gap: 2px;
-  padding-right: 22px;
-  border-right: 1px solid var(--border);
-}
-.navigatorSummary > strong {
-  color: var(--primary);
-  font-size: 23px;
-  font-weight: 600;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.navigatorSummary > strong > span {
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.5;
-}
-.navigatorSummary > span {
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.5;
-  font-weight: 500;
-}
-.navigatorCenter {
-  min-width: 0;
-  flex: 1;
-}
-.navigatorLegend {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 0 5px 4px;
-  color: var(--text-muted);
-  font-size: 11px;
-  line-height: 1.5;
-  font-weight: 400;
-}
-.navigatorLegend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  white-space: nowrap;
-}
-.navigatorLegend i {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
-}
-.navigatorLegend svg {
-  color: var(--warning);
-}
-.answeredDot {
-  border: 1px solid var(--primary);
-  background: var(--secondary);
-}
-.unansweredDot {
-  border: 1px solid var(--control-border);
-  background: var(--surface);
-}
-.currentDot {
-  border: 1px solid var(--primary);
-  background: var(--primary);
-}
-.navigatorNumbers {
-  gap: 7px;
-  padding: 7px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--control-border) var(--surface);
-}
-.numberButton {
-  position: relative;
-  display: grid;
-  min-width: 34px;
-  height: 34px;
-  flex-shrink: 0;
-  place-items: center;
-  padding: 0 5px;
-  border: 1px solid var(--control-border);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.4;
-}
-.numberButton:hover {
-  border-color: var(--brand-accent);
-  background: var(--surface-hover);
-  color: var(--brand-accent);
-}
-.numberAnswered {
-  border-color: var(--primary);
-  background: var(--secondary);
-  color: var(--on-secondary);
-}
-.numberCurrent {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--on-primary);
-}
-.numberCurrent:hover {
-  border-color: var(--primary-hover);
-  background: var(--primary-hover);
-  color: var(--on-primary);
-}
-.numberFlagged {
-  border-style: dashed;
-}
-.flagIndicator {
-  position: absolute;
-  top: -7px;
-  right: -6px;
-  display: grid;
-  width: 16px;
-  height: 16px;
-  place-items: center;
-  border: 1px solid var(--primary);
-  border-radius: 50%;
-  background: var(--warning-surface);
-  color: var(--warning);
-  border-color: var(--warning);
-}
-.nextSection,
-.mobileNavigatorButton {
-  display: inline-flex;
-  min-height: 40px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 9px 12px;
-  border: 1px solid var(--control-border);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-.nextSection:hover:not(:disabled),
-.mobileNavigatorButton:hover {
-  border-color: var(--brand-accent);
-  background: var(--surface-hover);
-  color: var(--brand-accent);
-}
-.mobileNavigatorButton {
-  display: none;
-}
-
 .modal {
   width: min(600px, calc(100% - 36px));
   max-height: calc(100dvh - 48px);
@@ -1058,16 +806,6 @@
   }
 }
 @media (max-width: 1200px) {
-  .workspaceTabs {
-    gap: 12px;
-    padding-inline: 20px;
-  }
-  .sectionTabs button > span {
-    display: none;
-  }
-  .sectionProgress .progressTrack {
-    display: none;
-  }
   .workspaceBody {
     gap: 16px;
     padding: 16px 20px;
@@ -1087,29 +825,11 @@
   .booleanChoices {
     grid-template-columns: 1fr;
   }
-
-  .questionNavigator {
-    gap: 16px;
-    padding-inline: 20px;
-  }
-  .navigatorSummary {
-    padding-right: 16px;
-  }
 }
 @media (max-width: 900px) {
 
   .volume {
     display: none;
-  }
-  .navigatorLegend {
-    gap: 10px;
-  }
-  .navigatorLegend > span:last-child {
-    display: none;
-  }
-  .nextSection {
-    padding-inline: 9px;
-    font-size: 11px;
   }
 }
 @media (max-width: 767px) {
@@ -1117,55 +837,6 @@
     gap: 7px;
     padding-inline: 12px;
     font-size: 12px;
-  }
-  .workspaceTabs {
-    min-height: 58px;
-    gap: 8px;
-    padding: 4px 10px;
-  }
-  .skillLabel {
-    display: none;
-  }
-  .sectionTabs {
-    gap: 6px;
-  }
-  .sectionTabs button {
-    min-height: 36px;
-    padding-inline: 9px;
-    font-size: 12px;
-  }
-  .sectionProgress {
-    padding-right: 6px;
-  }
-  .mobilePaneTabs {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 16px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-  }
-  .mobilePaneTabs button {
-    min-height: 36px;
-    flex: 1;
-    padding: 7px 12px;
-    border: 1px solid var(--control-border);
-    border-radius: 7px;
-    background: var(--surface);
-    color: var(--text-muted);
-    font-size: 13px;
-    line-height: 1.5;
-    font-weight: 500;
-  }
-  .mobilePaneTabs button:hover {
-    border-color: var(--brand-accent);
-    background: var(--surface-hover);
-  }
-  .mobilePaneTabs button[aria-pressed="true"] {
-    border-color: var(--primary);
-    background: var(--primary);
-    color: var(--on-primary);
   }
   .workspaceBody {
     display: flex;
@@ -1201,32 +872,6 @@
   .booleanChoices .choiceLabel {
     gap: 5px;
     padding-inline: 6px;
-  }
-  .navigatorCenter {
-    display: none;
-  }
-  .questionNavigator {
-    min-height: 76px;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
-  }
-  .navigatorSummary {
-    padding-right: 0;
-    border-right: 0;
-  }
-  .navigatorSummary > strong {
-    font-size: 20px;
-  }
-
-  .mobileNavigatorButton {
-    display: inline-flex;
-    gap: 6px;
-    font-size: 11px;
-  }
-  .nextSection {
-    min-height: 40px;
-    font-size: 11px;
   }
   .listeningPlayer {
     flex-wrap: wrap;
@@ -1279,19 +924,6 @@
     gap: 9px;
     padding-inline: 12px;
   }
-  .questionNavigator {
-    gap: 8px;
-    padding-inline: 12px;
-  }
-  .mobileNavigatorButton {
-    padding-inline: 8px;
-    font-size: 11px;
-  }
-  .nextSection {
-    gap: 5px;
-    padding-inline: 8px;
-    font-size: 11px;
-  }
 
   .submitStats > div {
     padding: 12px 6px;
@@ -1301,17 +933,6 @@
   }
 }
 @media (max-height: 600px) {
-  .workspaceTabs {
-    min-height: 52px;
-  }
-  .questionNavigator {
-    min-height: 68px;
-    padding-top: 8px;
-    padding-bottom: max(8px, env(safe-area-inset-bottom));
-  }
-  .navigatorLegend {
-    display: none;
-  }
   .listeningPlayer {
     padding-block: 8px;
   }
@@ -1347,55 +968,6 @@
   min-height: 38px;
   padding: 7px 14px;
   border-radius: 5px;
-}
-
-/* Passage tabs */
-
-.workspace:not(.listeningWorkspace) .workspaceTabs {
-  min-height: 44px;
-  gap: 0;
-  padding: 0 20px;
-  background: var(--background);
-}
-
-.workspace:not(.listeningWorkspace) .skillLabel,
-.workspace:not(.listeningWorkspace) .sectionProgress {
-  display: none;
-}
-
-.workspace:not(.listeningWorkspace) .sectionTabs {
-  gap: 8px;
-  padding: 0;
-}
-
-.workspace:not(.listeningWorkspace) .sectionTabs button {
-  min-height: 42px;
-  padding: 8px 16px;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--text-muted);
-}
-
-.workspace:not(.listeningWorkspace) .sectionTabs button > span {
-  display: none;
-}
-
-.workspace:not(.listeningWorkspace) .sectionTabs button:hover {
-  background: var(--surface-hover);
-  color: var(--text);
-}
-
-.workspace:not(.listeningWorkspace) .sectionTabs .sectionTabActive {
-  border-bottom-color: var(--primary);
-  background: transparent;
-  color: var(--primary);
-  font-weight: 600;
-}
-
-.workspace:not(.listeningWorkspace) .sectionTabs button:focus-visible {
-  outline-offset: -3px;
 }
 
 /* Full-height reading surface */
@@ -1666,44 +1238,6 @@
   font-size: inherit;
 }
 
-/* Reading - Navigator states and controls */
-
-.workspace:not(.listeningWorkspace) .numberButton {
-  min-width: 32px;
-  height: 32px;
-  border-radius: 4px;
-  font-size: 13px;
-  font-weight: 500;
-}
-
-.workspace:not(.listeningWorkspace) .numberCurrent {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-  background: var(--surface);
-  color: var(--text);
-}
-
-.workspace:not(.listeningWorkspace) .numberCurrent.numberAnswered {
-  background: var(--secondary);
-  color: var(--on-secondary);
-}
-
-.workspace:not(.listeningWorkspace) .numberButton:hover {
-  background: var(--surface-hover);
-}
-
-.workspace:not(.listeningWorkspace) .numberButton:focus-visible {
-  outline: 3px solid var(--brand-accent);
-  outline-offset: 3px;
-}
-
-.workspace:not(.listeningWorkspace) .nextSection,
-.workspace:not(.listeningWorkspace) .mobileNavigatorButton {
-  min-height: 36px;
-  border-radius: 5px;
-  font-size: 12px;
-}
-
 /* Display settings */
 
 .displaySettings {
@@ -1761,15 +1295,6 @@
 
 @media (max-width: 767px) {
 
-  .workspace:not(.listeningWorkspace) .workspaceTabs {
-    padding: 0 10px;
-  }
-
-  .workspace:not(.listeningWorkspace) .sectionTabs button {
-    min-height: 40px;
-    padding-inline: 12px;
-  }
-
   .workspace:not(.listeningWorkspace) .workspaceBody {
     display: flex;
     gap: 0;
@@ -1798,151 +1323,6 @@
     top: calc(100% + 6px);
     right: 12px;
   }
-}
-
-/* ========================================
-   Reading — Unified Navigator
-   ======================================== */
-
-.workspace:not(.listeningWorkspace) .questionNavigator {
-  min-height: 48px;
-  flex-shrink: 0;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 3px 20px;
-  border-top: 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
-}
-
-/* Only the active passage's question numbers */
-
-.workspace:not(.listeningWorkspace) .navigatorCenter {
-  display: block;
-  min-width: 0;
-  flex: 1;
-  order: 0;
-}
-
-.workspace:not(.listeningWorkspace) .navigatorNumbers {
-  gap: 6px;
-  padding: 7px 5px;
-}
-
-/* Total answered */
-
-.workspace:not(.listeningWorkspace) .navigatorSummary {
-  order: 1;
-  flex-shrink: 0;
-  gap: 0;
-  padding: 0;
-  border: 0;
-}
-
-.workspace:not(.listeningWorkspace) .navigatorSummary > strong {
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.workspace:not(.listeningWorkspace) .navigatorSummary > span {
-  font-size: 11px;
-  color: var(--text-muted);
-}
-
-/* Remove redundant navigation */
-
-.workspace:not(.listeningWorkspace)
-  :is(.navigatorLegend, .nextSection, .mobileNavigatorButton) {
-  display: none;
-}
-
-/* ========================================
-   Question states
-   ======================================== */
-
-/* Unanswered */
-
-.workspace:not(.listeningWorkspace) .navigatorNumbers .numberButton {
-  position: relative;
-  width: 32px;
-  min-width: 32px;
-  height: 32px;
-  border: 1px solid var(--control-border);
-  border-radius: 4px;
-  outline: none;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 13px;
-  font-weight: 500;
-}
-
-/* Answered */
-
-.workspace:not(.listeningWorkspace)
-  .navigatorNumbers
-  .numberButton.numberAnswered {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--on-primary);
-  font-weight: 600;
-}
-
-/* Current question */
-
-.workspace:not(.listeningWorkspace)
-  .navigatorNumbers
-  .numberButton.numberCurrent {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* Flagged — no dashed border */
-
-.workspace:not(.listeningWorkspace) .navigatorNumbers .numberFlagged {
-  border-style: solid;
-}
-
-/* Small flag indicator */
-
-.workspace:not(.listeningWorkspace) .navigatorNumbers .flagIndicator {
-  position: absolute;
-  top: -2px;
-  right: -2px;
-  display: block;
-  width: 7px;
-  height: 7px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--warning);
-  box-shadow: 0 0 0 2px var(--background);
-}
-
-.workspace:not(.listeningWorkspace) .navigatorNumbers .flagIndicator svg {
-  display: none;
-}
-
-/* Hover and keyboard focus */
-
-.workspace:not(.listeningWorkspace)
-  .navigatorNumbers
-  .numberButton:not(.numberAnswered):hover {
-  background: var(--surface-hover);
-}
-
-.workspace:not(.listeningWorkspace)
-  .navigatorNumbers
-  .numberButton.numberAnswered:hover {
-  background: var(--primary-hover);
-}
-
-.workspace:not(.listeningWorkspace)
-  .navigatorNumbers
-  .numberButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 3px;
 }
 
 /* ========================================
@@ -1982,130 +1362,3 @@
 }
 
 /* Mobile */
-
-@media (max-width: 767px) {
-  .workspace:not(.listeningWorkspace) .questionNavigator {
-    flex-wrap: nowrap;
-    gap: 8px;
-    padding: 3px 10px;
-  }
-
-  .workspace:not(.listeningWorkspace) .navigatorCenter {
-    overflow: hidden;
-  }
-
-}
-
-/* ========================================
-   Reading — Single-row navigation
-   ======================================== */
-
-/* Left: Passage selection */
-
-.workspace:not(.listeningWorkspace) [data-reading-navigation] .workspaceTabs {
-  min-height: 48px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.workspace:not(.listeningWorkspace) [data-reading-navigation] .sectionTabs {
-  gap: 4px;
-  padding: 0;
-}
-
-.workspace:not(.listeningWorkspace) [data-reading-navigation] .sectionTabs button {
-  min-height: 48px;
-  padding: 8px 12px;
-  white-space: nowrap;
-}
-
-/* Right: Questions and total answered */
-
-.workspace:not(.listeningWorkspace) [data-reading-navigation] .questionNavigator {
-  display: flex;
-  min-width: 0;
-  min-height: 48px;
-  align-items: center;
-  justify-content: flex-end;
-  flex-wrap: nowrap;
-  gap: 16px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-
-.workspace:not(.listeningWorkspace) [data-reading-navigation] .navigatorCenter {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-}
-
-/* Question numbers */
-
-.workspace:not(.listeningWorkspace) [data-reading-navigation] .numberButton {
-  flex-shrink: 0;
-  width: 28px;
-  min-width: 28px;
-  height: 30px;
-  font-size: 13px;
-}
-
-/* Total answered: single line */
-
-.workspace:not(.listeningWorkspace) [data-reading-navigation] .navigatorSummary {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  flex-shrink: 0;
-  gap: 6px;
-  padding: 0 0 0 14px;
-  border-left: 1px solid var(--border);
-  white-space: nowrap;
-}
-
-.workspace:not(.listeningWorkspace)
-  [data-reading-navigation]
-  .navigatorSummary
-  > strong {
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.workspace:not(.listeningWorkspace)
-  [data-reading-navigation]
-  .navigatorSummary
-  > span {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-/* Smaller screens: avoid squeezing the controls */
-
-@media (max-width: 1100px) {
-
-  .workspace:not(.listeningWorkspace) [data-reading-navigation] .questionNavigator {
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .workspace:not(.listeningWorkspace) [data-reading-navigation] .navigatorCenter {
-    flex: 1;
-  }
-
-  .workspace:not(.listeningWorkspace) [data-reading-navigation] .navigatorSummary {
-    padding-left: 10px;
-  }
-}
-
-@media (max-width: 767px) {
-  .workspace:not(.listeningWorkspace) [data-reading-navigation] .mobilePaneTabs {
-    padding-inline: 0;
-  }
-
-  .workspace:not(.listeningWorkspace) [data-reading-navigation] .numberButton {
-    width: 34px;
-    min-width: 34px;
-    height: 34px;
-  }
-}
