@@ -29,7 +29,7 @@ export function QuestionsPanel({
         <div className={s.questionsHeading}><div><span className={s.eyebrow}>{listening ? "Section" : "Passage"} {section.order_no}</span><h2>Câu hỏi</h2></div><span className={s.questionCount}>{sectionMarks} câu</span></div>
         {listening && section.instruction && <div className={s.groupInstruction}><Markdown text={section.instruction} classNames={s} /></div>}
         {listening && section.content && <Markdown text={section.content} classNames={s} />}
-        {section.question_groups.map((group) => <section className={s.questionGroup} key={group.id} aria-label={"Nhóm câu " + group.questions.flatMap((q) => q.numbers).join(", ")}>
+        {section.question_groups.map((group) => <section className={listening ? "mb-[26px]" : "mb-5"} key={group.id} aria-label={"Nhóm câu " + group.questions.flatMap((q) => q.numbers).join(", ")}>
           <div className={s.groupInstruction}><Markdown text={group.instruction} classNames={s} />{group.content && <Markdown text={group.content} classNames={s} />}
             {group.options && group.questions.some((q) => q.type.startsWith("MATCHING_")) && <ul className={s.optionBank}>{group.options.map((option) => <li key={option.key}><strong>{option.key}</strong>{option.text}</li>)}</ul>}
           </div>

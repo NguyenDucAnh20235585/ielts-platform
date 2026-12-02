@@ -22,17 +22,18 @@ export function QuestionNavigator({
   listening: boolean;
   setNavigatorOpen: (open: boolean) => void;
 }) {
+  const NavigatorContainer = listening ? "footer" : "div";
   return <>
-    <footer className={s.questionNavigator}>
+    <NavigatorContainer className={s.questionNavigator}>
       <div className={s.navigatorSummary}><strong>{answered}<span> / {data.test_version.question_count}</span></strong><span>Đã trả lời</span></div>
       <div className={s.navigatorCenter}>
         <div className={s.navigatorLegend}><span><i className={s.answeredDot} />Đã trả lời</span><span><i className={s.unansweredDot} />Chưa trả lời</span><span><AppIcon name="flag" width="12" height="12" />Xem lại</span><span><i className={s.currentDot} />Câu hiện tại</span></div>
-        <nav className={s.navigatorNumbers} aria-label="Điều hướng câu hỏi"><QuestionButtons questions={sectionQuestions} answers={attempt.answers} flags={attempt.flags}
+        <nav className={`${s.navigatorNumbers} flex min-w-0 items-center overflow-x-auto`} aria-label="Điều hướng câu hỏi"><QuestionButtons questions={sectionQuestions} answers={attempt.answers} flags={attempt.flags}
         current={activeQuestion ?? sectionQuestions[0]?.id ?? null} onGo={(question) => goTo(section, question)} /></nav>
       </div>
       <button type="button" className={s.mobileNavigatorButton} onClick={() => setNavigatorOpen(true)}><AppIcon name="questions" width="18" height="18" />Bảng câu hỏi</button>
       <button type="button" className={s.nextSection} disabled={sections.indexOf(section) >= sections.length - 1} onClick={() => goTo(sections[sections.indexOf(section) + 1])}>{listening ? "Section" : "Passage"} kế tiếp<AppIcon name="arrow" width="16" height="16" /></button>
-    </footer>
+    </NavigatorContainer>
   </>;
 }
 

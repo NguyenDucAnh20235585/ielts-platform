@@ -20,12 +20,14 @@ import { QuestionsPanel } from "../components/workspace/questions-panel";
 import { QuestionNavigator } from "../components/workspace/question-navigator";
 import { SubmitDialog, NavigatorDialog } from "../components/workspace/workspace-dialogs";
 import { WorkspaceNotice } from "../components/workspace/workspace-notice";
+import { useWorkspaceDisplay, WorkspaceSettings, PanelDivider } from "../components/workspace/workspace-display";
 import s from "./workspace.module.css";
 
 type Cursor = { section: string; question: string | null };
 
 export function WorkspacePage({ attemptId }: { attemptId: string }) {
   const attempt = useAttempt(attemptId);
+  const display = useWorkspaceDisplay();
   const { user, logout } = useStudent();
   const [sectionId, setSectionId] = useState<string | null>(null);
   const [activeQuestion, setActiveQuestion] = useState<string | null>(null);
@@ -102,21 +104,33 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
     <StudentThemeStatus headingAs="h1" error title="Chưa thể mở bài làm" description={attempt.error ?? "Nội dung bài chưa sẵn sàng."} onRetry={attempt.reload} />
   </StudentThemeShell>;
   const saveLabel = { saved: attempt.savedAt ? "Đã lưu lúc " + dateLabel(attempt.savedAt, true) : "Chưa có thay đổi", saving: "Đang lưu…", pending: "Chờ đồng bộ", offline: "Mất kết nối · lưu trên thiết bị", error: "Lưu chưa thành công" }[attempt.saveState];
-  return <FoundationTheme><div className={[s.workspace, listening ? s.listeningWorkspace : ""].join(" ")} data-quiet-workspace="true">
+  const questionNavigator = <QuestionNavigator answered={answered} data={data} sectionQuestions={sectionQuestions} attempt={attempt} activeQuestion={activeQuestion} goTo={goTo} section={section} sections={sections} listening={listening} setNavigatorOpen={setNavigatorOpen} />;
+  return <FoundationTheme><div className={[s.workspace, "flex h-[100dvh] flex-col overflow-hidden", listening ? s.listeningWorkspace : ""].join(" ")} data-quiet-workspace="true" style={listening ? undefined : display.style}>
     <a className={foundation.skipLink} href="#noi-dung-bai-lam">Chuyển đến nội dung làm bài</a>
-    <WorkspaceHeader data={data} attempt={attempt} disabled={disabled} saveLabel={saveLabel} setSubmitOpen={setSubmitOpen} />
-    {(attempt.error || attempt.cacheWarning) && <div className={s.workspaceNotice}><WorkspaceNotice danger={Boolean(attempt.error)}><span>{attempt.error || attempt.cacheWarning}</span>
+    <WorkspaceHeader displaySettings={!listening ? <WorkspaceSettings preferences={display.preferences} onChange={display.update} /> : undefined} data={data} attempt={attempt} disabled={disabled} saveLabel={saveLabel} setSubmitOpen={setSubmitOpen} />
+    {(attempt.error || attempt.cacheWarning) && <div className="shrink-0 px-[28px] pt-[10px] [@media(max-width:767px)]:px-4"><WorkspaceNotice danger={Boolean(attempt.error)}><span>{attempt.error || attempt.cacheWarning}</span>
       <button type="button" className={s.textButton} disabled={attempt.submitting} onClick={() => { if (attempt.expired) void attempt.submit(true); else void attempt.flush().catch(() => {}); }}>{attempt.expired ? "Thử nộp lại" : "Đồng bộ lại"}</button>
     </WorkspaceNotice></div>}
-    {attempt.expired && <div className={s.expiredBanner} role="status">Đã hết thời gian. {attempt.submitting ? "Đang hoàn tất bài làm…" : "Đáp án đã được khóa. Hệ thống đang hoàn tất bài làm."}</div>}
+    {attempt.expired && <div className="shrink-0 border-b border-solid border-[color:var(--danger)] bg-[var(--danger-surface)] px-[28px] py-[10px] text-[13px] font-medium leading-[1.6] text-[color:var(--danger)] [@media(max-width:767px)]:px-4" role="status">Đã hết thời gian. {attempt.submitting ? "Đang hoàn tất bài làm…" : "Đáp án đã được khóa. Hệ thống đang hoàn tất bài làm."}</div>}
     {listening && <ListeningPlayer sections={sections} version={data.test_version} attemptId={attemptId} selectedSection={section.id} disabled={disabled}
       onSection={(id) => { setSectionId(id); setActiveQuestion(null); }} />}
-    <SectionTabs listening={listening} sections={sections} section={section} sectionAnswered={sectionAnswered} sectionMarks={sectionMarks} mobilePane={mobilePane} setMobilePane={setMobilePane} goTo={goTo} />
-    <main id="noi-dung-bai-lam" className={s.workspaceBody} tabIndex={-1}>
+    <div
+      data-reading-navigation=""
+      className={
+        listening
+          ? "contents"
+          : "grid min-w-0 shrink-0 grid-cols-[max-content_minmax(0,1fr)] items-center gap-5 border-b border-solid border-[color:var(--border)] bg-[var(--background)] px-5 [@media(max-width:1100px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:1100px)]:gap-0 [@media(max-width:1100px)]:px-3"
+      }
+    >
+      <SectionTabs answers={attempt.answers} listening={listening} sections={sections} section={section} sectionAnswered={sectionAnswered} sectionMarks={sectionMarks} mobilePane={mobilePane} setMobilePane={setMobilePane} goTo={goTo} />
+      {!listening && questionNavigator}
+    </div>
+    <main id="noi-dung-bai-lam" className={`${s.workspaceBody} min-w-0 min-h-0 overflow-hidden`} tabIndex={-1}>
       <PassagePanel section={section} listening={listening} mobilePane={mobilePane} />
+      {!listening && <PanelDivider ratio={display.preferences.ratio} onChange={(ratio) => display.update({ ratio })} />}
       <QuestionsPanel questionsPane={questionsPane} section={section} listening={listening} mobilePane={mobilePane} sectionMarks={sectionMarks} sectionQuestions={sectionQuestions} activeQuestion={activeQuestion} setActiveQuestion={setActiveQuestion} attempt={attempt} disabled={disabled} />
     </main>
-    <QuestionNavigator answered={answered} data={data} sectionQuestions={sectionQuestions} attempt={attempt} activeQuestion={activeQuestion} goTo={goTo} section={section} sections={sections} listening={listening} setNavigatorOpen={setNavigatorOpen} />
+    {listening && questionNavigator}
     <SubmitDialog submitDialog={submitDialog} setSubmitOpen={setSubmitOpen} answered={answered} flagged={flagged} data={data} attempt={attempt} />
     <NavigatorDialog navigatorDialog={navigatorDialog} setNavigatorOpen={setNavigatorOpen} sections={sections} listening={listening} attempt={attempt} activeQuestion={activeQuestion} goTo={goTo} />
   </div></FoundationTheme>;
