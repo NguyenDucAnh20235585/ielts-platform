@@ -1,6 +1,5 @@
 import { Markdown } from "../markdown";
 import type { StudentSection } from "../../types";
-import s from "../../pages/workspace.module.css";
 
 export function PassagePanel({
   section, listening, mobilePane
@@ -15,7 +14,7 @@ export function PassagePanel({
           mobilePane !== "passage" ? "[@media(max-width:767px)]:hidden" : ""
         ].join(" ")} aria-label="Bài đọc" tabIndex={0}>
         <span className="text-[12px] font-[500] leading-[1.5] tracking-[0px] normal-case text-[color:var(--text-muted)] hidden">Academic Reading · Passage {section.order_no}</span><h2 data-workspace-local-spacing="" className="m-0 mb-[20px] text-[22px] font-[600] leading-[1.4] tracking-[0px] text-[color:var(--text)] [overflow-wrap:anywhere]">{section.title || "Reading Passage " + section.order_no}</h2>
-        <div className="mb-[16px] pb-[12px] border-b border-solid border-[color:var(--border)] text-[color:var(--text)] text-[length:var(--passage-font-size,17px)] not-italic leading-[1.6] font-[400] empty:hidden"><Markdown text={section.instruction} classNames={s} /></div><Markdown text={section.content} passage classNames={s} />
+        <div className="mb-[16px] pb-[12px] border-b border-solid border-[color:var(--border)] text-[color:var(--text)] text-[length:var(--passage-font-size,17px)] not-italic leading-[1.6] font-[400] empty:hidden"><Markdown text={section.instruction} workspace /></div><Markdown text={section.content} passage workspace />
       </section>}
   </>;
 }

@@ -105,7 +105,7 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
   </StudentThemeShell>;
   const saveLabel = { saved: attempt.savedAt ? "Đã lưu lúc " + dateLabel(attempt.savedAt, true) : "Chưa có thay đổi", saving: "Đang lưu…", pending: "Chờ đồng bộ", offline: "Mất kết nối · lưu trên thiết bị", error: "Lưu chưa thành công" }[attempt.saveState];
   const questionNavigator = <QuestionNavigator answered={answered} data={data} sectionQuestions={sectionQuestions} attempt={attempt} activeQuestion={activeQuestion} goTo={goTo} section={section} sections={sections} listening={listening} setNavigatorOpen={setNavigatorOpen} />;
-  return <FoundationTheme><div className={[s.workspace, "flex h-[100dvh] flex-col overflow-hidden", listening ? s.listeningWorkspace : ""].join(" ")} data-quiet-workspace="true" style={listening ? undefined : display.style}>
+  return <FoundationTheme><div className={[s.workspace, "flex h-[100dvh] flex-col overflow-hidden", listening ? s.listeningWorkspace : ""].join(" ")} data-quiet-workspace="true" data-workspace-mode={listening ? "listening" : "reading"} style={listening ? undefined : display.style}>
     <a className={foundation.skipLink} href="#noi-dung-bai-lam">Chuyển đến nội dung làm bài</a>
     <WorkspaceHeader displaySettings={!listening ? <WorkspaceSettings preferences={display.preferences} onChange={display.update} /> : undefined} data={data} attempt={attempt} disabled={disabled} saveLabel={saveLabel} setSubmitOpen={setSubmitOpen} />
     {(attempt.error || attempt.cacheWarning) && <div className="shrink-0 px-[28px] pt-[10px] [@media(max-width:767px)]:px-4"><WorkspaceNotice danger={Boolean(attempt.error)}><span>{attempt.error || attempt.cacheWarning}</span>

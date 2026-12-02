@@ -5,13 +5,38 @@ import type { AnswerValue, StudentQuestion } from "../types";
 import { AppIcon } from "@/frontend/components/ui/icons";
 import { Markdown } from "./markdown";
 import defaultStyles from "../student.module.css";
+import workspaceStyles from "./question-card.workspace.module.css";
 
-export function QuestionCard({ question, value, flagged, current, disabled, onChange, onFlag, onFocus, classNames = defaultStyles }: {
+export function QuestionCard({ question, value, flagged, current, disabled, onChange, onFlag, onFocus, classNames = defaultStyles, workspaceVariant }: {
   question: StudentQuestion; value: AnswerValue | undefined; flagged: boolean; current: boolean; disabled: boolean;
   onChange: (value: AnswerValue) => void; onFlag: () => void; onFocus: () => void;
   classNames?: Record<string, string>;
+  workspaceVariant?: "reading" | "listening";
 }) {
-  const s = classNames;
+  const s: Record<string, string> = workspaceVariant ? {
+    ...workspaceStyles,
+
+    srOnly: "absolute w-px h-px overflow-hidden p-0 border-0 [clip-path:inset(50%)] whitespace-nowrap",
+
+    wordCount: "text-[color:var(--text-muted)] text-[12px] leading-[1.5] font-[400]",
+
+    dangerText: "text-[color:var(--danger)] text-[12px] leading-[1.5] font-[500]",
+
+    questionHeading: "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-[10px]" +
+      (workspaceVariant === "listening"
+        ? " [@media(max-width:380px)]:gap-[7px]"
+        : ""),
+
+    questionActions: "flex min-w-0 flex-wrap items-center justify-between gap-[8px] text-[color:var(--text-muted)] text-[12px] leading-[1.5] font-[400] empty:hidden" +
+      (workspaceVariant === "reading"
+        ? " mt-[4px]"
+        : " mt-[10px]"),
+
+    clearAnswer: "min-h-[32px] ml-auto p-[4px] border-0 rounded-[4px] bg-transparent text-[color:var(--brand-accent)] text-[12px] leading-[1.5] underline-offset-[4px] [&:hover:not(:disabled)]:text-[color:var(--danger)] [&:hover:not(:disabled)]:underline" +
+      (workspaceVariant === "reading"
+        ? " font-[400]"
+        : " font-[500]")
+  } : classNames;
   const id = "question-" + question.id;
   const text = value && "text" in value ? value.text : "";
   const limitOk = withinWordLimit(text, { maxWords: question.config.max_words, allowNumber: question.config.allow_number });
@@ -25,7 +50,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
     <legend className={s.srOnly}>Câu {question.numbers.join("–")}</legend>
     <div className={s.questionHeading}>
       <span className={current ? s.currentQuestionNumber : s.questionNumber}>{question.numbers.join("–")}</span>
-      <div id={"question-label-" + question.id} className={s.questionPrompt}><Markdown text={question.content} classNames={s} /></div>
+      <div id={"question-label-" + question.id} className={s.questionPrompt}><Markdown text={question.content} classNames={s} workspace={Boolean(workspaceVariant)} /></div>
       <button type="button" className={[s.flagButton, flagged ? s.flaggedButton : ""].join(" ")}
         disabled={disabled} aria-label={flagged ? "Bỏ đánh dấu câu " + question.numbers.join("–") : "Đánh dấu xem lại câu " + question.numbers.join("–")}
         aria-pressed={flagged} title={flagged ? "Bỏ đánh dấu xem lại" : "Đánh dấu xem lại"} onClick={onFlag}>
@@ -47,7 +72,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
         const multiple = question.answer_format === "MULTI_CHOICE";
         const checked = multiple ? choices.includes(option.key) : choice === option.key;
         return <label key={option.key} className={[s.choiceLabel, checked ? s.choiceSelected : ""].join(" ")}>
-          <input type={multiple ? "checkbox" : "radio"} name={"answer-" + question.id} checked={checked}
+          <input data-workspace-local-focus={workspaceVariant ? "" : undefined} type={multiple ? "checkbox" : "radio"} name={"answer-" + question.id} checked={checked}
             disabled={disabled || (multiple && !checked && choices.length >= maxChoices)} onChange={() => {
               if (!multiple) { onChange({ choice: option.key }); return; }
               const next = checked ? choices.filter((item) => item !== option.key) : [...choices, option.key];

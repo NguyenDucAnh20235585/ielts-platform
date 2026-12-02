@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import defaultStyles from "../student.module.css";
+import workspaceStyles from "./markdown.workspace.module.css";
 
 function inline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^\x60]+\x60|\[[^\]]+\]\([^\s)]+\))/g);
@@ -12,11 +13,19 @@ function inline(text: string): ReactNode[] {
     return <Fragment key={i}>{part}</Fragment>;
   });
 }
-export function Markdown({ text, passage = false, classNames = defaultStyles }: { text: string | null; passage?: boolean; classNames?: Record<string, string> }) {
+export function Markdown({ text, passage = false, classNames = defaultStyles, workspace = false }: { text: string | null; passage?: boolean; classNames?: Record<string, string>; workspace?: boolean }) {
   if (!text) return null;
-  const s = classNames;
+  const s: Record<string, string> = workspace ? {
+    ...workspaceStyles,
+
+    passageParagraph: "flex items-start gap-[13px] [&>p]:min-w-0 [&>p]:flex-1",
+
+    paragraphLetter: "grid w-[26px] h-[26px] shrink-0 place-items-center mt-[3px] rounded-[6px] bg-[var(--secondary)] text-[color:var(--on-secondary)] text-[13px] font-[600] leading-[1.5]",
+
+    tableScroll: "w-full overflow-x-auto [margin-block:12px]"
+  } : classNames;
   const blocks = text.replace(/\r\n/g, "\n").split(/\n\s*\n/);
-  return <div className={passage ? s.passageText : s.markdown}>
+  return <div data-workspace-markdown={workspace ? "" : undefined} className={passage ? s.passageText : s.markdown}>
     {blocks.map((block, index) => {
       const lines = block.trim().split("\n");
       if (lines.length > 1 && /^\s*\|?\s*:?-{3,}/.test(lines[1])) {

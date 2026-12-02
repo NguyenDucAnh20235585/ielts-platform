@@ -6,7 +6,7 @@ import type { StudentSection, StudentQuestion } from "../../types";
 import type { useAttempt } from "../../state/use-attempt";
 
 type AttemptState = ReturnType<typeof useAttempt>;
-import s from "../../pages/workspace.module.css";
+import markdownStyles from "../markdown.workspace.module.css";
 
 export function QuestionsPanel({
   questionsPane, section, listening, mobilePane,
@@ -35,7 +35,7 @@ export function QuestionsPanel({
   ].join(" ");
 
   const groupInstructionClass = [
-    s.groupInstruction,
+    markdownStyles.groupInstruction,
     "mb-[16px] text-[color:var(--text)] leading-[1.6] font-[400] empty:hidden",
     listening
       ? "p-[18px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--secondary)] text-[length:var(--question-font-size)]"
@@ -48,10 +48,10 @@ export function QuestionsPanel({
           "flex items-center justify-between gap-[14px]",
           listening ? "mb-[20px] py-[4px] [@media(max-width:767px)]:mb-[16px] [@media(max-width:767px)]:pt-[2px]" : "absolute w-px h-px overflow-hidden m-0 p-0 [clip-path:inset(50%)]"
         ].join(" ")}><div><span className="block text-[12px] font-[500] leading-[1.5] tracking-[0px] normal-case text-[color:var(--text-muted)]">{listening ? "Section" : "Passage"} {section.order_no}</span><h2 data-workspace-local-spacing="" className="mt-[3px] text-[20px] font-[600] leading-[1.4] tracking-[-0.4px] text-[color:var(--text)]">Câu hỏi</h2></div><span className="shrink-0 px-[10px] py-[5px] border border-solid border-[color:var(--border)] rounded-[6px] bg-[var(--surface)] text-[color:var(--text-muted)] text-[12px] leading-[1.5] font-[500]">{sectionMarks} câu</span></div>
-        {listening && section.instruction && <div className={groupInstructionClass}><Markdown text={section.instruction} classNames={s} /></div>}
-        {listening && section.content && <Markdown text={section.content} classNames={s} />}
+        {listening && section.instruction && <div className={groupInstructionClass}><Markdown text={section.instruction} workspace /></div>}
+        {listening && section.content && <Markdown text={section.content} workspace />}
         {section.question_groups.map((group) => <section className={listening ? "mb-[26px]" : "mb-5"} key={group.id} aria-label={"Nhóm câu " + group.questions.flatMap((q) => q.numbers).join(", ")}>
-          <div className={groupInstructionClass}><Markdown text={group.instruction} classNames={s} />{group.content && <Markdown text={group.content} classNames={s} />}
+          <div className={groupInstructionClass}><Markdown text={group.instruction} workspace />{group.content && <Markdown text={group.content} workspace />}
             {group.options && group.questions.some((q) => q.type.startsWith("MATCHING_")) && <ul className="grid gap-[8px] mt-[14px] mx-0 mb-0 p-0 list-none">{group.options.map((option) => <li
               key={option.key}
               className={[
@@ -67,7 +67,7 @@ export function QuestionsPanel({
             listening ? "rounded-[9px]" : "rounded-[3px]"
           ].join(" ")} src={group.image.url} alt="Hình minh họa của nhóm câu hỏi"
             width={0} height={0} unoptimized loading="eager" style={{ width: "auto", height: "auto" }} />}
-          {group.questions.map((question) => <QuestionCard key={question.id} question={question} value={attempt.answers[question.id]} classNames={s}
+          {group.questions.map((question) => <QuestionCard key={question.id} question={question} value={attempt.answers[question.id]} workspaceVariant={listening ? "listening" : "reading"}
             flagged={Boolean(attempt.flags[question.id])} current={(activeQuestion ?? sectionQuestions[0]?.id) === question.id} disabled={disabled}
             onChange={(value) => attempt.changeAnswer(question.id, value)} onFlag={() => attempt.toggleFlag(question.id)} onFocus={() => setActiveQuestion(question.id)} />)}
         </section>)}
