@@ -8,7 +8,6 @@ import {
   type PointerEvent
 } from "react";
 
-import s from "../../pages/workspace.module.css";
 
 type DisplayPreferences = {
   passageSize: number;
@@ -149,9 +148,9 @@ export function WorkspaceSettings({
   }, []);
 
   return (
-    <details ref={details} className={s.displaySettings}>
+    <details ref={details} className="group/settings relative shrink-0 [@media(max-width:767px)]:static">
       <summary
-        className={s.settingsTrigger}
+        className="grid size-9 cursor-pointer list-none place-items-center rounded-[5px] text-[color:var(--text)] [&::-webkit-details-marker]:hidden hover:bg-[var(--surface-hover)] group-open/settings:bg-[var(--surface-hover)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--primary)]"
         aria-label="Cài đặt hiển thị"
         title="Cài đặt hiển thị"
       >
@@ -170,8 +169,8 @@ export function WorkspaceSettings({
         </svg>
       </summary>
 
-      <div className={s.settingsPanel}>
-        <h2>Cài đặt hiển thị</h2>
+      <div className="absolute top-[calc(100%_+_10px)] right-0 z-30 grid w-[min(290px,calc(100vw_-_24px))] gap-5 rounded-lg border border-solid border-[color:var(--control-border)] bg-[var(--surface)] p-[18px] text-[color:var(--text)] [@media(max-width:767px)]:top-[calc(100%_+_6px)] [@media(max-width:767px)]:right-3">
+        <h2 className="text-[17px] font-semibold leading-[1.4]">Cài đặt hiển thị</h2>
 
         <label className="grid gap-[10px]">
           <span className="flex justify-between gap-3 text-[13px]">
@@ -215,7 +214,7 @@ export function WorkspaceSettings({
 
         <button
           type="button"
-          className={s.secondaryButton}
+          className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-solid border-[color:var(--control-border)] bg-[var(--surface)] px-4 py-[10px] text-sm font-semibold leading-[1.5] text-[color:var(--text)] enabled:hover:border-[color:var(--brand-accent)] enabled:hover:bg-[var(--surface-hover)]"
           onClick={() => onChange(DEFAULT_DISPLAY)}
         >
           Khôi phục mặc định
@@ -252,7 +251,7 @@ export function PanelDivider({
 
   return (
     <div
-      className={s.panelDivider}
+      className="group/divider relative grid h-full w-3 cursor-col-resize touch-none select-none place-items-center bg-[var(--background)] before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-[var(--border)] before:content-[''] hover:bg-[var(--secondary)] active:bg-[var(--secondary)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--primary)] [@media(max-width:767px)]:hidden"
       role="separator"
       tabIndex={0}
       aria-label="Điều chỉnh chiều rộng bài đọc và câu hỏi"
@@ -291,7 +290,7 @@ export function PanelDivider({
         onChange(targets[event.key]);
       }}
     >
-      <span aria-hidden="true" />
+      <span aria-hidden="true" className="relative h-[38px] w-1 rounded-[3px] bg-[var(--control-border)] group-hover/divider:bg-[var(--primary)] group-active/divider:bg-[var(--primary)] group-focus-visible/divider:bg-[var(--primary)]" />
     </div>
   );
 }

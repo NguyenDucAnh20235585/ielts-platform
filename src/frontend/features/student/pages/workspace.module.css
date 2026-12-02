@@ -9,7 +9,7 @@
   font-weight: 400;
   --question-font-size: 15px;
 }
-.workspace :is(h1, h2, h3, p) {
+.workspace :is(h1, h2, h3, p):where(:not([data-workspace-local-spacing])) {
   margin: 0;
 }
 .workspace svg {
@@ -32,63 +32,6 @@
   border: 0;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-.iconButton {
-  display: inline-grid;
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  place-items: center;
-  padding: 0;
-  border: 1px solid var(--control-border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-}
-.iconButton:hover:not(:disabled) {
-  border-color: var(--brand-accent);
-  background: var(--surface-hover);
-  color: var(--brand-accent);
-}
-.workspace .primaryButton {
-  display: inline-flex;
-  min-height: 42px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 10px 16px;
-  border: 1px solid var(--primary);
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--primary) 94%, black);
-  color: var(--on-primary);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.5;
-  border-color: color-mix(in srgb, var(--primary) 94%, black);
-}
-.primaryButton:hover:not(:disabled) {
-  border-color: var(--primary-hover);
-  background: var(--primary-hover);
-}
-.secondaryButton {
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border: 1px solid var(--control-border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-.secondaryButton:hover:not(:disabled) {
-  border-color: var(--brand-accent);
-  background: var(--surface-hover);
 }
 .textButton {
   min-height: 32px;
@@ -614,72 +557,6 @@
   border-color: var(--brand-accent);
 }
 
-.modal {
-  width: min(600px, calc(100% - 36px));
-  max-height: calc(100dvh - 48px);
-  overflow-y: auto;
-  margin: auto;
-  padding: 28px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  scrollbar-width: thin;
-  scrollbar-color: var(--control-border) var(--surface);
-}
-.modal::backdrop {
-  background: color-mix(in srgb, var(--text) 24%, transparent);
-  backdrop-filter: blur(4px);
-}
-
-.modalHeader h2 {
-  color: var(--text);
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.4px;
-  line-height: 1.4;
-}
-.modal > p {
-  color: var(--text-muted);
-  font-size: 15px;
-  line-height: 1.6;
-  font-weight: 400;
-}
-
-.submitStats > div {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  padding: 16px 8px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--background);
-  text-align: center;
-}
-.submitStats strong {
-  color: var(--primary);
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-.submitStats span {
-  color: var(--text-muted);
-  font-size: 12px;
-  line-height: 1.5;
-  font-weight: 400;
-}
-
-.navigatorModal h3 {
-  margin: 22px 0 12px;
-  color: var(--text);
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-
 .listeningWorkspace .workspaceBody {
   display: flex;
   justify-content: center;
@@ -833,11 +710,6 @@
   }
 }
 @media (max-width: 767px) {
-  .workspace .primaryButton {
-    gap: 7px;
-    padding-inline: 12px;
-    font-size: 12px;
-  }
   .workspaceBody {
     display: flex;
     gap: 0;
@@ -894,16 +766,9 @@
   .workspace > .audioError {
     padding-inline: 16px;
   }
-  .modal {
-    padding: 22px;
-  }
 
 }
 @media (max-width: 380px) {
-  .workspace .primaryButton {
-    padding-inline: 10px;
-    font-size: 12px;
-  }
   .questionHeading {
     gap: 7px;
   }
@@ -924,13 +789,6 @@
     gap: 9px;
     padding-inline: 12px;
   }
-
-  .submitStats > div {
-    padding: 12px 6px;
-  }
-  .submitStats strong {
-    font-size: 24px;
-  }
 }
 @media (max-height: 600px) {
   .listeningPlayer {
@@ -949,26 +807,6 @@
 /* ========================================
    Reading Workspace — Layout v1.0
    ======================================== */
-
-/* Header */
-
-.workspace:not(.listeningWorkspace) .iconButton {
-  width: 36px;
-  height: 36px;
-  border-color: transparent;
-  background: transparent;
-  border-radius: 5px;
-}
-
-.workspace:not(.listeningWorkspace) .iconButton:hover:not(:disabled) {
-  background: var(--surface-hover);
-}
-
-.workspace:not(.listeningWorkspace) .primaryButton {
-  min-height: 38px;
-  padding: 7px 14px;
-  border-radius: 5px;
-}
 
 /* Full-height reading surface */
 
@@ -1022,53 +860,6 @@
   padding-bottom: 12px;
   font-size: var(--passage-font-size, 17px);
   line-height: 1.6;
-}
-
-/* Resizable divider */
-
-.panelDivider {
-  position: relative;
-  display: grid;
-  width: 12px;
-  height: 100%;
-  place-items: center;
-  background: var(--background);
-  cursor: col-resize;
-  touch-action: none;
-  user-select: none;
-}
-
-.panelDivider::before {
-  position: absolute;
-  inset-block: 0;
-  left: 50%;
-  width: 1px;
-  background: var(--border);
-  content: "";
-}
-
-.panelDivider > span {
-  position: relative;
-  width: 4px;
-  height: 38px;
-  border-radius: 3px;
-  background: var(--control-border);
-}
-
-.panelDivider:hover,
-.panelDivider:active {
-  background: var(--secondary);
-}
-
-.panelDivider:hover > span,
-.panelDivider:focus-visible > span,
-.panelDivider:active > span {
-  background: var(--primary);
-}
-
-.panelDivider:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
 }
 
 /* Questions */
@@ -1238,59 +1029,6 @@
   font-size: inherit;
 }
 
-/* Display settings */
-
-.displaySettings {
-  position: relative;
-  flex-shrink: 0;
-}
-
-.settingsTrigger {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border-radius: 5px;
-  color: var(--text);
-  cursor: pointer;
-  list-style: none;
-}
-
-.settingsTrigger::-webkit-details-marker {
-  display: none;
-}
-
-.settingsTrigger:hover,
-.displaySettings[open] .settingsTrigger {
-  background: var(--surface-hover);
-}
-
-.settingsTrigger:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-.settingsPanel {
-  position: absolute;
-  z-index: 30;
-  top: calc(100% + 10px);
-  right: 0;
-  display: grid;
-  width: min(290px, calc(100vw - 24px));
-  gap: 20px;
-  padding: 18px;
-  border: 1px solid var(--control-border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-}
-
-.settingsPanel h2 {
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
 /* Mobile */
 
 @media (max-width: 767px) {
@@ -1307,21 +1045,8 @@
     padding: 16px 18px;
   }
 
-  .panelDivider {
-    display: none;
-  }
-
   .workspace:not(.listeningWorkspace) .choiceLabel {
     min-height: 44px;
-  }
-
-  .displaySettings {
-    position: static;
-  }
-
-  .settingsPanel {
-    top: calc(100% + 6px);
-    right: 12px;
   }
 }
 
