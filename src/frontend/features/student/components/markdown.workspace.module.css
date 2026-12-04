@@ -1,95 +1,11 @@
-.passageText {
-  color: var(--text);
-  font-size: var(--passage-font-size);
-  line-height: 1.8;
-  overflow-wrap: anywhere;
-  font-weight: 400;
-}
-.passageText p {
-  margin: 0 0 24px;
-}
-.passageText strong {
-  font-weight: 600;
-}
 .groupInstruction > .markdown + .markdown {
   margin-top: 12px;
 }
 .groupInstruction strong {
   font-weight: 600;
 }
-.markdown {
-  font-size: inherit;
-  overflow-wrap: anywhere;
-}
-.markdown p {
-  margin: 0 0 10px;
-  line-height: inherit;
-}
-.markdown p:last-child {
-  margin-bottom: 0;
-}
-.markdown h3,
-.passageText h3 {
-  margin: 10px 0;
-  font-size: 17px;
-  font-weight: 600;
-  line-height: 1.5;
-}
-.markdown ul,
-.passageText ul {
-  margin: 10px 0;
-  padding-left: 22px;
-  list-style: disc;
-}
-.markdown li,
-.passageText li {
-  margin-bottom: 5px;
-}
 :global([data-quiet-workspace="true"]) :is(.markdown, .passageText) a {
   color: var(--brand-accent);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.markdown code,
-.passageText code {
-  padding: 2px 5px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--surface-hover);
-  color: var(--text);
-  font-size: 0.9em;
-}
-.contentTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: inherit;
-  line-height: 1.6;
-  font-weight: 400;
-}
-.contentTable th,
-.contentTable td {
-  padding: 10px 12px;
-  border: 1px solid var(--control-border);
-  background: var(--surface);
-  color: var(--text);
-  text-align: left;
-  vertical-align: top;
-}
-.contentTable th {
-  background: var(--surface-hover);
-  font-weight: 600;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .passageText {
-  font-size: var(--passage-font-size, 17px);
-  font-weight: 400;
-  line-height: 1.8;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .passageText p {
-  margin-bottom: 20px;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .contentTable {
-  font-size: inherit;
 }

@@ -1,60 +1,8 @@
-.questionCard {
-  min-width: 0;
-  padding: 20px;
-  margin: 0 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  background: var(--surface);
-}
 .questionCurrent {
   border-color: var(--primary);
 }
-.questionNumber,
-.currentQuestionNumber {
-  display: grid;
-  min-width: 28px;
-  min-height: 28px;
-  flex-shrink: 0;
-  place-items: center;
-  padding: 3px 5px;
-  border-radius: 6px;
-  background: var(--secondary);
-  color: var(--on-secondary);
-  font-size: var(--question-font-size);
-  font-weight: 600;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-.currentQuestionNumber {
-  background: var(--primary);
-  color: var(--on-primary);
-}
-.questionPrompt {
-  padding-top: 2px;
-  color: var(--text);
-  font-size: var(--question-font-size);
-  font-weight: 400;
-  line-height: 1.6;
-}
 .questionPrompt :global([data-workspace-markdown]) p {
   line-height: 1.6;
-}
-.flagButton {
-  display: inline-flex;
-  min-width: 34px;
-  min-height: 34px;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 6px;
-  border: 1px solid var(--control-border);
-  border-radius: 7px;
-  background: var(--surface);
-  color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1.5;
-  white-space: nowrap;
 }
 .flagButton:hover:not(:disabled) {
   border-color: var(--brand-accent);
@@ -69,47 +17,9 @@
 .flaggedButton svg {
   fill: currentColor;
 }
-.answerChoices {
-  display: grid;
-  gap: 9px;
-  margin-top: 18px;
-}
-.booleanChoices {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 18px;
-}
-.choiceLabel {
-  display: flex;
-  min-width: 0;
-  min-height: 44px;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 11px 12px;
-  border: 1px solid var(--control-border);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--question-font-size);
-  line-height: 1.6;
-  cursor: pointer;
-  font-weight: 400;
-}
 .choiceLabel:hover:not(:has(input:disabled)) {
   border-color: var(--brand-accent);
   background: var(--surface-hover);
-}
-.choiceLabel input {
-  width: 16px;
-  height: 16px;
-  flex-shrink: 0;
-  margin: 3px 0 0;
-  accent-color: var(--primary);
-}
-.choiceLabel > span {
-  min-width: 0;
-  overflow-wrap: anywhere;
 }
 .choiceLabel:has(input:disabled) {
   cursor: not-allowed;
@@ -130,39 +40,6 @@
 .choiceSelected:has(input:disabled) {
   opacity: 0.85;
 }
-.booleanChoices .choiceLabel {
-  align-items: center;
-  gap: 7px;
-  padding: 10px 8px;
-  font-size: var(--question-font-size);
-  line-height: 1.6;
-  font-weight: 400;
-}
-.booleanChoices input {
-  width: 15px;
-  height: 15px;
-  margin: 0;
-}
-.textAnswer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 9px;
-  margin: 16px 0 0 38px;
-}
-.textAnswer input {
-  width: min(100%, 350px);
-  min-width: 0;
-  min-height: 44px;
-  padding: 10px 13px;
-  border: 1px solid var(--control-border);
-  border-radius: 8px;
-  background: var(--background);
-  color: var(--text);
-  font-size: var(--question-font-size);
-  font-weight: 400;
-  line-height: 1.5;
-}
 .textAnswer input::placeholder {
   color: var(--text-muted);
   opacity: 1;
@@ -181,108 +58,11 @@
   background: var(--danger-surface);
   color: var(--danger);
 }
-.matchingSelect {
-  width: calc(100% - 38px);
-  min-width: 0;
-  min-height: 44px;
-  margin: 16px 0 0 38px;
-  padding: 10px 12px;
-  border: 1px solid var(--control-border);
-  border-radius: 8px;
-  background: var(--background);
-  color: var(--text);
-  font-size: var(--question-font-size);
-  line-height: 1.5;
-  font-weight: 400;
-}
 .matchingSelect:focus {
   border-color: var(--brand-accent);
 }
-@media (max-width: 1200px) {
-  .questionCard {
-    padding: 17px;
-  }
-  .flaggedButton span {
-    display: none;
-  }
-  .booleanChoices {
-    grid-template-columns: 1fr;
-  }
-}
-@media (max-width: 767px) {
-
-  .questionCard {
-    padding: 16px;
-  }
-  .booleanChoices {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .booleanChoices .choiceLabel {
-    gap: 5px;
-    padding-inline: 6px;
-  }
-
-}
-@media (max-width: 380px) {
-  .questionCard {
-    padding: 14px;
-  }
-  .textAnswer {
-    margin-left: 0;
-  }
-  .matchingSelect {
-    width: 100%;
-    margin-left: 0;
-  }
-  .booleanChoices {
-    grid-template-columns: 1fr;
-  }
-  .booleanChoices .choiceLabel {
-    gap: 9px;
-    padding-inline: 12px;
-  }
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .questionCard {
-  min-width: 0;
-  margin: 0 0 6px;
-  padding: 16px 0;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  border-radius: 0;
-  background: transparent;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .questionPrompt {
-  padding-top: 3px;
-  font-size: var(--question-font-size, 15px);
-  font-weight: 400;
-  line-height: 1.6;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"])
-  :is(.questionNumber, .currentQuestionNumber) {
-  min-width: 24px;
-  min-height: 28px;
-  padding: 2px 3px;
-  border-radius: 3px;
-  background: transparent;
-  color: var(--text);
-  font-size: var(--question-font-size, 15px);
-  font-weight: 600;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .currentQuestionNumber {
-  background: var(--secondary);
-  color: var(--primary);
-}
 
 :global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .flagButton {
-  min-width: 32px;
-  min-height: 32px;
-  padding: 5px;
-  border: 0;
-  border-radius: 4px;
   background: transparent;
 }
 
@@ -294,37 +74,6 @@
   color: var(--warning);
 }
 
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .flaggedButton span {
-  display: none;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) :is(.answerChoices, .booleanChoices) {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-  margin: 10px 0 0 34px;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .choiceLabel,
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .booleanChoices .choiceLabel {
-  min-height: 36px;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: var(--text);
-  font-size: var(--question-font-size, 15px);
-  font-weight: 400;
-  line-height: 1.6;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .choiceLabel input {
-  width: 17px;
-  height: 17px;
-  margin: 4px 0 0;
-}
-
 :global([data-quiet-workspace="true"][data-workspace-mode="reading"])
   .choiceLabel:hover:not(:has(input:disabled)) {
   background: var(--surface-hover);
@@ -333,26 +82,4 @@
 :global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .choiceSelected {
   background: var(--secondary);
   color: var(--text);
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .textAnswer input,
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .matchingSelect {
-  font-size: var(--question-font-size, 15px);
-  border-radius: 5px;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .textAnswer {
-  margin-left: 34px;
-}
-
-:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .matchingSelect {
-  width: calc(100% - 34px);
-  margin-left: 34px;
-}
-
-@media (max-width: 767px) {
-
-  :global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .choiceLabel {
-    min-height: 44px;
-  }
 }
