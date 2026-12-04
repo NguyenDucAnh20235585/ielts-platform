@@ -1,0 +1,76 @@
+import Image from "next/image";
+import type { RefObject } from "react";
+import { Markdown } from "../markdown";
+import { QuestionCard } from "../question-card";
+import type { StudentSection, StudentQuestion } from "../../types";
+import type { useAttempt } from "../../state/use-attempt";
+
+type AttemptState = ReturnType<typeof useAttempt>;
+import markdownStyles from "../markdown.workspace.module.css";
+
+export function QuestionsPanel({
+  questionsPane, section, listening, mobilePane,
+  sectionMarks, sectionQuestions, activeQuestion,
+  setActiveQuestion, attempt, disabled
+}: {
+  questionsPane: RefObject<HTMLDivElement | null>;
+  section: StudentSection;
+  listening: boolean;
+  mobilePane: "passage" | "questions";
+  sectionMarks: number;
+  sectionQuestions: StudentQuestion[];
+  activeQuestion: string | null;
+  setActiveQuestion: (id: string) => void;
+  attempt: Pick<AttemptState, "answers" | "flags" | "changeAnswer" | "toggleFlag">;
+  disabled: boolean;
+}) {
+  const paneClass = [
+    "min-w-0 min-h-0 overflow-y-auto [overscroll-behavior-y:contain] [scrollbar-width:thin] [scroll-padding-block:12px] focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:-4px]",
+    listening
+      ? "w-[min(980px,100%)] px-[8px] pt-0 pb-[20px] [scrollbar-color:var(--control-border)_var(--background)] text-[length:var(--question-font-size)] leading-[1.6] font-[400] [@media(min-width:1600px)]:px-[12px] [@media(max-width:1200px)_and_(width>767px)]:px-[5px] [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[6px] [@media(max-width:767px)]:pb-[16px]"
+      : "w-auto border-0 rounded-none bg-[var(--surface)] px-[28px] py-[24px] [scrollbar-color:var(--control-border)_var(--surface)] [@media(max-width:767px)]:w-full [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[18px] [@media(max-width:767px)]:py-[16px] text-[length:var(--question-font-size,15px)] leading-[1.6] font-[400]",
+    !listening && mobilePane !== "questions"
+      ? "[@media(max-width:767px)]:hidden"
+      : ""
+  ].join(" ");
+
+  const groupInstructionClass = [
+    markdownStyles.groupInstruction,
+    "mb-[16px] text-[color:var(--text)] leading-[1.6] font-[400] empty:hidden",
+    listening
+      ? "p-[18px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--secondary)] text-[length:var(--question-font-size)]"
+      : "pt-0 px-0 pb-[12px] border-0 border-b border-solid border-[color:var(--border)] rounded-none bg-transparent text-[length:var(--question-font-size,15px)]"
+  ].join(" ");
+
+  return <>
+    <div ref={questionsPane} className={paneClass} aria-label="Câu hỏi" role="region" tabIndex={0}>
+        <div className={[
+          "flex items-center justify-between gap-[14px]",
+          listening ? "mb-[20px] py-[4px] [@media(max-width:767px)]:mb-[16px] [@media(max-width:767px)]:pt-[2px]" : "absolute w-px h-px overflow-hidden m-0 p-0 [clip-path:inset(50%)]"
+        ].join(" ")}><div><span className="block text-[12px] font-[500] leading-[1.5] tracking-[0px] normal-case text-[color:var(--text-muted)]">{listening ? "Section" : "Passage"} {section.order_no}</span><h2 data-workspace-local-spacing="" className="mt-[3px] text-[20px] font-[600] leading-[1.4] tracking-[-0.4px] text-[color:var(--text)]">Câu hỏi</h2></div><span className="shrink-0 px-[10px] py-[5px] border border-solid border-[color:var(--border)] rounded-[6px] bg-[var(--surface)] text-[color:var(--text-muted)] text-[12px] leading-[1.5] font-[500]">{sectionMarks} câu</span></div>
+        {listening && section.instruction && <div className={groupInstructionClass}><Markdown text={section.instruction} workspace /></div>}
+        {listening && section.content && <Markdown text={section.content} workspace />}
+        {section.question_groups.map((group) => <section className={listening ? "mb-[26px]" : "mb-5"} key={group.id} aria-label={"Nhóm câu " + group.questions.flatMap((q) => q.numbers).join(", ")}>
+          <div className={groupInstructionClass}><Markdown text={group.instruction} workspace />{group.content && <Markdown text={group.content} workspace />}
+            {group.options && group.questions.some((q) => q.type.startsWith("MATCHING_")) && <ul className="grid gap-[8px] mt-[14px] mx-0 mb-0 p-0 list-none">{group.options.map((option) => <li
+              key={option.key}
+              className={[
+                "flex items-baseline gap-[12px] rounded-[6px] text-[color:var(--text)] leading-[1.6] font-[400]",
+                listening
+                  ? "px-[12px] py-[10px] border border-solid border-[color:var(--border)] bg-[var(--surface)] text-[length:var(--question-font-size)]"
+                  : "px-0 py-[5px] border-0 bg-transparent text-[length:var(--question-font-size,15px)]"
+              ].join(" ")}
+            ><strong className="min-w-[20px] text-[color:var(--primary)]">{option.key}</strong>{option.text}</li>)}</ul>}
+          </div>
+          {group.image && <Image className={[
+            "block max-w-full max-h-[460px] object-contain mt-[14px] mx-auto mb-[20px] border border-solid border-[color:var(--border)]",
+            listening ? "rounded-[9px]" : "rounded-[3px]"
+          ].join(" ")} src={group.image.url} alt="Hình minh họa của nhóm câu hỏi"
+            width={0} height={0} unoptimized loading="eager" style={{ width: "auto", height: "auto" }} />}
+          {group.questions.map((question) => <QuestionCard key={question.id} question={question} value={attempt.answers[question.id]} workspaceVariant={listening ? "listening" : "reading"}
+            flagged={Boolean(attempt.flags[question.id])} current={(activeQuestion ?? sectionQuestions[0]?.id) === question.id} disabled={disabled}
+            onChange={(value) => attempt.changeAnswer(question.id, value)} onFlag={() => attempt.toggleFlag(question.id)} onFocus={() => setActiveQuestion(question.id)} />)}
+        </section>)}
+      </div>
+  </>;
+}

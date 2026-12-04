@@ -64,7 +64,7 @@ export function FoundationTheme({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className={styles.page}
+      className={`${styles.page} flex flex-col bg-[var(--background)] text-[color:var(--text)] [-webkit-font-smoothing:antialiased]`}
       data-theme={theme ?? "system"}
       data-theme-ready={theme ? "true" : undefined}
     >
@@ -82,13 +82,13 @@ export function FoundationThemeToggle() {
   return (
     <button
       type="button"
-      className={styles.themeToggle}
+      className="grid size-[40px] shrink-0 place-items-center p-0 border border-solid border-[color:var(--control-border)] rounded-[6px] bg-[var(--secondary)] text-[color:var(--on-secondary)] [&:hover]:border-[color:var(--brand-accent)] [&:hover]:bg-[var(--surface-hover)] [&:hover]:text-[color:var(--brand-accent)] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease,transform_180ms_ease]"
       onClick={toggleTheme}
       aria-label={label}
       title={label}
     >
-      <FoundationIcon name="sun" className={styles.themeSun} width="20" height="20" />
-      <FoundationIcon name="moon" className={styles.themeMoon} width="20" height="20" />
+      <FoundationIcon name="sun" className="[display:var(--theme-sun-display)]" width="20" height="20" />
+      <FoundationIcon name="moon" className="[display:var(--theme-moon-display)]" width="20" height="20" />
     </button>
   );
 }
