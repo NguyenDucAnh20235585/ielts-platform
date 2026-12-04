@@ -8,7 +8,7 @@ import { FoundationFooter } from "@/frontend/features/foundation/foundation-foot
 import FoundationIcon from "@/frontend/features/foundation/foundation-icons";
 import { FoundationHeader } from "@/frontend/features/foundation/foundation-interactions";
 import { FoundationTheme } from "@/frontend/features/foundation/foundation-theme";
-import foundation from "@/frontend/features/foundation/foundation.module.css";
+import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { errorText } from "../api";
 import s from "./auth.module.css";
 
@@ -101,12 +101,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   }
   return (
     <FoundationTheme>
-      <a className={foundation.skipLink} href="#noi-dung-tai-khoan">Chuyển đến nội dung chính</a>
+      <a className={foundationClasses.skipLink} href="#noi-dung-tai-khoan">Chuyển đến nội dung chính</a>
       <FoundationHeader accountAction={mode === "login" ? "register" : "login"} />
 
       <main id="noi-dung-tai-khoan" className={s.main} tabIndex={-1}>
-        <span className={`${foundation.corner} ${foundation.cornerTop}`} aria-hidden="true" />
-        <span className={`${foundation.corner} ${foundation.cornerBottom}`} aria-hidden="true" />
+        <span className={`${foundationClasses.corner} ${foundationClasses.cornerTop}`} aria-hidden="true" />
+        <span className={`${foundationClasses.corner} ${foundationClasses.cornerBottom}`} aria-hidden="true" />
 
         <section className={s.card} aria-labelledby="auth-heading">
           <div className={s.cardHeader}>

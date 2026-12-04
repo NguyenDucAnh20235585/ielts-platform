@@ -4,6 +4,7 @@ import { FoundationFooter } from "./foundation-footer";
 import { FoundationHeader } from "./foundation-interactions";
 import { FoundationTheme } from "./foundation-theme";
 import styles from "./foundation.module.css";
+import { foundationClasses } from "./foundation-primitives";
 
 const skills = [
   { name: "Reading", icon: "book", type: "READING" },
@@ -13,14 +14,14 @@ const skills = [
 export default function FoundationPage() {
   return (
     <FoundationTheme>
-      <a className={styles.skipLink} href="#noi-dung-chinh">
+      <a className={foundationClasses.skipLink} href="#noi-dung-chinh">
         Chuyển đến nội dung chính
       </a>
       <FoundationHeader />
 
       <main id="noi-dung-chinh" className={styles.main}>
-        <span className={`${styles.corner} ${styles.cornerTop}`} aria-hidden="true" />
-        <span className={`${styles.corner} ${styles.cornerBottom}`} aria-hidden="true" />
+        <span className={`${foundationClasses.corner} ${foundationClasses.cornerTop}`} aria-hidden="true" />
+        <span className={`${foundationClasses.corner} ${foundationClasses.cornerBottom}`} aria-hidden="true" />
 
         <div className={styles.dashboard}>
           <div className={styles.heading}>

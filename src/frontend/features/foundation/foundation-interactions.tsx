@@ -5,6 +5,7 @@ import { useRef } from "react";
 import FoundationIcon from "./foundation-icons";
 import { FoundationThemeToggle } from "./foundation-theme";
 import styles from "./foundation.module.css";
+import { foundationClasses } from "./foundation-primitives";
 
 export function FoundationHeader({ accountAction = "login" }: { accountAction?: "login" | "register" }) {
   const aboutDialog = useRef<HTMLDialogElement>(null);
@@ -12,8 +13,8 @@ export function FoundationHeader({ accountAction = "login" }: { accountAction?: 
 
   return (
     <header className="relative z-[1] shrink-0 [border-bottom:1px_solid_var(--border)] bg-[var(--surface)] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease,transform_180ms_ease]">
-      <div className={`${styles.container} flex min-h-[72px] items-center justify-between gap-[24px] [@media(max-width:900px)_and_(width>600px)]:min-h-[62px] [@media(max-width:600px)]:min-h-[60px] [@media(max-width:600px)_and_(width>380px)]:gap-[12px] [@media(max-width:380px)]:flex-wrap [@media(max-width:380px)]:justify-center [@media(max-width:380px)]:gap-x-[18px] [@media(max-width:380px)]:gap-y-[10px] [@media(max-width:380px)]:py-[12px]`}>
-        <Link href="/" className={styles.brand} aria-label="Ms Chau’s IELTS — Trang chủ">
+      <div className={`${foundationClasses.container} flex min-h-[72px] items-center justify-between gap-[24px] [@media(max-width:900px)_and_(width>600px)]:min-h-[62px] [@media(max-width:600px)]:min-h-[60px] [@media(max-width:600px)_and_(width>380px)]:gap-[12px] [@media(max-width:380px)]:flex-wrap [@media(max-width:380px)]:justify-center [@media(max-width:380px)]:gap-x-[18px] [@media(max-width:380px)]:gap-y-[10px] [@media(max-width:380px)]:py-[12px]`}>
+        <Link href="/" className={foundationClasses.brand} aria-label="Ms Chau’s IELTS — Trang chủ">
           Ms Chau’s IELTS
         </Link>
 

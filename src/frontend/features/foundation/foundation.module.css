@@ -99,40 +99,8 @@
   outline-offset: 5px;
 }
 
-.container {
-  width: min(1280px, calc(100% - 112px));
-  margin-inline: auto;
-}
-
 .page .skipLink {
-  position: fixed;
-  z-index: 10;
-  top: 12px;
-  left: 16px;
-  padding: 12px 18px;
-  border-radius: 6px;
-  background: var(--primary);
   color: var(--on-primary);
-  transform: translateY(-180%);
-}
-.skipLink:focus {
-  transform: translateY(0);
-}
-.brand {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 16px;
-  font-family: var(--serif);
-  font-size: 23px;
-  font-weight: 700;
-  letter-spacing: -0.8px;
-}
-.brand::before {
-  width: 3px;
-  height: 28px;
-  background: var(--primary);
-  content: "";
 }
 .page .loginButton {
   color: var(--on-primary);
@@ -146,33 +114,6 @@
   overflow: clip;
   place-items: center;
   padding: clamp(40px, 7vh, 72px) 56px;
-}
-.corner {
-  position: absolute;
-  z-index: -1;
-  width: clamp(260px, 29vw, 450px);
-  aspect-ratio: 1;
-  border: 1px solid var(--secondary);
-  border-radius: 50%;
-  opacity: 0.6;
-  pointer-events: none;
-}
-.corner::after {
-  position: absolute;
-  inset: 14px;
-  border-radius: inherit;
-  background: var(--secondary);
-  content: "";
-}
-.cornerTop {
-  top: 0;
-  left: 0;
-  transform: translate(-67%, -65%);
-}
-.cornerBottom {
-  right: 0;
-  bottom: 0;
-  transform: translate(54%, 49%);
 }
 .dashboard {
   width: min(1080px, 100%);
@@ -278,13 +219,6 @@
 }
 
 @media (max-width: 900px) {
-  .container {
-    width: calc(100% - 64px);
-  }
-  .brand {
-    gap: 12px;
-    font-size: 20px;
-  }
   .main {
     padding-inline: 48px;
   }
@@ -307,17 +241,6 @@
 }
 
 @media (max-width: 600px) {
-  .container {
-    width: calc(100% - 36px);
-  }
-  .brand {
-    gap: 9px;
-    font-size: 17px;
-  }
-  .brand::before {
-    width: 2px;
-    height: 24px;
-  }
   .main {
     padding: 48px 24px 56px;
   }
@@ -370,9 +293,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .page[data-theme-ready="true"],
   .page[data-theme-ready="true"]
-    :is(.skillCard, .skillIcon, .skillArrow, .loginButton, .aboutDialog, .contactLink, .underline, .corner, .heading p),
-  .page[data-theme-ready="true"] .brand::before,
-  .page[data-theme-ready="true"] .corner::after {
+    :is(.skillCard, .skillIcon, .skillArrow, .loginButton, .aboutDialog, .contactLink, .underline, .heading p) {
     transition:
       background-color 180ms ease,
       border-color 180ms ease,

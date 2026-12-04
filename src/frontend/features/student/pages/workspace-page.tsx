@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { FoundationTheme } from "@/frontend/features/foundation/foundation-theme";
-import foundation from "@/frontend/features/foundation/foundation.module.css";
+import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { useAttempt } from "../state/use-attempt";
 import { useStudent } from "../state/student-context";
 import { StudentThemeShell, StudentThemeStatus } from "../components/student-theme-shell";
@@ -106,7 +106,7 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
   const saveLabel = { saved: attempt.savedAt ? "Đã lưu lúc " + dateLabel(attempt.savedAt, true) : "Chưa có thay đổi", saving: "Đang lưu…", pending: "Chờ đồng bộ", offline: "Mất kết nối · lưu trên thiết bị", error: "Lưu chưa thành công" }[attempt.saveState];
   const questionNavigator = <QuestionNavigator answered={answered} data={data} sectionQuestions={sectionQuestions} attempt={attempt} activeQuestion={activeQuestion} goTo={goTo} section={section} sections={sections} listening={listening} setNavigatorOpen={setNavigatorOpen} />;
   return <FoundationTheme><div className={[s.workspace, "flex h-[100dvh] min-h-[460px] flex-col overflow-hidden bg-[var(--background)] text-[color:var(--text)] [font-family:Segoe_UI,system-ui,Arial,sans-serif] text-[15px] leading-[1.6] font-[400] [--passage-font-size:17px] [--question-font-size:15px]", listening ? s.listeningWorkspace : "relative"].join(" ")} data-quiet-workspace="true" data-workspace-mode={listening ? "listening" : "reading"} style={listening ? undefined : display.style}>
-    <a className={foundation.skipLink} href="#noi-dung-bai-lam">Chuyển đến nội dung làm bài</a>
+    <a className={foundationClasses.skipLink} href="#noi-dung-bai-lam">Chuyển đến nội dung làm bài</a>
     <WorkspaceHeader displaySettings={!listening ? <WorkspaceSettings preferences={display.preferences} onChange={display.update} /> : undefined} data={data} attempt={attempt} disabled={disabled} saveLabel={saveLabel} setSubmitOpen={setSubmitOpen} />
     {(attempt.error || attempt.cacheWarning) && <div className="shrink-0 px-[28px] pt-[10px] [@media(max-width:767px)]:px-4"><WorkspaceNotice danger={Boolean(attempt.error)}><span>{attempt.error || attempt.cacheWarning}</span>
       <button type="button" className="min-h-[32px] px-[8px] py-[4px] border-0 rounded-[4px] bg-transparent [color:inherit] text-[12px] font-[600] underline underline-offset-[4px] leading-[1.5] [&:hover:not(:disabled)]:bg-[var(--surface-hover)] [&:hover:not(:disabled)]:text-[color:var(--brand-accent)]" disabled={attempt.submitting} onClick={() => { if (attempt.expired) void attempt.submit(true); else void attempt.flush().catch(() => {}); }}>{attempt.expired ? "Thử nộp lại" : "Đồng bộ lại"}</button>

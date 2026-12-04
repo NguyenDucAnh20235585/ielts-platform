@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { FoundationFooter } from "@/frontend/features/foundation/foundation-footer";
 import { FoundationTheme, FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
-import foundation from "@/frontend/features/foundation/foundation.module.css";
+import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { AppIcon, type IconName } from "@/frontend/components/ui/icons";
 import type { StudentUser } from "../types";
 import s from "./student-theme-shell.module.css";
@@ -28,10 +28,10 @@ export function StudentThemeShell({ children, user, onLogout, centered = false }
 
   return (
     <FoundationTheme>
-      <a className={foundation.skipLink} href="#noi-dung-hoc-vien">Chuyển đến nội dung chính</a>
+      <a className={foundationClasses.skipLink} href="#noi-dung-hoc-vien">Chuyển đến nội dung chính</a>
       <header className="relative z-[1] shrink-0 [border-bottom:1px_solid_var(--border)] bg-[var(--surface)] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]">
-        <div className={`${foundation.container} flex min-h-[72px] items-center justify-between gap-[24px] [@media(max-width:900px)_and_(width>600px)]:min-h-[62px] [@media(max-width:600px)]:min-h-[64px] [@media(max-width:600px)]:gap-[12px]`}>
-          <Link href="/" className={foundation.brand} aria-label="Ms Chau’s IELTS — Trang chủ">
+        <div className={`${foundationClasses.container} flex min-h-[72px] items-center justify-between gap-[24px] [@media(max-width:900px)_and_(width>600px)]:min-h-[62px] [@media(max-width:600px)]:min-h-[64px] [@media(max-width:600px)]:gap-[12px]`}>
+          <Link href="/" className={foundationClasses.brand} aria-label="Ms Chau’s IELTS — Trang chủ">
             Ms Chau’s IELTS
           </Link>
           <div className="flex items-center gap-[16px] [@media(max-width:900px)_and_(width>600px)]:gap-[12px] [@media(max-width:600px)]:gap-[8px]">
@@ -56,7 +56,7 @@ export function StudentThemeShell({ children, user, onLogout, centered = false }
         </div>
         {user && (
           <div className="[border-top:1px_solid_var(--border)] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]">
-            <nav className={`${foundation.container} ${s.navigation} flex items-stretch gap-[8px] py-[8px] [@media(max-width:600px)]:gap-[6px] [@media(max-width:600px)]:py-[9px]`} aria-label="Điều hướng học viên">
+            <nav className={`${foundationClasses.container} ${s.navigation} flex items-stretch gap-[8px] py-[8px] [@media(max-width:600px)]:gap-[6px] [@media(max-width:600px)]:py-[9px]`} aria-label="Điều hướng học viên">
               {navigation.map(({ href, label, icon }) => {
                 const active = href === "/student" ? pathname === href : pathname.startsWith(href);
                 return (
@@ -72,9 +72,9 @@ export function StudentThemeShell({ children, user, onLogout, centered = false }
       </header>
 
       <main id="noi-dung-hoc-vien" data-centered={centered ? "true" : undefined} className={["group/student-shell relative [flex:1] isolate overflow-clip [font-family:var(--font-be-vietnam-pro),Arial,Helvetica,sans-serif]", centered ? "grid items-center px-0 py-[64px] [@media(max-width:900px)_and_(width>600px)]:pt-[32px] [@media(max-width:900px)_and_(width>600px)]:pb-[40px] [@media(max-width:600px)]:py-[40px]" : "px-0 pt-[40px] pb-[56px] [@media(max-width:900px)_and_(width>600px)]:pt-[32px] [@media(max-width:900px)_and_(width>600px)]:pb-[40px] [@media(max-width:600px)]:pt-[28px] [@media(max-width:600px)]:pb-[36px]"].join(" ")} tabIndex={-1}>
-        <span className={`${foundation.corner} ${foundation.cornerTop}`} aria-hidden="true" />
-        <span className={`${foundation.corner} ${foundation.cornerBottom}`} aria-hidden="true" />
-        <div className={foundation.container}>{children}</div>
+        <span className={`${foundationClasses.corner} ${foundationClasses.cornerTop}`} aria-hidden="true" />
+        <span className={`${foundationClasses.corner} ${foundationClasses.cornerBottom}`} aria-hidden="true" />
+        <div className={foundationClasses.container}>{children}</div>
       </main>
       <FoundationFooter />
     </FoundationTheme>
