@@ -3,14 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import FoundationIcon from "@/frontend/features/foundation/foundation-icons";
 import { studentApi, jsonBody, errorText, StudentApiError } from "../api";
 import { useResource } from "../state/use-resource";
 import { useStudent } from "../state/student-context";
 import { StudentThemeShell, StudentThemeStatus } from "../components/student-theme-shell";
 import { AppIcon } from "@/frontend/components/ui/icons";
-import { dateLabel, durationLabel, modeLabel } from "../format";
-import type { Mode, ModeOption, StartPayload, TestDetail } from "../types";
+import { modeLabel } from "../format";
+import type { Mode, StartPayload, TestDetail } from "../types";
+import { TestOverview } from "../components/test-detail/test-overview";
+import { ModeCard } from "../components/test-detail/mode-card";
 import s from "./test-detail.module.css";
 
 export function TestDetailPage({ testId, initialMode = null }: { testId: string; initialMode?: Mode | null }) {
@@ -38,11 +39,11 @@ export function TestDetailPage({ testId, initialMode = null }: { testId: string;
   }
   return (
     <StudentThemeShell user={user} onLogout={logout}>
-      <div className={s.detail}>
-        <nav className={s.breadcrumb} aria-label="Đường dẫn">
+      <div className={`${s.detail} flex min-w-0 flex-col gap-[20px] text-[color:var(--text)] text-[14px] leading-[1.6] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]`} data-quiet-detail="true">
+        <nav className={`${s.breadcrumb} [&>ol]:flex [&>ol]:min-w-0 [&>ol]:items-center [&>ol]:gap-[10px] [&>ol]:m-0 [&>ol]:p-0 [&>ol]:list-none [&_li]:flex [&_li]:min-w-0 [&_li]:items-center [&_li]:gap-[10px] [&_li]:text-[color:var(--text-muted)] [&_li]:text-[12px] [&_li]:leading-[1.8] [&_li]:[@media(max-width:600px)]:text-[11px] [&_li]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [&_li:first-child]:shrink-0 [&_a]:inline-flex [&_a]:min-h-[32px] [&_a]:shrink-0 [&_a]:items-center [&_a]:gap-[7px] [&_a]:underline-offset-[4px] [&_a]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]`} aria-label="Đường dẫn">
           <ol>
             <li><Link href="/student/tests"><AppIcon name="library" width="16" height="16" />Thư viện đề</Link></li>
-            <li className={s.breadcrumbCurrent}><span aria-hidden="true">/</span><span aria-current="page" title={test?.title}>{test?.title ?? "Chi tiết đề"}</span></li>
+            <li className="[&>span:last-child]:min-w-0 [&>span:last-child]:truncate"><span aria-hidden="true">/</span><span aria-current="page" title={test?.title}>{test?.title ?? "Chi tiết đề"}</span></li>
           </ol>
         </nav>
 
@@ -52,59 +53,32 @@ export function TestDetailPage({ testId, initialMode = null }: { testId: string;
           <StudentThemeStatus error headingAs="h1" title="Chưa thể mở đề" description={resource.error.message} onRetry={resource.reload} />
         ) : !test ? (
           <StudentThemeStatus headingAs="h1" title="Không tìm thấy đề" description="Bạn có thể quay lại thư viện để chọn một đề khác.">
-            <Link href="/student/tests" className={s.textLink}>Quay lại thư viện<AppIcon name="arrow" width="16" height="16" /></Link>
+            <Link href="/student/tests" className={`${s.textLink} inline-flex min-h-[40px] items-center justify-center gap-[7px] text-[12px] font-[500] leading-[1.7] underline-offset-[4px] [&>svg]:shrink-0 motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]`}>Quay lại thư viện<AppIcon name="arrow" width="16" height="16" /></Link>
           </StudentThemeStatus>
         ) : (
           <>
-            <section className={s.hero} aria-labelledby="test-heading">
-              <div className={s.heroMain}>
-                <div className={s.heroHeading}>
-                  <span className={s.skillIcon}><FoundationIcon name={test.type === "READING" ? "book" : "headphones"} width="30" height="30" strokeWidth="1.3" /></span>
-                  <div className={s.skillDetails}>
-                    <span className={s.skillName}>{test.type === "READING" ? "Reading" : "Listening"}</span>
-                    <div className={s.tags}>
-                      <span className={s.badge}>{test.section_count} {test.type === "READING" ? "Passages" : "Sections"}</span>
-                      <span className={s.badge}>Phiên bản {test.latest_version.version_number}</span>
-                    </div>
-                  </div>
-                </div>
-                <h1 id="test-heading" className={s.title}>{test.title}</h1>
-                <p className={s.description}>{test.description || "Lựa chọn chế độ phù hợp với nhu cầu luyện tập của bạn."}</p>
-                <dl className={s.facts}>
-                  <div><dt>Thời lượng</dt><dd>{mode ? durationLabel(mode.duration_seconds) : "—"}</dd></div>
-                  <div><dt>Số câu</dt><dd>{test.question_count} câu hỏi</dd></div>
-                  <div><dt>Số phần</dt><dd>{test.section_count} phần</dd></div>
-                  <div><dt>Lượt còn lại</dt><dd className={mode?.attempts_remaining === 0 ? s.exhausted : undefined}>{mode?.attempts_remaining === null ? "Không giới hạn" : mode?.attempts_remaining ?? "—"}</dd></div>
-                </dl>
-              </div>
-              <aside className={s.infoPanel} aria-labelledby="test-info-heading">
-                <h2 id="test-info-heading"><AppIcon name="shield" width="19" height="19" />Thông tin đề</h2>
-                <p>Kết quả được chấm sau khi bạn nộp bài. Quyền xem đáp án và lời giải phụ thuộc vào chế độ đã chọn.</p>
-                <div className={s.published}><AppIcon name="history" width="16" height="16" /><span>Xuất bản: {dateLabel(test.latest_version.published_at).split(" · ")[0]}</span></div>
-              </aside>
-            </section>
+            <TestOverview test={test} mode={mode} />
 
             {test.active_attempt && (
-              <section className={s.activeAttempt} aria-labelledby="active-attempt-heading">
-                <span className={s.activeIcon}><AppIcon name="history" width="24" height="24" /></span>
-                <div className={s.activeDetails}>
-                  <div className={s.activeHeading}><h2 id="active-attempt-heading">Bạn có một bài chưa hoàn tất</h2><span className={s.activeBadge}>{test.active_attempt.status === "CREATED" ? "Đang chuẩn bị" : "Đang làm"}</span></div>
+              <section className="flex min-w-0 items-center gap-[18px] p-[22px] border border-solid border-[color:var(--border)] rounded-[16px] bg-[var(--secondary)] [@media(max-width:900px)]:flex-wrap [@media(max-width:600px)]:gap-[14px] [@media(max-width:600px)]:p-[18px] [@media(max-width:600px)]:rounded-[14px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" aria-labelledby="active-attempt-heading">
+                <span className="grid size-[48px] shrink-0 place-items-center rounded-[12px] bg-[var(--surface)] text-[color:var(--primary)] [@media(max-width:600px)]:size-[40px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]"><AppIcon name="history" width="24" height="24" /></span>
+                <div className="min-w-0 [flex:1] [@media(max-width:600px)]:basis-[calc(100%_-_54px)] [&>p]:mt-[8px] [&>p]:mx-0 [&>p]:mb-0 [&>p]:text-[color:var(--on-secondary)] [&>p]:text-[12px] [&>p]:leading-[1.9] [&>p]:[@media(max-width:600px)]:text-[11px] [&>p]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">
+                  <div className="flex items-center flex-wrap gap-y-[8px] gap-x-[12px] [&>h2]:m-0 [&>h2]:text-[color:var(--on-secondary)] [&>h2]:text-[14px] [&>h2]:font-[600] [&>h2]:leading-[1.8] [&>h2]:[@media(max-width:600px)]:text-[13px] [&>h2]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]"><h2 id="active-attempt-heading">Bạn có một bài chưa hoàn tất</h2><span className="inline-flex items-center px-[8px] py-[3px] border border-solid border-[color:var(--primary)] rounded-[5px] bg-[var(--primary)] text-[color:var(--on-primary)] text-[9px] font-[500] leading-[1.6] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">{test.active_attempt.status === "CREATED" ? "Đang chuẩn bị" : "Đang làm"}</span></div>
                   <p>Tiếp tục lần làm bài {modeLabel(test.active_attempt.mode).toLowerCase()} hiện tại để giữ tiến trình và thời gian đã bắt đầu.</p>
                 </div>
-                <Link className={s.primaryButton} href={"/student/attempts/" + test.active_attempt.attempt_id}>Tiếp tục ngay<AppIcon name="arrow" width="17" height="17" /></Link>
+                <Link className={`${s.primaryButton} inline-flex min-h-[44px] shrink-0 items-center justify-center gap-[9px] px-[18px] py-[11px] border border-solid rounded-[8px] [border-color:color-mix(in_srgb,var(--primary)_94%,black)] bg-[color:color-mix(in_srgb,var(--primary)_94%,black)] text-[13px] font-[700] leading-[1.6] [&:hover:not(:disabled)]:border-[color:var(--primary-hover)] [&:hover:not(:disabled)]:bg-[var(--primary-hover)] disabled:opacity-[0.6] [&>svg]:shrink-0 motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [@media(max-width:900px)]:ml-auto [@media(max-width:600px)]:w-full`} href={"/student/attempts/" + test.active_attempt.attempt_id}>Tiếp tục ngay<AppIcon name="arrow" width="17" height="17" /></Link>
               </section>
             )}
 
             <section aria-labelledby="mode-heading">
-              <div className={s.sectionHeading}>
-                <span className={s.eyebrow}>TÙY CHỌN PHƯƠNG THỨC</span>
+              <div className="flex flex-col items-start gap-[8px] mb-[12px] [@media(max-width:600px)]:mb-[18px] [&>h2]:m-0 [&>h2]:text-[color:var(--text)] [&>h2]:text-[19px] [&>h2]:font-[600] [&>h2]:tracking-[-0.3px] [&>h2]:leading-[1.6] [&>h2]:[@media(max-width:600px)]:text-[17px] [&>h2]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [&>p]:m-0 [&>p]:text-[color:var(--text-muted)] [&>p]:text-[12px] [&>p]:leading-[1.9] [&>p]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">
                 <h2 id="mode-heading">Chọn chế độ làm bài</h2>
                 <p>Lựa chọn luyện tập linh hoạt hoặc thi thử có giới hạn thời gian.</p>
               </div>
               {test.modes.length ? (
-                <fieldset className={s.modeFieldset} aria-labelledby="mode-heading">
-                  <legend className={s.srOnly}>Chế độ làm bài</legend>
-                  <div className={s.modeGrid}>
+                <fieldset className="min-w-0 m-0 p-0 border-0" aria-labelledby="mode-heading">
+                  <legend className="absolute size-px overflow-hidden p-0 border-0 whitespace-nowrap [clip-path:inset(50%)]">Chế độ làm bài</legend>
+                  <div className="grid grid-cols-2 gap-[22px] [@media(max-width:900px)]:gap-[18px] [@media(max-width:700px)]:grid-cols-1">
                     {test.modes.map((item) => (
                       <ModeCard key={item.mode} mode={item} type={test.type} selected={mode?.mode === item.mode}
                         disabled={starting || Boolean(test.active_attempt && test.active_attempt.mode !== item.mode)}
@@ -117,60 +91,32 @@ export function TestDetailPage({ testId, initialMode = null }: { testId: string;
               )}
             </section>
 
-            <section className={s.structureCard} aria-labelledby="structure-heading">
-              <div className={s.sectionHeading}><h2 id="structure-heading">Cấu trúc bài thi</h2><p>Nội dung từng phần và câu hỏi được mở khi bạn bắt đầu làm bài.</p></div>
-              <ol className={s.structureGrid}>
+            <section className="min-w-0 p-[20px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--surface)] [@media(max-width:600px)_and_(width>380px)]:p-[22px] [@media(max-width:600px)]:rounded-[14px] [@media(max-width:380px)]:p-[18px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" aria-labelledby="structure-heading">
+              <div className="flex flex-col items-start gap-[8px] mb-[12px] [@media(max-width:600px)]:mb-[18px] [&>h2]:m-0 [&>h2]:text-[color:var(--text)] [&>h2]:text-[19px] [&>h2]:font-[600] [&>h2]:tracking-[-0.3px] [&>h2]:leading-[1.6] [&>h2]:[@media(max-width:600px)]:text-[17px] [&>h2]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [&>p]:m-0 [&>p]:text-[color:var(--text-muted)] [&>p]:text-[12px] [&>p]:leading-[1.9] [&>p]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]"><h2 id="structure-heading">Cấu trúc bài thi</h2><p>Nội dung từng phần và câu hỏi được mở khi bạn bắt đầu làm bài.</p></div>
+              <ol className="grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-[12px] m-0 p-0 list-none [@media(max-width:600px)]:grid-cols-[minmax(0,1fr)] [&>li]:flex [&>li]:min-w-0 [&>li]:items-center [&>li]:gap-[10px] [&>li]:p-[14px] [&>li]:border [&>li]:border-solid [&>li]:border-[color:var(--border)] [&>li]:rounded-[10px] [&>li]:bg-[var(--background)] [&>li]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [&_strong]:min-w-0 [&_strong]:text-[color:var(--text)] [&_strong]:text-[12px] [&_strong]:font-[500] [&_strong]:leading-[1.8] [&_strong]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [&_svg]:shrink-0 [&_svg]:ml-auto [&_svg]:text-[color:var(--primary)] [&_svg]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">
                 {Array.from({ length: test.section_count }, (_, i) => (
-                  <li key={i}><span className={s.sectionNumber}>{i + 1}</span><strong>{test.type === "READING" ? "Passage" : "Section"} {i + 1}</strong><AppIcon name={test.type === "READING" ? "book" : "headphones"} width="19" height="19" /></li>
+                  <li key={i}><span className="grid size-[28px] shrink-0 place-items-center rounded-[7px] bg-[var(--secondary)] text-[color:var(--on-secondary)] text-[11px] font-[600] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">{i + 1}</span><strong>{test.type === "READING" ? "Passage" : "Section"} {i + 1}</strong><AppIcon name={test.type === "READING" ? "book" : "headphones"} width="19" height="19" /></li>
                 ))}
               </ol>
             </section>
 
-            {error && <div className={s.errorNotice} role="alert"><AppIcon name="info" width="20" height="20" /><p>{error}</p></div>}
+            {error && <div className="flex items-start gap-[10px] px-[18px] py-[16px] border border-solid border-[color:var(--danger)] rounded-[12px] bg-[var(--danger-surface)] text-[color:var(--danger)] [&>svg]:shrink-0 [&>svg]:mt-[2px] [&>p]:m-0 [&>p]:text-[12px] [&>p]:leading-[1.9] [&>p]:[overflow-wrap:anywhere] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" role="alert"><AppIcon name="info" width="20" height="20" /><p>{error}</p></div>}
 
-            <div className={s.actionBar}>
-              <Link href="/student/tests" className={s.textLink}><AppIcon name="back" width="17" height="17" />Quay lại thư viện</Link>
-              <div className={s.selectionSummary}>
+            <div className="static flex items-center justify-between flex-wrap gap-[16px] px-[16px] py-[14px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--surface)] [@media(max-width:600px)]:items-stretch [@media(max-width:600px)]:gap-[14px] [@media(max-width:600px)]:p-[18px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">
+              <Link href="/student/tests" className={`${s.textLink} inline-flex min-h-[40px] items-center justify-center gap-[7px] text-[12px] font-[500] leading-[1.7] underline-offset-[4px] [&>svg]:shrink-0 motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [@media(max-width:600px)]:mx-auto [@media(max-width:600px)]:text-[11px]`}><AppIcon name="back" width="17" height="17" />Quay lại thư viện</Link>
+              <div className="min-w-0 ml-auto [@media(max-width:900px)]:ml-0 [@media(max-width:600px)]:order-first [@media(max-width:600px)]:w-full [&>p]:m-0 [&>p]:text-[color:var(--text-muted)] [&>p]:text-[12px] [&>p]:leading-[1.8] [&>p]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [&_strong]:text-[color:var(--primary)] [&_strong]:font-[600] [&_strong]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [&>span]:block [&>span]:mt-[5px] [&>span]:text-[10px] [&>span]:leading-[1.8]">
                 <p>Chế độ đã chọn: <strong>{mode ? modeLabel(mode.mode) : "—"}</strong></p>
-                {!test.active_attempt && mode?.attempts_remaining === 0 && <span className={s.exhausted}>Chế độ này đã hết lượt làm.</span>}
+                {!test.active_attempt && mode?.attempts_remaining === 0 && <span className="text-[color:var(--danger)] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">Chế độ này đã hết lượt làm.</span>}
               </div>
-              <button type="button" className={s.primaryButton} aria-busy={starting}
+              <button type="button" className={`${s.primaryButton} inline-flex min-h-[44px] shrink-0 items-center justify-center gap-[9px] px-[18px] py-[11px] border border-solid rounded-[8px] [border-color:color-mix(in_srgb,var(--primary)_94%,black)] bg-[color:color-mix(in_srgb,var(--primary)_94%,black)] text-[13px] font-[700] leading-[1.6] [&:hover:not(:disabled)]:border-[color:var(--primary-hover)] [&:hover:not(:disabled)]:bg-[var(--primary-hover)] disabled:opacity-[0.6] [&>svg]:shrink-0 motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [@media(max-width:600px)]:w-full`} aria-busy={starting}
                 disabled={starting || !mode || (!test.active_attempt && mode.attempts_remaining === 0)} onClick={() => void start()}>
                 {starting ? "Đang chuẩn bị…" : test.active_attempt ? "Tiếp tục làm bài" : mode?.attempts_remaining === 0 ? "Đã hết lượt làm" : "Chuẩn bị làm bài"}
-                {starting ? <span className={s.spinner} aria-hidden="true" /> : <AppIcon name="arrow" width="18" height="18" />}
+                {starting ? <span className={`${s.spinner} size-[17px] shrink-0 border-2 border-solid border-current [border-right-color:transparent] rounded-full`} aria-hidden="true" /> : <AppIcon name="arrow" width="18" height="18" />}
               </button>
             </div>
           </>
         )}
       </div>
     </StudentThemeShell>
-  );
-}
-
-function ModeCard({ mode, selected, onSelect, disabled, type }: { mode: ModeOption; selected: boolean; onSelect: () => void; disabled: boolean; type: string }) {
-  const mock = mode.mode === "MOCK";
-  const id = `test-mode-${mode.mode}`;
-  return (
-    <div className={s.modeOption}>
-      <input id={id} className={s.modeInput} type="radio" name="test-mode" checked={selected} disabled={disabled} onChange={onSelect}
-        aria-labelledby={`${id}-title`} aria-describedby={`${id}-description ${id}-features ${id}-remaining`} />
-      <label htmlFor={id} className={s.modeCard}>
-        <span className={s.modeHeading}>
-          <span className={s.selectionIndicator}>{selected && <AppIcon name="check" width="14" height="14" />}</span>
-          <span className={s.modeHeadingText}><span id={`${id}-title`} className={s.modeTitle}>Chế độ {modeLabel(mode.mode)}</span><span className={s.modeSubtitle}>{mock ? "Mock Test Mode" : "Practice Mode"}</span></span>
-          <span className={s.modeBadge}>{mock ? "Thi thử" : "Linh hoạt"}</span>
-        </span>
-        <span id={`${id}-description`} className={s.modeDescription}>{mock ? "Làm quen với áp lực thời gian và hoàn tất bài trong thời lượng được quy định." : "Tập trung rèn kỹ năng đọc hiểu và nghe theo nhịp độ phù hợp với bạn."}</span>
-        <span id={`${id}-features`} className={s.modeFeatures} role="list">
-          <span role="listitem"><AppIcon name={mode.duration_seconds === null ? "infinity" : "clock"} width="17" height="17" /><span>{mode.duration_seconds === null ? "Không giới hạn thời gian" : "Thời lượng: " + durationLabel(mode.duration_seconds)}</span></span>
-          <span role="listitem"><AppIcon name="cloud" width="17" height="17" /><span>Tự lưu đáp án trong quá trình làm bài</span></span>
-          <span role="listitem"><AppIcon name="book" width="17" height="17" /><span>{mode.answer_visibility === "NEVER" ? "Chỉ xem kết quả tổng quan sau khi nộp" : "Xem đáp án và lời giải sau khi nộp"}</span></span>
-          {type === "LISTENING" && <span role="listitem"><AppIcon name="headphones" width="17" height="17" /><span>{mode.allow_replay ? "Cho phép nghe lại theo giới hạn của đề" : "Không nghe lại audio"}</span></span>}
-        </span>
-        <span id={`${id}-remaining`} className={s.modeRemaining}>
-          <span>Số lượt còn lại</span><strong className={mode.attempts_remaining === 0 ? s.exhausted : undefined}>{mode.attempts_remaining === null ? "Không giới hạn" : mode.attempts_remaining === 0 ? "Đã hết lượt" : "Còn " + mode.attempts_remaining + " lượt"}</strong>
-        </span>
-      </label>
-    </div>
   );
 }

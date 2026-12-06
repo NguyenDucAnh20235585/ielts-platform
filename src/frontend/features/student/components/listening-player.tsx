@@ -5,7 +5,7 @@ import type { StudentSection, StudentTestVersion } from "../types";
 import { useStudent } from "../state/student-context";
 import { AppIcon } from "@/frontend/components/ui/icons";
 import { clockLabel } from "../format";
-import s from "../pages/workspace.module.css";
+const playerClass = "flex shrink-0 items-center gap-[18px] px-[28px] py-[14px] [border-bottom:1px_solid_var(--border)] bg-[var(--surface)] [@media(max-width:767px)]:flex-wrap [@media(max-width:767px)]:gap-[10px] [@media(max-width:767px)]:px-[16px] [@media(max-width:767px)_and_(height>600px)]:py-[12px] [@media(max-height:600px)]:py-[8px]";
 
 type Playback = { time: number; plays: number; ended: boolean };
 export function ListeningPlayer({ sections, version, attemptId, selectedSection, disabled, onSection }: {
@@ -97,10 +97,10 @@ export function ListeningPlayer({ sections, version, attemptId, selectedSection,
     try { await player.play(); if (activeKey.current === key) setError(null); }
     catch { if (activeKey.current === key) setError("Nhấn Phát để bắt đầu hoặc tiếp tục nghe."); }
   }
-  if (index === null && playable.length) return <div className={s.listeningPlayer} role="status">Đang khôi phục audio…</div>;
-  if (index === null || !section) return <div className={s.audioError}>Audio chưa khả dụng cho bài này.</div>;
+  if (index === null && playable.length) return <div className={playerClass} role="status">Đang khôi phục audio…</div>;
+  if (index === null || !section) return <div className="flex flex-wrap items-center gap-[10px] text-[color:var(--danger)] text-[12px] leading-[1.6] font-[400] shrink-0 m-0 px-[28px] py-[12px] [border-bottom:1px_solid_var(--danger)] bg-[var(--danger-surface)] [@media(max-width:767px)]:px-[16px]">Audio chưa khả dụng cho bài này.</div>;
   const replayBlocked = ended && (!settings.allow_replay || (settings.max_plays !== null && plays >= settings.max_plays));
-  return <section className={s.listeningPlayer} aria-label="Audio Listening">
+  return <section className={playerClass} aria-label="Audio Listening">
     <audio ref={audioRef} src={section.audio?.url} preload="auto"
       onLoadedMetadata={() => {
         const player = audioRef.current;
@@ -135,22 +135,22 @@ export function ListeningPlayer({ sections, version, attemptId, selectedSection,
       }}
       onError={() => { if (activeKey.current !== key) return; metadataReady.current = false; setReady(false); setError("Không thể tải audio. Kiểm tra kết nối và thử tải lại."); }}
     />
-    <button className={s.audioPlayButton} type="button" aria-label={playing ? "Tạm dừng audio" : ended ? "Nghe lại audio" : "Phát audio"}
+    <button className="grid size-[44px] shrink-0 place-items-center p-0 border border-solid border-[color:var(--primary)] rounded-[50%] bg-[var(--primary)] text-[color:var(--on-primary)] [&:hover:not(:disabled)]:border-[color:var(--primary-hover)] [&:hover:not(:disabled)]:bg-[var(--primary-hover)] [@media(max-width:767px)]:size-[40px]" type="button" aria-label={playing ? "Tạm dừng audio" : ended ? "Nghe lại audio" : "Phát audio"}
       disabled={disabled || !ready || replayBlocked || (playing && !settings.allow_pause)}
       onClick={() => { if (playing && settings.allow_pause) audioRef.current?.pause(); else void startPlayback(); }}>
       <AppIcon name={playing ? "pause" : ended ? "replay" : "play"} width="23" height="23" />
     </button>
-    <div className={s.audioBody}><div className={s.audioTitle}><strong title={section.title ?? ""}>{section.title || "Section " + section.order_no}</strong>
-      <span>{!ready ? "Đang tải…" : playing ? "Đang phát" : ended ? "Đã nghe xong" : "Sẵn sàng"} · {plays}{settings.max_plays === null ? "" : "/" + settings.max_plays} lượt</span></div>
-      <input type="range" aria-label="Vị trí phát audio" min="0" max={duration || 1} step="0.1" value={Math.min(time, duration || 1)}
+    <div className="min-w-0 [flex:1]"><div className="flex items-center justify-between gap-[12px] mb-[5px] [@media(max-width:767px)]:flex-wrap [@media(max-width:767px)]:gap-0 [@media(max-width:767px)]:mb-[2px]"><strong className="min-w-0 truncate text-[color:var(--text)] text-[13px] font-[500] leading-[1.5] [@media(max-width:767px)]:w-full" title={section.title ?? ""}>{section.title || "Section " + section.order_no}</strong>
+      <span className="shrink-0 text-[color:var(--text-muted)] text-[12px] leading-[1.5] whitespace-nowrap font-[400]">{!ready ? "Đang tải…" : playing ? "Đang phát" : ended ? "Đã nghe xong" : "Sẵn sàng"} · {plays}{settings.max_plays === null ? "" : "/" + settings.max_plays} lượt</span></div>
+      <input className="h-[16px] m-0 accent-[var(--primary)] cursor-pointer block w-full disabled:cursor-not-allowed" type="range" aria-label="Vị trí phát audio" min="0" max={duration || 1} step="0.1" value={Math.min(time, duration || 1)}
         disabled={!settings.allow_seek || disabled || !ready} onChange={(event) => {
           const next = Number(event.target.value);
           if (audioRef.current && settings.allow_seek) { state.current.time = next; audioRef.current.currentTime = next; setTime(next); persist(); }
         }} />
-      {error && <div className={s.audioError}>{error}<button type="button" className={s.textButton} onClick={() => { setError(null); audioRef.current?.load(); }}>Tải lại</button></div>}
+      {error && <div className="flex flex-wrap items-center gap-[10px] text-[color:var(--danger)] text-[12px] leading-[1.6] font-[400] mt-[8px]">{error}<button type="button" className="min-h-[32px] px-[8px] py-[4px] border-0 rounded-[4px] bg-transparent [color:inherit] text-[12px] font-[600] underline underline-offset-[4px] leading-[1.5] [&:hover:not(:disabled)]:bg-[var(--surface-hover)] [&:hover:not(:disabled)]:text-[color:var(--brand-accent)]" onClick={() => { setError(null); audioRef.current?.load(); }}>Tải lại</button></div>}
     </div>
-    <span className={s.audioClock}>{clockLabel(time)} / {clockLabel(duration)}</span>
-    <label className={s.volume}><AppIcon name="volume" width="19" height="19" /><input type="range" aria-label="Âm lượng" min="0" max="1" step="0.05" value={volume} onChange={(event) => {
+    <span className="text-[color:var(--text-muted)] text-[12px] tabular-nums whitespace-nowrap leading-[1.5] font-[400]">{clockLabel(time)} / {clockLabel(duration)}</span>
+    <label className="flex shrink-0 items-center gap-[9px] text-[color:var(--primary)] [@media(max-width:900px)]:hidden"><AppIcon name="volume" width="19" height="19" /><input className="h-[16px] m-0 accent-[var(--primary)] cursor-pointer w-[76px]" type="range" aria-label="Âm lượng" min="0" max="1" step="0.05" value={volume} onChange={(event) => {
       const next = Number(event.target.value); setVolume(next); if (audioRef.current) audioRef.current.volume = next;
     }} /></label>
   </section>;

@@ -1,0 +1,85 @@
+.questionCurrent {
+  border-color: var(--primary);
+}
+.questionPrompt :global([data-workspace-markdown]) p {
+  line-height: 1.6;
+}
+.flagButton:hover:not(:disabled) {
+  border-color: var(--brand-accent);
+  background: var(--surface-hover);
+  color: var(--brand-accent);
+}
+.flaggedButton {
+  border-color: var(--warning);
+  background: var(--warning-surface);
+  color: var(--warning);
+}
+.flaggedButton svg {
+  fill: currentColor;
+}
+.choiceLabel:hover:not(:has(input:disabled)) {
+  border-color: var(--brand-accent);
+  background: var(--surface-hover);
+}
+.choiceLabel:has(input:disabled) {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.choiceLabel:has(input:focus-visible) {
+  outline: 3px solid var(--brand-accent);
+  outline-offset: 3px;
+}
+.choiceLabel input:focus-visible {
+  outline: none;
+}
+.choiceSelected {
+  border-color: var(--primary);
+  background: var(--secondary);
+  color: var(--on-secondary);
+}
+.choiceSelected:has(input:disabled) {
+  opacity: 0.85;
+}
+.textAnswer input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+.textAnswer input:focus {
+  border-color: var(--brand-accent);
+  background: var(--surface);
+}
+.textAnswer input:disabled,
+.matchingSelect:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.textAnswer .inputInvalid {
+  border-color: var(--danger);
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+.matchingSelect:focus {
+  border-color: var(--brand-accent);
+}
+
+:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .flagButton {
+  background: transparent;
+}
+
+:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .flagButton:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .flaggedButton {
+  color: var(--warning);
+}
+
+:global([data-quiet-workspace="true"][data-workspace-mode="reading"])
+  .choiceLabel:hover:not(:has(input:disabled)) {
+  background: var(--surface-hover);
+}
+
+:global([data-quiet-workspace="true"][data-workspace-mode="reading"]) .choiceSelected {
+  background: var(--secondary);
+  color: var(--text);
+}

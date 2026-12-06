@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import defaultStyles from "../student.module.css";
+import workspaceStyles from "./markdown.workspace.module.css";
 
 function inline(text: string): ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^\x60]+\x60|\[[^\]]+\]\([^\s)]+\))/g);
@@ -12,11 +13,25 @@ function inline(text: string): ReactNode[] {
     return <Fragment key={i}>{part}</Fragment>;
   });
 }
-export function Markdown({ text, passage = false, classNames = defaultStyles }: { text: string | null; passage?: boolean; classNames?: Record<string, string> }) {
+export function Markdown({ text, passage = false, classNames = defaultStyles, workspace = false }: { text: string | null; passage?: boolean; classNames?: Record<string, string>; workspace?: boolean }) {
   if (!text) return null;
-  const s = classNames;
+  const s: Record<string, string> = workspace ? {
+    ...workspaceStyles,
+
+    passageText: workspaceStyles.passageText + " " + "text-[color:var(--text)] text-[length:var(--passage-font-size)] leading-[1.8] [overflow-wrap:anywhere] font-[400] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-[24px] [[data-workspace-mode=reading]_&]:text-[length:var(--passage-font-size,17px)] [[data-workspace-mode=reading]_&]:[&_p]:mb-[20px] [&_strong]:font-[600] [&_h3]:my-[10px] [&_h3]:mx-0 [&_h3]:text-[17px] [&_h3]:font-[600] [&_h3]:leading-[1.5] [&_ul]:my-[10px] [&_ul]:mx-0 [&_ul]:pl-[22px] [&_ul]:list-disc [&_li]:mb-[5px] [&_code]:px-[5px] [&_code]:py-[2px] [&_code]:border [&_code]:border-solid [&_code]:border-[color:var(--border)] [&_code]:rounded-[4px] [&_code]:bg-[var(--surface-hover)] [&_code]:text-[color:var(--text)] [&_code]:text-[0.9em]",
+
+    markdown: workspaceStyles.markdown + " " + "[font-size:inherit] [overflow-wrap:anywhere] [&_p]:mt-0 [&_p]:mx-0 [&_p]:mb-[10px] [&_p:last-child]:mb-0 [&_p]:leading-[inherit] [&_h3]:my-[10px] [&_h3]:mx-0 [&_h3]:text-[17px] [&_h3]:font-[600] [&_h3]:leading-[1.5] [&_ul]:my-[10px] [&_ul]:mx-0 [&_ul]:pl-[22px] [&_ul]:list-disc [&_li]:mb-[5px] [&_code]:px-[5px] [&_code]:py-[2px] [&_code]:border [&_code]:border-solid [&_code]:border-[color:var(--border)] [&_code]:rounded-[4px] [&_code]:bg-[var(--surface-hover)] [&_code]:text-[color:var(--text)] [&_code]:text-[0.9em]",
+
+    contentTable: "w-full border-collapse [font-size:inherit] leading-[1.6] font-[400] [&_td]:px-[12px] [&_td]:py-[10px] [&_td]:border [&_td]:border-solid [&_td]:border-[color:var(--control-border)] [&_td]:text-[color:var(--text)] [&_td]:text-left [&_td]:align-top [&_td]:bg-[var(--surface)] [&_th]:px-[12px] [&_th]:py-[10px] [&_th]:border [&_th]:border-solid [&_th]:border-[color:var(--control-border)] [&_th]:text-[color:var(--text)] [&_th]:text-left [&_th]:align-top [&_th]:bg-[var(--surface-hover)] [&_th]:font-[600]",
+
+    passageParagraph: "flex items-start gap-[13px] [&>p]:min-w-0 [&>p]:flex-1",
+
+    paragraphLetter: "grid w-[26px] h-[26px] shrink-0 place-items-center mt-[3px] rounded-[6px] bg-[var(--secondary)] text-[color:var(--on-secondary)] text-[13px] font-[600] leading-[1.5]",
+
+    tableScroll: "w-full overflow-x-auto [margin-block:12px]"
+  } : classNames;
   const blocks = text.replace(/\r\n/g, "\n").split(/\n\s*\n/);
-  return <div className={passage ? s.passageText : s.markdown}>
+  return <div data-workspace-markdown={workspace ? "" : undefined} className={passage ? s.passageText : s.markdown}>
     {blocks.map((block, index) => {
       const lines = block.trim().split("\n");
       if (lines.length > 1 && /^\s*\|?\s*:?-{3,}/.test(lines[1])) {

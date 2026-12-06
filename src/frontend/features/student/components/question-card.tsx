@@ -5,13 +5,84 @@ import type { AnswerValue, StudentQuestion } from "../types";
 import { AppIcon } from "@/frontend/components/ui/icons";
 import { Markdown } from "./markdown";
 import defaultStyles from "../student.module.css";
+import workspaceStyles from "./question-card.workspace.module.css";
 
-export function QuestionCard({ question, value, flagged, current, disabled, onChange, onFlag, onFocus, classNames = defaultStyles }: {
+export function QuestionCard({ question, value, flagged, current, disabled, onChange, onFlag, onFocus, classNames = defaultStyles, workspaceVariant }: {
   question: StudentQuestion; value: AnswerValue | undefined; flagged: boolean; current: boolean; disabled: boolean;
   onChange: (value: AnswerValue) => void; onFlag: () => void; onFocus: () => void;
   classNames?: Record<string, string>;
+  workspaceVariant?: "reading" | "listening";
 }) {
-  const s = classNames;
+  const s: Record<string, string> = workspaceVariant ? {
+    ...workspaceStyles,
+
+    questionCurrent: workspaceVariant === "reading" ? "" : workspaceStyles.questionCurrent,
+
+    questionCard: (workspaceVariant === "reading"
+      ? "min-w-0 mt-0 mx-0 mb-[6px] px-0 py-[16px] border-0 border-b border-solid border-[color:var(--border)] rounded-none bg-transparent"
+      : "min-w-0 mt-0 mx-0 mb-[16px] p-[20px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--surface)] [@media(max-width:1200px)_and_(width>767px)]:p-[17px] [@media(max-width:767px)_and_(width>380px)]:p-[16px] [@media(max-width:380px)]:p-[14px]"),
+
+    questionNumber: (workspaceVariant === "reading"
+      ? "grid min-h-[28px] shrink-0 place-items-center font-[600] leading-[1.5] whitespace-nowrap min-w-[24px] px-[3px] py-[2px] rounded-[3px] text-[length:var(--question-font-size,15px)] bg-transparent text-[color:var(--text)]"
+      : "grid min-h-[28px] shrink-0 place-items-center font-[600] leading-[1.5] whitespace-nowrap min-w-[28px] px-[5px] py-[3px] rounded-[6px] text-[length:var(--question-font-size)] bg-[var(--secondary)] text-[color:var(--on-secondary)]"),
+
+    currentQuestionNumber: (workspaceVariant === "reading"
+      ? "grid min-h-[28px] shrink-0 place-items-center font-[600] leading-[1.5] whitespace-nowrap min-w-[24px] px-[3px] py-[2px] rounded-[3px] text-[length:var(--question-font-size,15px)] bg-[var(--secondary)] text-[color:var(--primary)]"
+      : "grid min-h-[28px] shrink-0 place-items-center font-[600] leading-[1.5] whitespace-nowrap min-w-[28px] px-[5px] py-[3px] rounded-[6px] text-[length:var(--question-font-size)] bg-[var(--primary)] text-[color:var(--on-primary)]"),
+
+    questionPrompt: workspaceStyles.questionPrompt + " " + (workspaceVariant === "reading"
+      ? "pt-[3px] text-[color:var(--text)] text-[length:var(--question-font-size,15px)] font-[400] leading-[1.6]"
+      : "pt-[2px] text-[color:var(--text)] text-[length:var(--question-font-size)] font-[400] leading-[1.6]"),
+
+    flagButton: workspaceStyles.flagButton + " " + (workspaceVariant === "reading"
+      ? "inline-flex min-w-[32px] min-h-[32px] items-center justify-center gap-[5px] p-[5px] border-0 rounded-[4px] text-[color:var(--text-muted)] text-[11px] font-[500] leading-[1.5] whitespace-nowrap"
+      : "inline-flex min-w-[34px] min-h-[34px] items-center justify-center gap-[5px] p-[6px] border border-solid border-[color:var(--control-border)] rounded-[7px] bg-[var(--surface)] text-[color:var(--text-muted)] text-[11px] font-[500] leading-[1.5] whitespace-nowrap"),
+
+    flaggedButton: workspaceStyles.flaggedButton + " " + (workspaceVariant === "reading"
+      ? "[&>span]:hidden"
+      : "[@media(max-width:1200px)]:[&>span]:hidden"),
+
+    answerChoices: (workspaceVariant === "reading"
+      ? "grid grid-cols-[minmax(0,1fr)] gap-[2px] mt-[10px] mr-0 mb-0 ml-[34px]"
+      : "grid gap-[9px] mt-[18px]"),
+
+    booleanChoices: (workspaceVariant === "reading"
+      ? "grid grid-cols-[minmax(0,1fr)] gap-[2px] mt-[10px] mr-0 mb-0 ml-[34px]"
+      : "grid grid-cols-3 gap-[8px] mt-[18px] [@media(max-width:1200px)_and_(width>767px)]:grid-cols-1 [@media(max-width:380px)]:grid-cols-1 [&>label]:items-center [&>label]:gap-[7px] [&>label]:px-[8px] [&>label]:py-[10px] [@media(max-width:767px)_and_(width>380px)]:[&>label]:gap-[5px] [@media(max-width:767px)_and_(width>380px)]:[&>label]:px-[6px] [@media(max-width:380px)]:[&>label]:gap-[9px] [@media(max-width:380px)]:[&>label]:px-[12px] [&>label>input]:size-[15px] [&>label>input]:m-0"),
+
+    choiceLabel: workspaceStyles.choiceLabel + " " + (workspaceVariant === "reading"
+      ? "flex min-w-0 cursor-pointer font-[400] leading-[1.6] [&>span]:min-w-0 [&>span]:[overflow-wrap:anywhere] [&>input]:shrink-0 [&>input]:accent-[var(--primary)] min-h-[36px] items-start gap-[10px] px-[10px] py-[7px] border-0 rounded-[4px] bg-transparent text-[color:var(--text)] text-[length:var(--question-font-size,15px)] [@media(max-width:767px)]:min-h-[44px] [&>input]:size-[17px] [&>input]:mt-[4px] [&>input]:mx-0 [&>input]:mb-0"
+      : "flex min-w-0 cursor-pointer font-[400] leading-[1.6] [&>span]:min-w-0 [&>span]:[overflow-wrap:anywhere] [&>input]:shrink-0 [&>input]:accent-[var(--primary)] min-h-[44px] items-start gap-[10px] px-[12px] py-[11px] border border-solid border-[color:var(--control-border)] rounded-[8px] bg-[var(--surface)] text-[color:var(--text)] text-[length:var(--question-font-size)] [&>input]:size-[16px] [&>input]:mt-[3px] [&>input]:mx-0 [&>input]:mb-0"),
+
+    textAnswer: workspaceStyles.textAnswer + " " + (workspaceVariant === "reading"
+      ? "flex flex-wrap items-center gap-[9px] mt-[16px] mr-0 mb-0 ml-[34px] [&>input]:w-[min(100%,350px)] [&>input]:px-[13px] [&>input]:py-[10px] [&>input]:rounded-[5px] [&>input]:min-w-0 [&>input]:min-h-[44px] [&>input]:border [&>input]:border-solid [&>input]:border-[color:var(--control-border)] [&>input]:bg-[var(--background)] [&>input]:text-[color:var(--text)] [&>input]:font-[400] [&>input]:leading-[1.5] [&>input]:text-[length:var(--question-font-size,15px)]"
+      : "flex flex-wrap items-center gap-[9px] mt-[16px] mr-0 mb-0 ml-[38px] [@media(max-width:380px)]:ml-0 [&>input]:w-[min(100%,350px)] [&>input]:px-[13px] [&>input]:py-[10px] [&>input]:rounded-[8px] [&>input]:min-w-0 [&>input]:min-h-[44px] [&>input]:border [&>input]:border-solid [&>input]:border-[color:var(--control-border)] [&>input]:bg-[var(--background)] [&>input]:text-[color:var(--text)] [&>input]:font-[400] [&>input]:leading-[1.5] [&>input]:text-[length:var(--question-font-size)]"),
+
+    matchingSelect: workspaceStyles.matchingSelect + " " + (workspaceVariant === "reading"
+      ? "w-[calc(100%_-_34px)] mt-[16px] mr-0 mb-0 ml-[34px] px-[12px] py-[10px] rounded-[5px] min-w-0 min-h-[44px] border border-solid border-[color:var(--control-border)] bg-[var(--background)] text-[color:var(--text)] font-[400] leading-[1.5] text-[length:var(--question-font-size,15px)]"
+      : "w-[calc(100%_-_38px)] mt-[16px] mr-0 mb-0 ml-[38px] px-[12px] py-[10px] rounded-[8px] min-w-0 min-h-[44px] border border-solid border-[color:var(--control-border)] bg-[var(--background)] text-[color:var(--text)] font-[400] leading-[1.5] text-[length:var(--question-font-size)] [@media(max-width:380px)]:w-full [@media(max-width:380px)]:ml-0"),
+
+    srOnly: "absolute w-px h-px overflow-hidden p-0 border-0 [clip-path:inset(50%)] whitespace-nowrap",
+
+    wordCount: "text-[color:var(--text-muted)] text-[12px] leading-[1.5] font-[400]",
+
+    dangerText: "text-[color:var(--danger)] text-[12px] leading-[1.5] font-[500]",
+
+    questionHeading: "grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-[10px]" +
+      (workspaceVariant === "listening"
+        ? " [@media(max-width:380px)]:gap-[7px]"
+        : ""),
+
+    questionActions: "flex min-w-0 flex-wrap items-center justify-between gap-[8px] text-[color:var(--text-muted)] text-[12px] leading-[1.5] font-[400] empty:hidden" +
+      (workspaceVariant === "reading"
+        ? " mt-[4px]"
+        : " mt-[10px]"),
+
+    clearAnswer: "min-h-[32px] ml-auto p-[4px] border-0 rounded-[4px] bg-transparent text-[color:var(--brand-accent)] text-[12px] leading-[1.5] underline-offset-[4px] [&:hover:not(:disabled)]:text-[color:var(--danger)] [&:hover:not(:disabled)]:underline" +
+      (workspaceVariant === "reading"
+        ? " font-[400]"
+        : " font-[500]")
+  } : classNames;
   const id = "question-" + question.id;
   const text = value && "text" in value ? value.text : "";
   const limitOk = withinWordLimit(text, { maxWords: question.config.max_words, allowNumber: question.config.allow_number });
@@ -25,7 +96,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
     <legend className={s.srOnly}>Câu {question.numbers.join("–")}</legend>
     <div className={s.questionHeading}>
       <span className={current ? s.currentQuestionNumber : s.questionNumber}>{question.numbers.join("–")}</span>
-      <div id={"question-label-" + question.id} className={s.questionPrompt}><Markdown text={question.content} classNames={s} /></div>
+      <div id={"question-label-" + question.id} className={s.questionPrompt}><Markdown text={question.content} classNames={s} workspace={Boolean(workspaceVariant)} /></div>
       <button type="button" className={[s.flagButton, flagged ? s.flaggedButton : ""].join(" ")}
         disabled={disabled} aria-label={flagged ? "Bỏ đánh dấu câu " + question.numbers.join("–") : "Đánh dấu xem lại câu " + question.numbers.join("–")}
         aria-pressed={flagged} title={flagged ? "Bỏ đánh dấu xem lại" : "Đánh dấu xem lại"} onClick={onFlag}>
@@ -47,7 +118,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
         const multiple = question.answer_format === "MULTI_CHOICE";
         const checked = multiple ? choices.includes(option.key) : choice === option.key;
         return <label key={option.key} className={[s.choiceLabel, checked ? s.choiceSelected : ""].join(" ")}>
-          <input type={multiple ? "checkbox" : "radio"} name={"answer-" + question.id} checked={checked}
+          <input data-workspace-local-focus={workspaceVariant ? "" : undefined} type={multiple ? "checkbox" : "radio"} name={"answer-" + question.id} checked={checked}
             disabled={disabled || (multiple && !checked && choices.length >= maxChoices)} onChange={() => {
               if (!multiple) { onChange({ choice: option.key }); return; }
               const next = checked ? choices.filter((item) => item !== option.key) : [...choices, option.key];
