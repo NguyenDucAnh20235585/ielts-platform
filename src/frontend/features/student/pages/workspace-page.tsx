@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { FoundationTheme } from "@/frontend/features/foundation/foundation-theme";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { useAttempt } from "../state/use-attempt";
+import { startStudentAttempt } from "../state/start-attempt";
+import { errorText } from "../api";
 import { useStudent } from "../state/student-context";
 import { StudentThemeShell, StudentThemeStatus } from "../components/student-theme-shell";
 
@@ -27,6 +29,43 @@ type Cursor = { section: string; question: string | null };
 
 export function WorkspacePage({ attemptId }: { attemptId: string }) {
   const attempt = useAttempt(attemptId);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
+  const startRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      startRequest.current?.abort();
+      startRequest.current = null;
+    };
+  }, [attemptId]);
+
+  async function beginUnstarted() {
+    if (!attempt.unstarted || startRequest.current) return;
+
+    const controller = new AbortController();
+    startRequest.current = controller;
+
+    setStarting(true);
+    setStartError(null);
+
+    try {
+      const destination = await startStudentAttempt(
+        attemptId,
+        controller.signal,
+      );
+
+      if (controller.signal.aborted) return;
+
+      window.location.replace(destination);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+
+      setStartError(errorText(err));
+      setStarting(false);
+      startRequest.current = null;
+    }
+  }
   const display = useWorkspaceDisplay();
   const { user, logout } = useStudent();
   const [sectionId, setSectionId] = useState<string | null>(null);
@@ -100,6 +139,35 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
   if (attempt.loading) return <StudentThemeShell user={user} onLogout={logout} centered>
     <StudentThemeStatus headingAs="h1" loading title="Đang khôi phục bài làm…" description="Đang tải nội dung và đáp án đã lưu của bạn." />
   </StudentThemeShell>;
+  if (attempt.unstarted) return (
+    <StudentThemeShell user={user} onLogout={logout} centered>
+      <StudentThemeStatus
+        headingAs="h1"
+        title="Bài làm chưa bắt đầu"
+        description="Thời gian, nếu có, chỉ được tính khi bạn bắt đầu làm bài."
+      >
+        {startError && (
+          <p
+            role="alert"
+            className="text-[13px] text-[color:var(--danger)]"
+          >
+            {startError}
+          </p>
+        )}
+
+        <button
+          type="button"
+          disabled={starting}
+          aria-busy={starting}
+          onClick={() => void beginUnstarted()}
+          className="min-h-[44px] rounded-[8px] px-5 py-2 bg-[var(--primary)] text-[color:var(--on-primary)] text-[14px] font-bold hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {starting ? "Đang bắt đầu…" : "Bắt đầu làm bài"}
+        </button>
+      </StudentThemeStatus>
+    </StudentThemeShell>
+  );
+
   if (!data || !section) return <StudentThemeShell user={user} onLogout={logout} centered>
     <StudentThemeStatus headingAs="h1" error title="Chưa thể mở bài làm" description={attempt.error ?? "Nội dung bài chưa sẵn sàng."} onRetry={attempt.reload} />
   </StudentThemeShell>;

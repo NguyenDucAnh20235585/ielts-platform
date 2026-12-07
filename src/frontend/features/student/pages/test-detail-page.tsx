@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { studentApi, jsonBody, errorText, StudentApiError } from "../api";
 import { useResource } from "../state/use-resource";
+import { startStudentAttempt } from "../state/start-attempt";
 import { useStudent } from "../state/student-context";
 import { StudentThemeShell, StudentThemeStatus } from "../components/student-theme-shell";
 import { AppIcon } from "@/frontend/components/ui/icons";
@@ -21,20 +22,84 @@ export function TestDetailPage({ testId, initialMode = null }: { testId: string;
   const [selected, setSelected] = useState<Mode | null>(initialMode);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const startRequest = useRef<AbortController | null>(null);
+
   const test = resource.data;
-  const mode = test?.modes.find((item) => item.mode === (selected ?? test.active_attempt?.mode)) ?? test?.modes[0];
+  const mode =
+    test?.modes.find(
+      (item) => item.mode === (test.active_attempt?.mode ?? selected),
+    ) ?? test?.modes[0];
+
+  useEffect(() => {
+    return () => {
+      startRequest.current?.abort();
+      startRequest.current = null;
+    };
+  }, [testId]);
+
   async function start() {
-    if (!test || !mode || starting) return;
-    if (test.active_attempt) { router.push("/student/attempts/" + test.active_attempt.attempt_id); return; }
-    setStarting(true); setError(null);
+    if (!test || startRequest.current) return;
+    if (!test.active_attempt && !mode) return;
+
+    const controller = new AbortController();
+    startRequest.current = controller;
+
+    let attemptId = test.active_attempt?.attempt_id;
+    let navigating = false;
+
+    setStarting(true);
+    setError(null);
+
     try {
-      const data = await studentApi<StartPayload>("/api/tests/" + testId + "/attempts", { method: "POST", body: jsonBody({ mode: mode.mode }) });
-      router.push("/student/attempts/" + data.attempt.id + "/prepare");
+      if (!attemptId) {
+        if (!mode) return;
+
+        const data = await studentApi<StartPayload>(
+          "/api/tests/" + testId + "/attempts",
+          {
+            method: "POST",
+            body: jsonBody({ mode: mode.mode }),
+            signal: controller.signal,
+          },
+        );
+
+        attemptId = data.attempt.id;
+      }
+
+      controller.signal.throwIfAborted();
+
+      const destination = await startStudentAttempt(
+        attemptId,
+        controller.signal,
+      );
+
+      if (controller.signal.aborted) return;
+
+      router.push(destination);
+      navigating = true;
     } catch (err) {
-      if (err instanceof StudentApiError && err.code === "ACTIVE_ATTEMPT_EXISTS" && typeof err.details?.attempt_id === "string") {
+      if (controller.signal.aborted) return;
+
+      if (
+        err instanceof StudentApiError &&
+        err.code === "ACTIVE_ATTEMPT_EXISTS" &&
+        typeof err.details?.attempt_id === "string"
+      ) {
         router.push("/student/attempts/" + err.details.attempt_id);
-      } else setError(errorText(err));
-      setStarting(false);
+        navigating = true;
+      } else {
+        setError(errorText(err));
+
+        if (attemptId) resource.reload();
+      }
+    } finally {
+      if (!navigating && startRequest.current === controller) {
+        startRequest.current = null;
+
+        if (!controller.signal.aborted) {
+          setStarting(false);
+        }
+      }
     }
   }
   return (
@@ -63,10 +128,10 @@ export function TestDetailPage({ testId, initialMode = null }: { testId: string;
               <section className="flex min-w-0 items-center gap-[18px] p-[22px] border border-solid border-[color:var(--border)] rounded-[16px] bg-[var(--secondary)] [@media(max-width:900px)]:flex-wrap [@media(max-width:600px)]:gap-[14px] [@media(max-width:600px)]:p-[18px] [@media(max-width:600px)]:rounded-[14px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" aria-labelledby="active-attempt-heading">
                 <span className="grid size-[48px] shrink-0 place-items-center rounded-[12px] bg-[var(--surface)] text-[color:var(--primary)] [@media(max-width:600px)]:size-[40px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]"><AppIcon name="history" width="24" height="24" /></span>
                 <div className="min-w-0 [flex:1] [@media(max-width:600px)]:basis-[calc(100%_-_54px)] [&>p]:mt-[8px] [&>p]:mx-0 [&>p]:mb-0 [&>p]:text-[color:var(--on-secondary)] [&>p]:text-[12px] [&>p]:leading-[1.9] [&>p]:[@media(max-width:600px)]:text-[11px] [&>p]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">
-                  <div className="flex items-center flex-wrap gap-y-[8px] gap-x-[12px] [&>h2]:m-0 [&>h2]:text-[color:var(--on-secondary)] [&>h2]:text-[14px] [&>h2]:font-[600] [&>h2]:leading-[1.8] [&>h2]:[@media(max-width:600px)]:text-[13px] [&>h2]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]"><h2 id="active-attempt-heading">Bạn có một bài chưa hoàn tất</h2><span className="inline-flex items-center px-[8px] py-[3px] border border-solid border-[color:var(--primary)] rounded-[5px] bg-[var(--primary)] text-[color:var(--on-primary)] text-[9px] font-[500] leading-[1.6] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">{test.active_attempt.status === "CREATED" ? "Đang chuẩn bị" : "Đang làm"}</span></div>
-                  <p>Tiếp tục lần làm bài {modeLabel(test.active_attempt.mode).toLowerCase()} hiện tại để giữ tiến trình và thời gian đã bắt đầu.</p>
+                  <div className="flex items-center flex-wrap gap-y-[8px] gap-x-[12px] [&>h2]:m-0 [&>h2]:text-[color:var(--on-secondary)] [&>h2]:text-[14px] [&>h2]:font-[600] [&>h2]:leading-[1.8] [&>h2]:[@media(max-width:600px)]:text-[13px] [&>h2]:motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]"><h2 id="active-attempt-heading">Bạn có một bài chưa hoàn tất</h2><span className="inline-flex items-center px-[8px] py-[3px] border border-solid border-[color:var(--primary)] rounded-[5px] bg-[var(--primary)] text-[color:var(--on-primary)] text-[9px] font-[500] leading-[1.6] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">{test.active_attempt.status === "CREATED" ? "Chưa bắt đầu" : "Đang làm"}</span></div>
+                  <p>{test.active_attempt.status === "CREATED" ? "Bài làm chưa bắt đầu tính thời gian." : "Tiếp tục lần làm bài " + modeLabel(test.active_attempt.mode).toLowerCase() + " hiện tại để giữ tiến trình và thời gian đã bắt đầu."}</p>
                 </div>
-                <Link className={`${s.primaryButton} inline-flex min-h-[44px] shrink-0 items-center justify-center gap-[9px] px-[18px] py-[11px] border border-solid rounded-[8px] [border-color:color-mix(in_srgb,var(--primary)_94%,black)] bg-[color:color-mix(in_srgb,var(--primary)_94%,black)] text-[13px] font-[700] leading-[1.6] [&:hover:not(:disabled)]:border-[color:var(--primary-hover)] [&:hover:not(:disabled)]:bg-[var(--primary-hover)] disabled:opacity-[0.6] [&>svg]:shrink-0 motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [@media(max-width:900px)]:ml-auto [@media(max-width:600px)]:w-full`} href={"/student/attempts/" + test.active_attempt.attempt_id}>Tiếp tục ngay<AppIcon name="arrow" width="17" height="17" /></Link>
+                <button type="button" className={`${s.primaryButton} inline-flex min-h-[44px] shrink-0 items-center justify-center gap-[9px] px-[18px] py-[11px] border border-solid rounded-[8px] [border-color:color-mix(in_srgb,var(--primary)_94%,black)] bg-[color:color-mix(in_srgb,var(--primary)_94%,black)] text-[13px] font-[700] leading-[1.6] [&:hover:not(:disabled)]:border-[color:var(--primary-hover)] [&:hover:not(:disabled)]:bg-[var(--primary-hover)] disabled:opacity-[0.6] [&>svg]:shrink-0 motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [@media(max-width:900px)]:ml-auto [@media(max-width:600px)]:w-full`} disabled={starting} aria-busy={starting} onClick={() => void start()}>{starting ? "Đang bắt đầu…" : test.active_attempt.status === "CREATED" ? "Bắt đầu làm bài" : "Tiếp tục ngay"}<AppIcon name="arrow" width="17" height="17" /></button>
               </section>
             )}
 
@@ -109,8 +174,8 @@ export function TestDetailPage({ testId, initialMode = null }: { testId: string;
                 {!test.active_attempt && mode?.attempts_remaining === 0 && <span className="text-[color:var(--danger)] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">Chế độ này đã hết lượt làm.</span>}
               </div>
               <button type="button" className={`${s.primaryButton} inline-flex min-h-[44px] shrink-0 items-center justify-center gap-[9px] px-[18px] py-[11px] border border-solid rounded-[8px] [border-color:color-mix(in_srgb,var(--primary)_94%,black)] bg-[color:color-mix(in_srgb,var(--primary)_94%,black)] text-[13px] font-[700] leading-[1.6] [&:hover:not(:disabled)]:border-[color:var(--primary-hover)] [&:hover:not(:disabled)]:bg-[var(--primary-hover)] disabled:opacity-[0.6] [&>svg]:shrink-0 motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [@media(max-width:600px)]:w-full`} aria-busy={starting}
-                disabled={starting || !mode || (!test.active_attempt && mode.attempts_remaining === 0)} onClick={() => void start()}>
-                {starting ? "Đang chuẩn bị…" : test.active_attempt ? "Tiếp tục làm bài" : mode?.attempts_remaining === 0 ? "Đã hết lượt làm" : "Chuẩn bị làm bài"}
+                disabled={starting || (!test.active_attempt && (!mode || mode.attempts_remaining === 0))} onClick={() => void start()}>
+                {starting ? "Đang bắt đầu…" : test.active_attempt?.status === "CREATED" ? "Bắt đầu làm bài" : test.active_attempt ? "Tiếp tục làm bài" : mode?.attempts_remaining === 0 ? "Đã hết lượt làm" : "Bắt đầu làm bài"}
                 {starting ? <span className={`${s.spinner} size-[17px] shrink-0 border-2 border-solid border-current [border-right-color:transparent] rounded-full`} aria-hidden="true" /> : <AppIcon name="arrow" width="18" height="18" />}
               </button>
             </div>
