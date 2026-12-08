@@ -179,7 +179,7 @@ export function QuestionButtons({
       const colorClass = reading
         ? answered
           ? "border-[color:var(--primary)] bg-[var(--primary)] font-semibold text-[color:var(--on-primary)] hover:bg-[var(--primary-hover)]"
-          : "border-[color:var(--control-border)] bg-[var(--surface)] font-medium text-[color:var(--text)] hover:bg-[var(--surface-hover)]"
+          : "border-[color:var(--control-border)] bg-transparent font-medium text-[color:var(--text)] hover:bg-[var(--surface-hover)]"
         : active
           ? readingDialog
             ? answered
@@ -192,12 +192,12 @@ export function QuestionButtons({
 
       const currentClass = active && (reading || readingDialog)
         ? reading
-          ? "outline-solid outline-2 outline-offset-2 outline-[color:var(--primary)]"
+          ? "outline-solid outline-2 outline-offset-1 outline-[color:var(--primary)]"
           : "outline-solid outline-2 outline-offset-1 outline-[color:var(--primary)]"
         : "outline-none";
 
       const focusClass = reading
-        ? "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[color:var(--primary)]"
+        ? "focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[color:var(--brand-accent)]"
         : readingDialog
           ? "focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[color:var(--brand-accent)]"
           : "focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--brand-accent)]";
