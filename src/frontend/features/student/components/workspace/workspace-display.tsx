@@ -251,7 +251,7 @@ export function PanelDivider({
 
   return (
     <div
-      className="group/divider relative grid h-full w-3 cursor-col-resize touch-none select-none place-items-center bg-[var(--background)] before:absolute before:inset-y-0 before:left-1/2 before:w-px before:bg-[var(--border)] before:content-[''] hover:bg-[var(--secondary)] active:bg-[var(--secondary)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--primary)] [@media(max-width:767px)]:hidden"
+      className="group/divider relative grid h-full w-3 cursor-col-resize touch-none select-none place-items-center bg-[var(--background)] before:absolute before:inset-y-0 before:left-1/2 before:w-px before:-translate-x-1/2 before:bg-[var(--border)] before:content-[''] hover:bg-[var(--secondary)] active:bg-[var(--secondary)] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[color:var(--primary)] [@media(max-width:767px)]:hidden"
       role="separator"
       tabIndex={0}
       aria-label="Điều chỉnh chiều rộng bài đọc và câu hỏi"
@@ -290,7 +290,7 @@ export function PanelDivider({
         onChange(targets[event.key]);
       }}
     >
-      <span aria-hidden="true" className="relative h-[38px] w-1 rounded-[3px] bg-[var(--control-border)] group-hover/divider:bg-[var(--primary)] group-active/divider:bg-[var(--primary)] group-focus-visible/divider:bg-[var(--primary)]" />
+      <span aria-hidden="true" className="relative h-[48px] w-1 rounded-full bg-[var(--text-muted)] group-hover/divider:bg-[var(--primary)] group-active/divider:bg-[var(--primary)] group-focus-visible/divider:bg-[var(--primary)]" />
     </div>
   );
 }
