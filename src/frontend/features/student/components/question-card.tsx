@@ -19,7 +19,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
     questionCurrent: workspaceVariant === "reading" ? "" : workspaceStyles.questionCurrent,
 
     questionCard: (workspaceVariant === "reading"
-      ? "min-w-0 mt-0 mx-0 mb-[2px] px-0 py-[12px] border-0 border-b border-solid border-[color:var(--border)] rounded-none bg-transparent"
+      ? "min-w-0 mt-0 mx-0 mb-[2px] px-0 py-[var(--reading-question-gap,12px)] border-0 border-b border-solid border-[color:var(--border)] rounded-none bg-transparent"
       : "min-w-0 mt-0 mx-0 mb-[16px] p-[20px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--surface)] [@media(max-width:1200px)_and_(width>767px)]:p-[17px] [@media(max-width:767px)_and_(width>380px)]:p-[16px] [@media(max-width:380px)]:p-[14px]"),
 
     questionNumber: (workspaceVariant === "reading"
@@ -31,7 +31,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
       : "grid min-h-[28px] shrink-0 place-items-center font-[600] leading-[1.5] whitespace-nowrap min-w-[28px] px-[5px] py-[3px] rounded-[6px] text-[length:var(--question-font-size)] bg-[var(--primary)] text-[color:var(--on-primary)]"),
 
     questionPrompt: workspaceStyles.questionPrompt + " " + (workspaceVariant === "reading"
-      ? "pt-[3px] text-[color:var(--text)] text-[length:var(--question-font-size,15px)] font-[400] leading-[1.6]"
+      ? "pt-[3px] text-[color:var(--text)] text-[length:var(--question-font-size,15px)] font-[400] leading-[var(--reading-question-line-height,1.6)]"
       : "pt-[2px] text-[color:var(--text)] text-[length:var(--question-font-size)] font-[400] leading-[1.6]"),
 
     flagButton: workspaceStyles.flagButton + " " + (workspaceVariant === "reading"
@@ -51,7 +51,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
       : "grid grid-cols-3 gap-[8px] mt-[18px] [@media(max-width:1200px)_and_(width>767px)]:grid-cols-1 [@media(max-width:380px)]:grid-cols-1 [&>label]:items-center [&>label]:gap-[7px] [&>label]:px-[8px] [&>label]:py-[10px] [@media(max-width:767px)_and_(width>380px)]:[&>label]:gap-[5px] [@media(max-width:767px)_and_(width>380px)]:[&>label]:px-[6px] [@media(max-width:380px)]:[&>label]:gap-[9px] [@media(max-width:380px)]:[&>label]:px-[12px] [&>label>input]:size-[15px] [&>label>input]:m-0"),
 
     choiceLabel: workspaceStyles.choiceLabel + " " + (workspaceVariant === "reading"
-      ? "flex min-w-0 cursor-pointer font-[400] leading-[1.6] [&>span]:min-w-0 [&>span]:[overflow-wrap:anywhere] [&>input]:shrink-0 [&>input]:accent-[var(--primary)] min-h-[36px] items-start gap-[10px] px-[6px] py-[6px] border-0 rounded-[4px] bg-transparent text-[color:var(--text)] text-[length:var(--question-font-size,15px)] [@media(max-width:767px)]:min-h-[44px] [&>input]:size-[17px] [&>input]:mt-[4px] [&>input]:mx-0 [&>input]:mb-0"
+      ? "flex min-w-0 cursor-pointer font-[400] leading-[var(--reading-question-line-height,1.6)] [&>span]:min-w-0 [&>span]:[overflow-wrap:anywhere] [&>input]:shrink-0 [&>input]:accent-[var(--primary)] min-h-[36px] items-start gap-[10px] px-[6px] py-[6px] border-0 rounded-[4px] bg-transparent text-[color:var(--text)] text-[length:var(--question-font-size,15px)] [@media(max-width:767px)]:min-h-[44px] [&>input]:size-[17px] [&>input]:mt-[4px] [&>input]:mx-0 [&>input]:mb-0"
       : "flex min-w-0 cursor-pointer font-[400] leading-[1.6] [&>span]:min-w-0 [&>span]:[overflow-wrap:anywhere] [&>input]:shrink-0 [&>input]:accent-[var(--primary)] min-h-[44px] items-start gap-[10px] px-[12px] py-[11px] border border-solid border-[color:var(--control-border)] rounded-[8px] bg-[var(--surface)] text-[color:var(--text)] text-[length:var(--question-font-size)] [&>input]:size-[16px] [&>input]:mt-[3px] [&>input]:mx-0 [&>input]:mb-0"),
 
     textAnswer: workspaceStyles.textAnswer + " " + (workspaceVariant === "reading"

@@ -28,7 +28,7 @@ export function QuestionsPanel({
     "min-w-0 min-h-0 overflow-y-auto [overscroll-behavior-y:contain] [scrollbar-width:thin] [scroll-padding-block:12px] focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:-4px]",
     listening
       ? "w-[min(980px,100%)] px-[8px] pt-0 pb-[20px] [scrollbar-color:var(--control-border)_var(--background)] text-[length:var(--question-font-size)] leading-[1.6] font-[400] [@media(min-width:1600px)]:px-[12px] [@media(max-width:1200px)_and_(width>767px)]:px-[5px] [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[6px] [@media(max-width:767px)]:pb-[16px]"
-      : "w-auto border-0 rounded-none bg-[var(--background)] px-[clamp(24px,4%,40px)] pt-[32px] pb-[48px] [scrollbar-color:color-mix(in_srgb,var(--control-border)_92%,var(--background))_transparent] [@media(max-width:767px)]:w-full [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[18px] [@media(max-width:767px)]:pt-[16px] [@media(max-width:767px)]:pb-[32px] text-[length:var(--question-font-size,15px)] leading-[1.6] font-[400]",
+      : "w-auto border-0 rounded-none bg-[var(--background)] px-[clamp(24px,4%,40px)] pt-[32px] pb-[48px] [scrollbar-color:color-mix(in_srgb,var(--control-border)_92%,var(--background))_transparent] [@media(max-width:767px)]:w-full [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[18px] [@media(max-width:767px)]:pt-[16px] [@media(max-width:767px)]:pb-[32px] text-[length:var(--question-font-size,15px)] leading-[var(--reading-question-line-height,1.6)] font-[400]",
     !listening && mobilePane !== "questions"
       ? "[@media(max-width:767px)]:hidden"
       : ""
@@ -36,7 +36,7 @@ export function QuestionsPanel({
 
   const groupInstructionClass = [
     markdownStyles.groupInstruction,
-    "text-[color:var(--text)] leading-[1.6] font-[400] empty:hidden",
+    "text-[color:var(--text)] leading-[var(--reading-question-line-height,1.6)] font-[400] empty:hidden",
     listening
       ? "mb-[16px] p-[18px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--secondary)] text-[length:var(--question-font-size)]"
       : "mb-[8px] pt-0 px-0 pb-[12px] border-0 border-b border-solid border-[color:var(--border)] rounded-none bg-transparent text-[length:var(--question-font-size,15px)]"

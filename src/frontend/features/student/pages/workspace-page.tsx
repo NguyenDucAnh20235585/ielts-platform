@@ -15,7 +15,7 @@ import { answeredSlots, dateLabel } from "../format";
 import { ListeningPlayer } from "../components/listening-player";
 
 import type { StudentQuestion, StudentSection } from "../types";
-import { WorkspaceHeader } from "../components/workspace/workspace-header";
+import { WorkspaceHeader, WorkspaceSubmitButton } from "../components/workspace/workspace-header";
 import { SectionTabs } from "../components/workspace/section-tabs";
 import { PassagePanel } from "../components/workspace/passage-panel";
 import { QuestionsPanel } from "../components/workspace/questions-panel";
@@ -172,7 +172,16 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
     <StudentThemeStatus headingAs="h1" error title="Chưa thể mở bài làm" description={attempt.error ?? "Nội dung bài chưa sẵn sàng."} onRetry={attempt.reload} />
   </StudentThemeShell>;
   const saveLabel = { saved: attempt.savedAt ? "Đã lưu lúc " + dateLabel(attempt.savedAt, true) : "Chưa có thay đổi", saving: "Đang lưu…", pending: "Chờ đồng bộ", offline: "Mất kết nối · lưu trên thiết bị", error: "Lưu chưa thành công" }[attempt.saveState];
-  const questionNavigator = <QuestionNavigator answered={answered} data={data} sectionQuestions={sectionQuestions} attempt={attempt} activeQuestion={activeQuestion} goTo={goTo} section={section} sections={sections} listening={listening} setNavigatorOpen={setNavigatorOpen} />;
+  const questionNavigator = <QuestionNavigator answered={answered} data={data} sectionQuestions={sectionQuestions} attempt={attempt} activeQuestion={activeQuestion} goTo={goTo} section={section} sections={sections} listening={listening} setNavigatorOpen={setNavigatorOpen}
+    readingSubmit={!listening ? (
+      <WorkspaceSubmitButton
+        reading
+        submitting={attempt.submitting}
+        disabled={disabled}
+        onClick={() => setSubmitOpen(true)}
+      />
+    ) : undefined}
+  />;
   return <FoundationTheme><div className={[s.workspace, "flex h-[100dvh] min-h-[460px] flex-col overflow-hidden bg-[var(--background)] text-[color:var(--text)] [font-family:Segoe_UI,system-ui,Arial,sans-serif] text-[15px] leading-[1.6] font-[400] [--passage-font-size:17px] [--question-font-size:15px]", listening ? s.listeningWorkspace : "relative"].join(" ")} data-quiet-workspace="true" data-workspace-mode={listening ? "listening" : "reading"} style={listening ? undefined : display.style}>
     <a className={foundationClasses.skipLink} href="#noi-dung-bai-lam">Chuyển đến nội dung làm bài</a>
     <WorkspaceHeader displaySettings={!listening ? <WorkspaceSettings preferences={display.preferences} onChange={display.update} /> : undefined} data={data} attempt={attempt} disabled={disabled} saveLabel={saveLabel} setSubmitOpen={setSubmitOpen} />

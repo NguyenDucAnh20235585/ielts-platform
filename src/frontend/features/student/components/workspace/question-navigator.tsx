@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { AppIcon } from "@/frontend/components/ui/icons";
 import { answeredSlots } from "../../format";
 import type { Answers, StudentSection, StudentQuestion } from "../../types";
@@ -9,7 +10,7 @@ type AttemptState = ReturnType<typeof useAttempt>;
 export function QuestionNavigator({
   answered, data, sectionQuestions, attempt,
   activeQuestion, goTo, section, sections,
-  listening, setNavigatorOpen
+  listening, setNavigatorOpen, readingSubmit
 }: {
   answered: number;
   data: Pick<NonNullable<AttemptState["payload"]>, "test_version">;
@@ -21,6 +22,7 @@ export function QuestionNavigator({
   sections: StudentSection[];
   listening: boolean;
   setNavigatorOpen: (open: boolean) => void;
+  readingSubmit?: ReactNode;
 }) {
   const NavigatorContainer = listening ? "footer" : "div";
 
@@ -48,7 +50,7 @@ export function QuestionNavigator({
 
   return (
     <NavigatorContainer className={containerClass}>
-      <div className={summaryClass}>
+      {listening && <div className={summaryClass}>
         <strong className={[
           "whitespace-nowrap font-semibold leading-[1.4] tabular-nums",
           listening
@@ -67,7 +69,7 @@ export function QuestionNavigator({
         ].join(" ")}>
           Đã trả lời
         </span>
-      </div>
+      </div>}
 
       <div className={centerClass}>
         {listening && (
@@ -108,6 +110,12 @@ export function QuestionNavigator({
           />
         </nav>
       </div>
+
+      {!listening && readingSubmit && (
+        <div className="order-1 flex shrink-0 items-center border-l border-solid border-[color:var(--border)] pl-3">
+          {readingSubmit}
+        </div>
+      )}
 
       {listening && (
         <>

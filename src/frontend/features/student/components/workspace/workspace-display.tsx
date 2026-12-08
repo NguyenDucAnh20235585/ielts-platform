@@ -7,18 +7,23 @@ import {
   type CSSProperties,
   type PointerEvent
 } from "react";
+import { FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
 
+
+type ReadingSpacing = "compact" | "standard" | "relaxed";
 
 type DisplayPreferences = {
   passageSize: number;
   questionSize: number;
   ratio: number;
+  spacing: ReadingSpacing;
 };
 
 const DEFAULT_DISPLAY: DisplayPreferences = {
   passageSize: 17,
   questionSize: 15,
-  ratio: 50
+  ratio: 50,
+  spacing: "standard"
 };
 
 const STORAGE_KEY = "ielts:reading:display:v1";
@@ -42,7 +47,11 @@ function normalize(
   return {
     passageSize: clamp(value.passageSize, 14, 24, 17),
     questionSize: clamp(value.questionSize, 12, 22, 15),
-    ratio: clamp(value.ratio, 30, 70, 50)
+    ratio: clamp(value.ratio, 30, 70, 50),
+    spacing:
+      value.spacing === "compact" || value.spacing === "relaxed"
+        ? value.spacing
+        : "standard"
   };
 }
 
@@ -82,7 +91,8 @@ export function useWorkspaceDisplay() {
     if (
       next.passageSize === latest.current.passageSize &&
       next.questionSize === latest.current.questionSize &&
-      next.ratio === latest.current.ratio
+      next.ratio === latest.current.ratio &&
+      next.spacing === latest.current.spacing
     ) {
       return;
     }
@@ -97,7 +107,32 @@ export function useWorkspaceDisplay() {
     }
   }
 
+  const spacing = {
+    compact: {
+      passageLine: 1.65,
+      questionLine: 1.5,
+      paragraphGap: 14,
+      questionGap: 9
+    },
+    standard: {
+      passageLine: 1.8,
+      questionLine: 1.6,
+      paragraphGap: 20,
+      questionGap: 12
+    },
+    relaxed: {
+      passageLine: 2,
+      questionLine: 1.75,
+      paragraphGap: 28,
+      questionGap: 18
+    }
+  }[preferences.spacing];
+
   const style = {
+    "--reading-line-height": spacing.passageLine,
+    "--reading-question-line-height": spacing.questionLine,
+    "--reading-paragraph-gap": `${spacing.paragraphGap}px`,
+    "--reading-question-gap": `${spacing.questionGap}px`,
     "--passage-font-size": `${preferences.passageSize}px`,
     "--question-font-size": `${preferences.questionSize}px`,
     "--passage-width": `${preferences.ratio}fr`,
@@ -169,8 +204,16 @@ export function WorkspaceSettings({
         </svg>
       </summary>
 
-      <div className="absolute top-[calc(100%_+_10px)] right-0 z-30 grid w-[min(290px,calc(100vw_-_24px))] gap-5 rounded-lg border border-solid border-[color:var(--control-border)] bg-[var(--surface)] p-[18px] text-[color:var(--text)] [@media(max-width:767px)]:top-[calc(100%_+_6px)] [@media(max-width:767px)]:right-3">
+      <div className="absolute top-[calc(100%_+_10px)] right-0 z-30 grid max-h-[min(70dvh,460px)] overflow-y-auto w-[min(300px,calc(100vw_-_24px))] gap-5 rounded-lg border border-solid border-[color:var(--control-border)] bg-[var(--surface)] p-[18px] text-[color:var(--text)] [@media(max-width:767px)]:top-[calc(100%_+_6px)] [@media(max-width:767px)]:right-3">
         <h2 className="text-[17px] font-semibold leading-[1.4]">Cài đặt hiển thị</h2>
+
+        <div className="flex items-center justify-between gap-3 border-b border-solid border-[color:var(--border)] pb-3">
+          <div>
+            <div className="text-[13px] font-medium">Giao diện</div>
+            <div className="text-xs text-[color:var(--text-muted)]">Light / Dark</div>
+          </div>
+          <FoundationThemeToggle />
+        </div>
 
         <label className="grid gap-[10px]">
           <span className="flex justify-between gap-3 text-[13px]">
@@ -211,6 +254,39 @@ export function WorkspaceSettings({
             }
           />
         </label>
+
+        <div className="grid gap-[10px]">
+          <span className="text-[13px] font-medium">
+            Khoảng cách văn bản
+          </span>
+
+          <div
+            role="group"
+            aria-label="Khoảng cách văn bản"
+            className="grid grid-cols-3 gap-1 rounded-lg border border-solid border-[color:var(--border)] bg-[var(--background)] p-1"
+          >
+            {([
+              ["compact", "Gọn"],
+              ["standard", "Chuẩn"],
+              ["relaxed", "Thoáng"]
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={preferences.spacing === value}
+                onClick={() => onChange({ spacing: value })}
+                className={[
+                  "min-h-9 rounded-md px-2 text-xs font-medium",
+                  preferences.spacing === value
+                    ? "bg-[var(--secondary)] text-[color:var(--on-secondary)]"
+                    : "text-[color:var(--text-muted)] hover:bg-[var(--surface-hover)]"
+                ].join(" ")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <button
           type="button"
