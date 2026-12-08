@@ -28,7 +28,7 @@ export function QuestionsPanel({
     "min-w-0 min-h-0 overflow-y-auto [overscroll-behavior-y:contain] [scrollbar-width:thin] [scroll-padding-block:12px] focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:-4px]",
     listening
       ? "w-[min(980px,100%)] px-[8px] pt-0 pb-[20px] [scrollbar-color:var(--control-border)_var(--background)] text-[length:var(--question-font-size)] leading-[1.6] font-[400] [@media(min-width:1600px)]:px-[12px] [@media(max-width:1200px)_and_(width>767px)]:px-[5px] [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[6px] [@media(max-width:767px)]:pb-[16px]"
-      : "w-auto border-0 rounded-none bg-[var(--surface)] px-[clamp(24px,4%,40px)] pt-[32px] pb-[48px] [scrollbar-color:var(--control-border)_var(--surface)] [@media(max-width:767px)]:w-full [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[18px] [@media(max-width:767px)]:pt-[16px] [@media(max-width:767px)]:pb-[32px] text-[length:var(--question-font-size,15px)] leading-[1.6] font-[400]",
+      : "w-auto border-0 rounded-none bg-[var(--background)] px-[clamp(24px,4%,40px)] pt-[32px] pb-[48px] [scrollbar-color:color-mix(in_srgb,var(--control-border)_92%,var(--background))_transparent] [@media(max-width:767px)]:w-full [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[18px] [@media(max-width:767px)]:pt-[16px] [@media(max-width:767px)]:pb-[32px] text-[length:var(--question-font-size,15px)] leading-[1.6] font-[400]",
     !listening && mobilePane !== "questions"
       ? "[@media(max-width:767px)]:hidden"
       : ""
@@ -51,7 +51,7 @@ export function QuestionsPanel({
         {listening && section.instruction && <div className={groupInstructionClass}><Markdown text={section.instruction} workspace /></div>}
         {listening && section.content && <Markdown text={section.content} workspace />}
         {section.question_groups.map((group) => <section className={listening ? "mb-[26px]" : "mb-7"} key={group.id} aria-label={"Nhóm câu " + group.questions.flatMap((q) => q.numbers).join(", ")}>
-          <div className={groupInstructionClass}><Markdown text={group.instruction} workspace />{group.content && <Markdown text={group.content} workspace />}
+          <div className={[groupInstructionClass, !listening && group.instruction ? "[&>div:first-child]:font-medium" : ""].join(" ")}><Markdown text={group.instruction} workspace />{group.content && <Markdown text={group.content} workspace />}
             {group.options && group.questions.some((q) => q.type.startsWith("MATCHING_")) && <ul className="grid gap-[8px] mt-[14px] mx-0 mb-0 p-0 list-none">{group.options.map((option) => <li
               key={option.key}
               className={[
