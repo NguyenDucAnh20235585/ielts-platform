@@ -23,7 +23,6 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     pathname === "/student/tests" ||
     pathname === "/student/history" ||
     /^\/student\/tests\/[^/]+$/.test(pathname) ||
-    /^\/student\/attempts\/[^/]+\/prepare$/.test(pathname) ||
     /^\/student\/attempts\/[^/]+\/result$/.test(pathname) ||
     /^\/student\/attempts\/[^/]+$/.test(pathname);
   const [user, setUser] = useState<StudentUser | null>(null);

@@ -135,7 +135,7 @@
 .detailAside p { margin: 9px 0 12px; }
 .detailAside > span { display: flex; align-items: center; gap: 6px; padding-top: 10px; border-top: 1px solid #cadfee; font-size: 10px; white-space: nowrap; }
 .detailFacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 16px; margin-top: 24px; border-radius: 9px; background: #edf5ff; }
-.detailFacts > div, .prepareFacts > div { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.detailFacts > div { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
 .detailFacts span { color: #63707d; font-size: 10px; white-space: nowrap; }
 .detailFacts strong { font-size: 19px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
 .activeAttempt { display: flex; align-items: center; gap: 16px; padding: 18px; margin-top: 22px; border-radius: 12px; background: #eaf5ff; }
@@ -169,35 +169,10 @@
 .selectedMode strong { color: #006874; }
 
 /* Preparation */
-.preparePage { min-height: 100dvh; background: radial-gradient(ellipse at 0 0, #d9f9ff 0, transparent 45%), #f7faff; }
-.prepareContainer { width: min(850px, calc(100% - 56px)); margin-inline: auto; padding: 28px 0 36px; }
-.prepareStatus { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
-.prepareCard { padding: 32px; border: 1px solid #eff4fb; border-radius: 19px; background: #fff; box-shadow: 0 14px 24px -16px #0023374d; }
-.prepareHeading { display: flex; align-items: center; gap: 14px; min-width: 0; }
-.prepareHeading > div { min-width: 0; }
-.prepareHeading h1 { margin-top: 2px; font-size: 28px; font-weight: 700; line-height: 1.4; white-space: nowrap; }
-.largeIcon { display: grid; width: 48px; height: 48px; place-items: center; flex-shrink: 0; border-radius: 10px; background: #d6ecff; color: #006874; }
-.prepareFacts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 30px 0; }
-.prepareFacts > div { padding: 15px; border-radius: 11px; background: #edf5ff; }
-.prepareFacts span { color: #63707d; font-size: 11px; white-space: nowrap; }
-.prepareFacts strong { font-size: 20px; font-weight: 600; white-space: nowrap; }
-.prepareFacts small { color: #006874; font-size: 10px; white-space: nowrap; }
-.prepareSubheading { display: flex; align-items: center; gap: 8px; margin: 26px 0 14px !important; font-size: 18px; font-weight: 600; }
-.prepareSubheading svg { color: #006874; }
 .instructions { display: grid; gap: 11px; padding: 0; margin: 0; list-style: none; }
 .instructions li { display: flex; align-items: flex-start; gap: 12px; padding: 15px; border-radius: 9px; background: #f3f8ff; color: #596571; font-size: 14px; line-height: 1.9; }
 .instructions li > span { display: grid; width: 24px; height: 24px; place-items: center; flex-shrink: 0; margin-top: 2px; border-radius: 50%; background: #002337; color: #fff; font-size: 11px; }
 .instructions strong { color: #17324d; font-weight: 600; }
-.readinessGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.readinessGrid > div { display: flex; align-items: center; gap: 10px; padding: 14px; border-radius: 10px; background: #e0efff; min-width: 0; }
-.readinessGrid p { display: flex; min-width: 0; flex-direction: column; }
-.readinessGrid strong { font-size: 12px; font-weight: 600; white-space: nowrap; }
-.readinessGrid small { font-size: 10px; color: #006874; white-space: nowrap; }
-.readyCheck, .pendingCheck { display: grid; width: 29px; height: 29px; place-items: center; flex-shrink: 0; border-radius: 50%; background: #006874; color: #fff; }
-.pendingCheck { background: #c7e5f4; color: #436979; }
-.prepareActions { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 30px; }
-.prepareFooter { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 18px 6px 0; color: #697681; font-size: 10px; }
-.prepareFooter span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
 
 /* Workspace */
 .workspace { display: flex; height: 100dvh; min-height: 420px; flex-direction: column; overflow: hidden; background: #f7faff; }
@@ -538,27 +513,7 @@
   .detailBar .backLink { font-size: 11px; }
   .selectedMode { margin-left: auto; margin-right: 0; font-size: 10px; }
   .detailBar .primaryButton { width: 100%; }
-  .prepareContainer { width: calc(100% - 32px); padding-top: 18px; }
-  .prepareStatus { margin-bottom: 16px; gap: 6px; }
-  .prepareStatus .badge { font-size: 10px; }
-  .prepareCard { padding: 22px; border-radius: 15px; }
-  .prepareHeading { gap: 10px; }
-  .prepareHeading h1 { font-size: clamp(17px, 4.5vw, 21px); letter-spacing: -.4px; }
-  .largeIcon { width: 39px; height: 39px; }
-  .prepareFacts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 24px 0; }
-  .prepareFacts > div { padding: 12px; }
-  .prepareFacts strong { font-size: 16px; }
-  .prepareFacts span { font-size: 10px; }
-  .prepareFacts small { font-size: 8px; }
-  .prepareSubheading { font-size: 15px; gap: 7px; }
   .instructions li { padding: 12px; gap: 9px; font-size: 12px; }
-  .readinessGrid { grid-template-columns: 1fr; gap: 9px; }
-  .readinessGrid > div { padding: 13px; }
-  .readinessGrid strong { font-size: 12px; }
-  .readinessGrid small { font-size: 10px; }
-  .prepareActions { flex-direction: column-reverse; align-items: stretch; gap: 10px; margin-top: 24px; }
-  .prepareActions .backLink { justify-content: center; }
-  .prepareFooter { flex-wrap: wrap; font-size: 8px; gap: 8px; margin-inline: 0; }
   .workspaceHeader .badge { font-size: 10px; padding-inline: 6px; }
   .workspaceBrand .brand strong { font-size: 11px; }
   .workspaceBrand .headerTitle { font-size: 11px; }

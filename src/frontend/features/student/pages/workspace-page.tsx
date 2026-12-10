@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { FoundationTheme } from "@/frontend/features/foundation/foundation-theme";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { useAttempt } from "../state/use-attempt";
+import { startStudentAttempt } from "../state/start-attempt";
+import { errorText } from "../api";
 import { useStudent } from "../state/student-context";
 import { StudentThemeShell, StudentThemeStatus } from "../components/student-theme-shell";
 
@@ -13,7 +15,7 @@ import { answeredSlots, dateLabel } from "../format";
 import { ListeningPlayer } from "../components/listening-player";
 
 import type { StudentQuestion, StudentSection } from "../types";
-import { WorkspaceHeader } from "../components/workspace/workspace-header";
+import { WorkspaceHeader, WorkspaceSubmitButton } from "../components/workspace/workspace-header";
 import { SectionTabs } from "../components/workspace/section-tabs";
 import { PassagePanel } from "../components/workspace/passage-panel";
 import { QuestionsPanel } from "../components/workspace/questions-panel";
@@ -27,6 +29,43 @@ type Cursor = { section: string; question: string | null };
 
 export function WorkspacePage({ attemptId }: { attemptId: string }) {
   const attempt = useAttempt(attemptId);
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
+  const startRequest = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      startRequest.current?.abort();
+      startRequest.current = null;
+    };
+  }, [attemptId]);
+
+  async function beginUnstarted() {
+    if (!attempt.unstarted || startRequest.current) return;
+
+    const controller = new AbortController();
+    startRequest.current = controller;
+
+    setStarting(true);
+    setStartError(null);
+
+    try {
+      const destination = await startStudentAttempt(
+        attemptId,
+        controller.signal,
+      );
+
+      if (controller.signal.aborted) return;
+
+      window.location.replace(destination);
+    } catch (err) {
+      if (controller.signal.aborted) return;
+
+      setStartError(errorText(err));
+      setStarting(false);
+      startRequest.current = null;
+    }
+  }
   const display = useWorkspaceDisplay();
   const { user, logout } = useStudent();
   const [sectionId, setSectionId] = useState<string | null>(null);
@@ -100,11 +139,49 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
   if (attempt.loading) return <StudentThemeShell user={user} onLogout={logout} centered>
     <StudentThemeStatus headingAs="h1" loading title="Đang khôi phục bài làm…" description="Đang tải nội dung và đáp án đã lưu của bạn." />
   </StudentThemeShell>;
+  if (attempt.unstarted) return (
+    <StudentThemeShell user={user} onLogout={logout} centered>
+      <StudentThemeStatus
+        headingAs="h1"
+        title="Bài làm chưa bắt đầu"
+        description="Thời gian, nếu có, chỉ được tính khi bạn bắt đầu làm bài."
+      >
+        {startError && (
+          <p
+            role="alert"
+            className="text-[13px] text-[color:var(--danger)]"
+          >
+            {startError}
+          </p>
+        )}
+
+        <button
+          type="button"
+          disabled={starting}
+          aria-busy={starting}
+          onClick={() => void beginUnstarted()}
+          className="min-h-[44px] rounded-[8px] px-5 py-2 bg-[var(--primary)] text-[color:var(--on-primary)] text-[14px] font-bold hover:bg-[var(--primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {starting ? "Đang bắt đầu…" : "Bắt đầu làm bài"}
+        </button>
+      </StudentThemeStatus>
+    </StudentThemeShell>
+  );
+
   if (!data || !section) return <StudentThemeShell user={user} onLogout={logout} centered>
     <StudentThemeStatus headingAs="h1" error title="Chưa thể mở bài làm" description={attempt.error ?? "Nội dung bài chưa sẵn sàng."} onRetry={attempt.reload} />
   </StudentThemeShell>;
   const saveLabel = { saved: attempt.savedAt ? "Đã lưu lúc " + dateLabel(attempt.savedAt, true) : "Chưa có thay đổi", saving: "Đang lưu…", pending: "Chờ đồng bộ", offline: "Mất kết nối · lưu trên thiết bị", error: "Lưu chưa thành công" }[attempt.saveState];
-  const questionNavigator = <QuestionNavigator answered={answered} data={data} sectionQuestions={sectionQuestions} attempt={attempt} activeQuestion={activeQuestion} goTo={goTo} section={section} sections={sections} listening={listening} setNavigatorOpen={setNavigatorOpen} />;
+  const questionNavigator = <QuestionNavigator answered={answered} data={data} sectionQuestions={sectionQuestions} attempt={attempt} activeQuestion={activeQuestion} goTo={goTo} section={section} sections={sections} listening={listening} setNavigatorOpen={setNavigatorOpen}
+    readingSubmit={!listening ? (
+      <WorkspaceSubmitButton
+        reading
+        submitting={attempt.submitting}
+        disabled={disabled}
+        onClick={() => setSubmitOpen(true)}
+      />
+    ) : undefined}
+  />;
   return <FoundationTheme><div className={[s.workspace, "flex h-[100dvh] min-h-[460px] flex-col overflow-hidden bg-[var(--background)] text-[color:var(--text)] [font-family:Segoe_UI,system-ui,Arial,sans-serif] text-[15px] leading-[1.6] font-[400] [--passage-font-size:17px] [--question-font-size:15px]", listening ? s.listeningWorkspace : "relative"].join(" ")} data-quiet-workspace="true" data-workspace-mode={listening ? "listening" : "reading"} style={listening ? undefined : display.style}>
     <a className={foundationClasses.skipLink} href="#noi-dung-bai-lam">Chuyển đến nội dung làm bài</a>
     <WorkspaceHeader displaySettings={!listening ? <WorkspaceSettings preferences={display.preferences} onChange={display.update} /> : undefined} data={data} attempt={attempt} disabled={disabled} saveLabel={saveLabel} setSubmitOpen={setSubmitOpen} />
