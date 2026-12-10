@@ -1,3 +1,3 @@
-:global([data-quiet-catalogue="true"]) .primaryButton {
-  color: var(--on-primary);
+:global([data-quiet-catalogue="true"]) .action {
+  color: var(--primary);
 }
