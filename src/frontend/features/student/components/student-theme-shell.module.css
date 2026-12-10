@@ -1,6 +1,48 @@
 .navigation .navLink { color: var(--text-muted); }
 .navigation .navLink:hover { color: var(--brand-accent); }
-.navigation .navLink[aria-current="page"] { color: var(--on-secondary); }
+.navigation .navLink[aria-current="page"] {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.themeControl > button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.themeControl > button:hover {
+  border-color: transparent;
+  background: var(--surface-hover);
+  color: var(--primary);
+}
+
+.accountTrigger {
+  list-style: none;
+}
+
+.accountTrigger::-webkit-details-marker {
+  display: none;
+}
+
+.accountTrigger::marker {
+  content: "";
+}
+
+.accountTrigger:hover {
+  background: var(--surface-hover);
+}
+
+.accountTrigger:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.accountPanel {
+  width: min(280px, calc(100vw - 36px));
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+}
 @media (prefers-reduced-motion: no-preference) {
   .spinner { animation: student-theme-spin 800ms linear infinite; }
 }
