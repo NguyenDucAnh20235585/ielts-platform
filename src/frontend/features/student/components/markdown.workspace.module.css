@@ -1,0 +1,11 @@
+.groupInstruction > .markdown + .markdown {
+  margin-top: 12px;
+}
+.groupInstruction strong {
+  font-weight: 600;
+}
+:global([data-quiet-workspace="true"]) :is(.markdown, .passageText) a {
+  color: var(--brand-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
