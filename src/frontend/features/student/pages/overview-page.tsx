@@ -43,11 +43,11 @@ export function OverviewPage() {
     <StudentThemeShell user={user} onLogout={logout}>
       <div className={s.overview}>
         <section className={s.hero} aria-labelledby="overview-heading">
-          <div className={s.heroText}>
+          {/* <div className={s.heroText}>
             <span className={s.eyebrow}>KHU VỰC HỌC VIÊN</span>
             <h1 id="overview-heading">Xin chào, {user.profile.display_name || "bạn"}!</h1>
             <p>Tiếp tục bài đang làm hoặc chọn một đề mới để bắt đầu buổi luyện tập.</p>
-          </div>
+          </div> */}
           <Link href="/student/tests" className={s.primaryButton}>
             Khám phá đề<AppIcon name="arrow" width="18" height="18" />
           </Link>
@@ -72,7 +72,10 @@ export function OverviewPage() {
             {skills.map((skill) => (
               <Link key={skill.type} href={`/student/tests?type=${skill.type}`} className={s.skillCard} aria-label={`Luyện ${skill.label}`}>
                 <FoundationIcon name={skill.icon} className={s.skillIcon} strokeWidth="1.2" />
-                <div className={s.skillDescription}><h3>{skill.label}</h3><p>{skill.description}</p></div>
+                <div className={s.skillDescription}>
+                  <h3>{skill.label}</h3>
+                  {/* <p>{skill.description}</p> */}
+                </div>
                 <span className={s.skillArrow} aria-hidden="true"><AppIcon name="arrow" width="18" height="18" /></span>
               </Link>
             ))}

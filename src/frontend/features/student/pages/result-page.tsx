@@ -47,9 +47,9 @@ export function ResultPage({ attemptId }: { attemptId: string }) {
         ) : (
           <>
             <div className={s.pageHeading}>
-              <span className={s.eyebrow}>READING & LISTENING PRACTICE</span>
+              {/* <span className={s.eyebrow}>READING & LISTENING PRACTICE</span> */}
               <h1>Kết quả bài làm</h1>
-              <p>Xem tổng kết và đối chiếu câu trả lời để chuẩn bị cho lần luyện tập tiếp theo.</p>
+              {/* <p>Xem tổng kết và đối chiếu câu trả lời để chuẩn bị cho lần luyện tập tiếp theo.</p> */}
             </div>
 
             <section className={s.hero} aria-labelledby="result-test-title">

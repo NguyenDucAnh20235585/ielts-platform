@@ -54,11 +54,11 @@ export function CataloguePage({ initialType = "" }: { initialType?: Skill | "" }
     <StudentThemeShell user={user} onLogout={logout}>
       <div className={s.catalogue}>
         <section className={s.hero} aria-labelledby="catalogue-heading">
-          <div className={s.heroText}>
+          {/* <div className={s.heroText}>
             <span className={s.eyebrow}>READING &amp; LISTENING PRACTICE</span>
             <h1 id="catalogue-heading">Thư viện đề</h1>
             <p>Chọn bài Reading hoặc Listening để luyện tập linh hoạt hoặc trải nghiệm chế độ thi thử tính giờ.</p>
-          </div>
+          </div> */}
           <div className={s.totalCard}>
             <span className={s.totalIcon}><AppIcon name="library" width="24" height="24" /></span>
             <div><span className={s.totalLabel}>Đề phù hợp</span><strong>{resource.data?.pagination.total ?? "—"}<small>đề</small></strong></div>
