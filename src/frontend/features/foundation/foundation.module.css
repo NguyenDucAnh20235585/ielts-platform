@@ -308,6 +308,7 @@
 @supports (color: light-dark(#fff, #000)) {
   .page:has(
     [data-quiet-catalogue="true"],
+    [data-quiet-overview="true"],
     [data-quiet-detail="true"],
     [data-quiet-workspace="true"]
   ) {
@@ -338,6 +339,7 @@
 
 .page:has(
   [data-quiet-catalogue="true"],
+  [data-quiet-overview="true"],
   [data-quiet-detail="true"],
   [data-quiet-workspace="true"]
 ) {
@@ -346,6 +348,7 @@
 
 .page:has(
     [data-quiet-catalogue="true"],
+    [data-quiet-overview="true"],
     [data-quiet-detail="true"],
     [data-quiet-workspace="true"]
   )
