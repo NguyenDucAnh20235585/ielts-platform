@@ -14,16 +14,16 @@ import s from "./auth.module.css";
 
 type AuthMode = "login" | "register" | "forgot" | "reset";
 const headings: Record<AuthMode, string> = {
-  login: "Chào mừng trở lại",
+  login: "Đăng nhập",
   register: "Tạo tài khoản",
   forgot: "Quên mật khẩu?",
   reset: "Đặt mật khẩu mới",
 };
 const descriptions: Record<AuthMode, string> = {
-  login: "Đăng nhập để tiếp tục hành trình luyện IELTS của bạn.",
-  register: "Lưu tiến trình và theo dõi kết quả sau mỗi buổi luyện tập.",
-  forgot: "Nhập email đã đăng ký để nhận liên kết khôi phục mật khẩu.",
-  reset: "Tạo mật khẩu mới để tiếp tục luyện tập cùng Ms Chau’s IELTS.",
+  login: "",
+  register: "",
+  forgot: "",
+  reset: "",
 };
 
 function AuthNotice({ children, danger = false }: { children: ReactNode; danger?: boolean }) {

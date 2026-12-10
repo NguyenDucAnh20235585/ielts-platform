@@ -83,15 +83,7 @@ export function CataloguePage({
   return (
     <StudentThemeShell user={user} onLogout={logout}>
       <div className="flex min-w-0 flex-col gap-[16px] text-[color:var(--text)] text-[14px] leading-[1.6] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" data-quiet-catalogue="true">
-        <section className="flex items-center justify-between gap-[16px] [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-stretch" aria-labelledby="catalogue-heading">
-          <div className="min-w-0">
-            <h1 className="m-0 text-[color:var(--text)] text-[clamp(26px,2.5vw,30px)] font-[700] tracking-[-0.8px] leading-[1.3] [@media(max-width:600px)]:tracking-[-0.5px]" id="catalogue-heading">Thư viện đề</h1>
-            <p className="max-w-[690px] mt-[6px] mx-0 mb-0 text-[color:var(--text-muted)] text-[13px] leading-[1.6] [@media(max-width:600px)]:text-[12px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">
-              Chọn bài Reading hoặc Listening để luyện tập linh hoạt hoặc trải
-              nghiệm chế độ thi thử tính giờ.
-            </p>
-          </div>
-        </section>
+        <h1 className="sr-only">Thư viện đề</h1>
 
         <section className="min-w-0 border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--surface)] px-[16px] py-[14px] [@media(min-width:1200px)]:grid [@media(min-width:1200px)]:grid-cols-[auto_minmax(0,1fr)] [@media(min-width:1200px)]:items-end [@media(min-width:1200px)]:gap-[18px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" aria-label="Tìm kiếm và lọc đề">
           <div className="flex min-h-0 flex-wrap items-center justify-between gap-x-[12px] gap-y-[8px] mb-[12px] [@media(min-width:1200px)]:mb-0">

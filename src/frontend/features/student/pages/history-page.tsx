@@ -37,11 +37,11 @@ export function HistoryPage({ initialTestId = "" }: { initialTestId?: string }) 
     <StudentThemeShell user={user} onLogout={logout}>
       <div className={s.history}>
         <section className={s.hero} aria-labelledby="history-heading">
-          <div className={s.heroText}>
+          {/* <div className={s.heroText}>
             <span className={s.eyebrow}>TIẾN TRÌNH CỦA BẠN</span>
             <h1 id="history-heading">Lịch sử làm bài</h1>
             <p>Xem lại các lần luyện tập, kết quả và tiếp tục bài chưa hoàn tất.</p>
-          </div>
+          </div> */}
           <div className={s.totalCard}>
             <span className={s.totalIcon}><AppIcon name="history" width="25" height="25" /></span>
             <div><span className={s.totalLabel}>{hasFilters ? "Lần làm phù hợp" : "Tổng lần làm bài"}</span><strong>{resource.data?.pagination.total ?? "—"}<small>lần</small></strong></div>
