@@ -235,6 +235,77 @@ export function StudentThemeShell({ children, user, onLogout, centered = false }
   );
 }
 
+function LoadingBook() {
+  return (
+    <svg
+      className={s.loadingBook} data-quiet-loading="true"
+      viewBox="0 0 100 100"
+      width="88"
+      height="88"
+      fill="none"
+      aria-hidden="true"
+    >
+      <ellipse
+        className={s.bookShadow}
+        cx="50"
+        cy="74"
+        rx="29"
+        ry="4"
+        fill="currentColor"
+        opacity=".12"
+      />
+
+      <g className={s.bookMotion}>
+        <path
+          d="M50 23C38 13 23 14 12 18V59C26 55 39 56 50 65C61 56 74 55 88 59V18C77 14 62 13 50 23Z"
+          fill="var(--surface)"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+
+        <path
+          d="M50 23V65"
+          stroke="currentColor"
+          strokeWidth="2"
+        />
+
+        <path
+          d="M22 28Q32 26 41 32M22 36Q32 34 41 40M22 44Q32 42 41 48M59 32Q69 26 78 28M59 40Q69 34 78 36M59 48Q69 42 78 44"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          opacity=".55"
+        />
+
+        <g className={s.turningPage}>
+          <path
+            d="M50 23Q69 8 86 15L86 56Q66 49 50 65Z"
+            fill="var(--surface)"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+
+          <path
+            d="M59 29Q68 22 78 24M59 37Q68 30 78 32"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            opacity=".5"
+          />
+        </g>
+      </g>
+
+      <g className={s.loadingDots} fill="currentColor">
+        <circle cx="40" cy="90" r="2.6" />
+        <circle cx="50" cy="90" r="2.6" />
+        <circle cx="60" cy="90" r="2.6" />
+      </g>
+    </svg>
+  );
+}
+
 export function StudentThemeStatus({ loading = false, error = false, title, description, onRetry, icon = "info", headingAs = "h3", children }: {
   loading?: boolean;
   error?: boolean;
@@ -247,10 +318,14 @@ export function StudentThemeStatus({ loading = false, error = false, title, desc
 }) {
   const Heading = headingAs;
   return (
-    <div className={["flex min-w-0 flex-col items-center justify-center gap-[12px] px-[24px] py-[32px] border border-solid rounded-[16px] bg-[var(--surface)] text-center [@media(max-width:600px)]:px-[18px] [@media(max-width:600px)]:py-[28px] group-data-[centered=true]/student-shell:w-[min(520px,100%)] group-data-[centered=true]/student-shell:mx-auto group-data-[centered=true]/student-shell:[@media(width>600px)]:px-[28px] group-data-[centered=true]/student-shell:[@media(width>600px)]:py-[40px] group-data-[centered=true]/student-shell:[@media(max-width:600px)]:px-[22px] group-data-[centered=true]/student-shell:[@media(max-width:600px)]:py-[32px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]", error ? "border-[color:var(--control-border)]" : "border-[color:var(--border)]"].join(" ")} role={loading ? "status" : error ? "alert" : undefined} aria-busy={loading}>
-      <span className={["grid size-[48px] shrink-0 place-items-center rounded-[12px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]", error ? "bg-[var(--danger-surface)] text-[color:var(--danger)]" : "bg-[var(--secondary)] text-[color:var(--on-secondary)]"].join(" ")}>
-        {loading ? <span className={`${s.spinner} size-[22px] border-2 border-solid border-current [border-right-color:transparent] rounded-full`} aria-hidden="true" /> : <AppIcon name={icon} width="24" height="24" />}
-      </span>
+    <div className={["flex min-w-0 flex-col items-center justify-center gap-[12px] px-[24px] py-[32px] border border-solid rounded-[16px] text-center [@media(max-width:600px)]:px-[18px] [@media(max-width:600px)]:py-[28px] group-data-[centered=true]/student-shell:w-[min(520px,100%)] group-data-[centered=true]/student-shell:mx-auto group-data-[centered=true]/student-shell:[@media(width>600px)]:px-[28px] group-data-[centered=true]/student-shell:[@media(width>600px)]:py-[40px] group-data-[centered=true]/student-shell:[@media(max-width:600px)]:px-[22px] group-data-[centered=true]/student-shell:[@media(max-width:600px)]:py-[32px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]", loading ? "border-transparent bg-transparent" : error ? "border-[color:var(--control-border)] bg-[var(--surface)]" : "border-[color:var(--border)] bg-[var(--surface)]"].join(" ")} role={loading ? "status" : error ? "alert" : undefined} aria-busy={loading}>
+      {loading ? (
+        <LoadingBook />
+      ) : (
+        <span className={["grid size-[48px] shrink-0 place-items-center rounded-[12px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]", error ? "bg-[var(--danger-surface)] text-[color:var(--danger)]" : "bg-[var(--secondary)] text-[color:var(--on-secondary)]"].join(" ")}>
+          <AppIcon name={icon} width="24" height="24" />
+        </span>
+      )}
       <Heading className="m-0 text-[color:var(--text)] text-[15px] font-[600] leading-[1.6] [overflow-wrap:anywhere] group-data-[centered=true]/student-shell:leading-[1.5] group-data-[centered=true]/student-shell:[@media(width>600px)]:text-[23px] group-data-[centered=true]/student-shell:[@media(max-width:600px)]:text-[20px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]">{title}</Heading>
       {description && <p className="max-w-[380px] m-0 text-[color:var(--text-muted)] text-[12px] leading-[1.9] [overflow-wrap:anywhere] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]">{description}</p>}
       {onRetry && <button type="button" onClick={onRetry} className="inline-flex min-h-[40px] items-center justify-center gap-[8px] mt-[4px] px-[16px] py-[9px] border border-solid border-[color:var(--primary)] rounded-[8px] bg-[var(--primary)] text-[color:var(--on-primary)] text-[12px] font-[600] leading-[1.6] [&:hover]:border-[color:var(--primary-hover)] [&:hover]:bg-[var(--primary-hover)] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]">Thử lại<AppIcon name="replay" width="16" height="16" /></button>}
