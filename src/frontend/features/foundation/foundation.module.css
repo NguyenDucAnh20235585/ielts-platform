@@ -310,6 +310,7 @@
     [data-quiet-catalogue="true"],
     [data-quiet-overview="true"],
     [data-quiet-history="true"],
+    [data-quiet-result="true"],
     [data-quiet-detail="true"],
     [data-quiet-workspace="true"]
   ) {
@@ -342,6 +343,7 @@
   [data-quiet-catalogue="true"],
   [data-quiet-overview="true"],
   [data-quiet-history="true"],
+  [data-quiet-result="true"],
   [data-quiet-detail="true"],
   [data-quiet-workspace="true"]
 ) {
@@ -352,6 +354,7 @@
     [data-quiet-catalogue="true"],
     [data-quiet-overview="true"],
     [data-quiet-history="true"],
+    [data-quiet-result="true"],
     [data-quiet-detail="true"],
     [data-quiet-workspace="true"]
   )

@@ -7,7 +7,7 @@ import { useResource } from "../state/use-resource";
 import { useStudent } from "../state/student-context";
 import { StudentThemeShell, StudentThemeStatus } from "../components/student-theme-shell";
 import { AppIcon } from "@/frontend/components/ui/icons";
-import { answerLabel, dateLabel, durationLabel, modeLabel } from "../format";
+import { answerLabel } from "../format";
 import { QuestionCard } from "../components/question-card";
 import { Markdown } from "../components/markdown";
 import type { AnswerValue, AttemptPayload, ResultPayload, TestDetail } from "../types";
@@ -28,13 +28,16 @@ export function ResultPage({ attemptId }: { attemptId: string }) {
 
   return (
     <StudentThemeShell user={user} onLogout={logout}>
-      <div className={s.result}>
-        <nav className={s.breadcrumb} aria-label="Đường dẫn">
-          <ol>
-            <li><Link href="/student/history"><AppIcon name="history" width="16" height="16" />Lịch sử làm bài</Link></li>
-            <li><span aria-hidden="true">/</span><span aria-current="page">Kết quả</span></li>
-          </ol>
-        </nav>
+      <div className={s.result} data-quiet-result="true">
+        <div className="mx-auto w-full max-w-[780px]">
+          <Link
+            href="/student/history"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-solid border-[color:var(--control-border)] px-4 py-2 text-[14px] font-medium leading-[1.5] text-[color:var(--text)] hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-[color:var(--primary)]"
+          >
+            <AppIcon name="back" width="16" height="16" />
+            Lịch sử làm bài
+          </Link>
+        </div>
 
         {resource.loading ? (
           <StudentThemeStatus loading headingAs="h1" title="Đang tải kết quả…" description="Đang tổng hợp điểm và câu trả lời của bạn." />
@@ -46,70 +49,159 @@ export function ResultPage({ attemptId }: { attemptId: string }) {
           </StudentThemeStatus>
         ) : (
           <>
-            <div className={s.pageHeading}>
-              <span className={s.eyebrow}>READING & LISTENING PRACTICE</span>
-              <h1>Kết quả bài làm</h1>
-              <p>Xem tổng kết và đối chiếu câu trả lời để chuẩn bị cho lần luyện tập tiếp theo.</p>
-            </div>
+            <div className="mx-auto flex w-full max-w-[780px] min-w-0 flex-col gap-5">
 
-            <section className={s.hero} aria-labelledby="result-test-title">
-              <div className={s.heroMain}>
-                <div className={s.heroHeading}>
-                  <span className={s.skillIcon}><AppIcon name={result.test.type === "READING" ? "book" : "headphones"} width="29" height="29" /></span>
-                  <div className={s.skillDetails}>
-                    <span className={s.skillName}>{result.test.type === "READING" ? "Reading" : "Listening"}</span>
-                    <div className={s.tags}><span className={s.badge}>{modeLabel(result.mode)}</span><span className={s.badge}>Phiên bản {result.version_number}</span></div>
+              <h1
+                className="m-0 text-[clamp(22px,2.5vw,26px)] font-semibold leading-[1.4] text-[color:var(--text)] [overflow-wrap:anywhere]"
+              >
+                {result.test.title}
+              </h1>
+
+              <section
+                aria-label="Kết quả bài làm"
+                className="flex flex-col items-center gap-4 py-2"
+              >
+                <dl className="m-0 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 sm:gap-x-12">
+
+                  <div className="flex flex-col items-center gap-1">
+                    <dt className="text-[13px] text-[color:var(--text-muted)]">
+                      Điểm bài làm
+                    </dt>
+
+                    <dd className="m-0 flex items-baseline gap-1 tabular-nums">
+                      <strong className="text-[48px] font-semibold leading-[1.2]">
+                        {result.raw_score}
+                      </strong>
+
+                      <span className="text-[20px] text-[color:var(--text-muted)]">
+                        /{result.max_score}
+                      </span>
+                    </dd>
                   </div>
-                </div>
-                <h2 id="result-test-title" className={s.testTitle}>{result.test.title}</h2>
-                <span className={s.submittedBadge}><AppIcon name="check" width="14" height="14" />{result.status === "AUTO_SUBMITTED" ? "Tự động nộp" : "Đã nộp"}</span>
-                <dl className={s.facts}>
-                  <div><dt><AppIcon name="history" width="15" height="15" />Hoàn thành lúc</dt><dd>{dateLabel(result.submitted_at)}</dd></div>
-                  <div><dt><AppIcon name="clock" width="15" height="15" />Thời gian làm bài</dt><dd>{durationLabel(result.time_taken_seconds)}</dd></div>
+
+                  {result.band_score !== null && (
+                    <div className="flex flex-col items-center gap-1 border-l border-solid border-[color:var(--border)] pl-8 sm:pl-12">
+
+                      <dt className="text-[13px] text-[color:var(--text-muted)]">
+                        Band tham khảo
+                      </dt>
+
+                      <dd className="m-0 text-[48px] font-semibold leading-[1.2] tabular-nums">
+                        {result.band_score.toFixed(1)}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
-              </div>
-              <div className={s.scoreCard}>
-                <span className={s.scoreIcon}><AppIcon name="check" width="23" height="23" /></span>
-                <p>Điểm bài làm</p>
-                <strong className={s.scoreValue}>{result.raw_score}<span> / {result.max_score}</span></strong>
-                {result.band_score !== null ? (
-                  <div className={s.bandScore}><span>Band tham khảo</span><strong>{result.band_score.toFixed(1)}</strong></div>
-                ) : <p className={s.bandNote}>Bài này không áp dụng quy đổi band.</p>}
-              </div>
-            </section>
 
-            <section className={s.stats} aria-label="Thống kê câu trả lời">
-              <div className={s.statCard}><dl><dt>Đúng</dt><dd>{result.correct_count}</dd></dl><span className={s.statIcon}><AppIcon name="check" width="23" height="23" /></span></div>
-              <div className={`${s.statCard} ${s.incorrectStat}`}><dl><dt>Sai</dt><dd>{result.incorrect_count}</dd></dl><span className={s.statIcon}><AppIcon name="close" width="23" height="23" /></span></div>
-              <div className={`${s.statCard} ${s.unansweredStat}`}><dl><dt>Bỏ trống</dt><dd>{result.unanswered_count}</dd></dl><span className={s.statIcon}><AppIcon name="questions" width="23" height="23" /></span></div>
-            </section>
+                {result.band_score === null && (
+                  <p className="m-0 text-center text-[12px] text-[color:var(--text-muted)]">
+                    Bài này không áp dụng quy đổi band.
+                  </p>
+                )}
 
-            <section className={s.sectionCard} aria-labelledby="section-results-title">
-              <div className={s.sectionHeading}><div><h2 id="section-results-title">Kết quả theo phần</h2><p>Số câu trả lời đúng trong từng phần của bài làm.</p></div><AppIcon name="questions" width="23" height="23" /></div>
-              {resource.data.section_results.length ? (
-                <ol className={s.sectionResults}>
-                  {resource.data.section_results.map((section) => (
-                    <li key={section.section_id}>
-                      <span className={s.sectionNumber}>{section.order_no}</span>
-                      <div className={s.sectionInfo}><span>{result.test.type === "READING" ? "Passage" : "Section"} {section.order_no}</span><h3>{section.title || "Phần " + section.order_no}</h3></div>
-                      <div className={s.sectionScore}><strong>{section.correct_count}<span> / {section.max_score}</span></strong><span>Câu đúng</span></div>
-                    </li>
-                  ))}
-                </ol>
-              ) : <p className={s.emptyNote}>Chưa có thống kê chi tiết theo phần.</p>}
-            </section>
+                <div
+                  aria-label="Thống kê câu trả lời"
+                  className="flex flex-wrap justify-center gap-x-5 gap-y-2 text-[14px] font-medium tabular-nums"
+                >
+                  <span className="text-[color:var(--primary)]">
+                    {result.correct_count} đúng
+                  </span>
 
-            {!result.answers_visible && (
-              <div className={s.notice} role="status"><AppIcon name="shield" width="20" height="20" /><p>Đề này không mở đáp án và lời giải. Bạn vẫn có thể xem lại câu trả lời của mình.</p></div>
-            )}
+                  <span className="text-[color:var(--danger)]">
+                    {result.incorrect_count} sai
+                  </span>
 
-            <div className={s.actions}>
-              <button type="button" className={s.primaryButton} aria-expanded={review} aria-controls="review-content" onClick={() => setReview(!review)}>
-                <AppIcon name="book" width="18" height="18" />{review ? "Thu gọn bài làm" : "Xem lại bài"}
-              </button>
-              <div className={s.secondaryActions}>
-                {canRetry && <Link className={s.secondaryButton} href={"/student/tests/" + result.test.id + "?mode=" + result.mode}><AppIcon name="replay" width="17" height="17" />Làm lại</Link>}
-                <Link className={s.secondaryButton} href="/student/tests">Về thư viện<AppIcon name="arrow" width="17" height="17" /></Link>
+                  <span className="text-[color:var(--text-muted)]">
+                    {result.unanswered_count} bỏ trống
+                  </span>
+                </div>
+              </section>
+
+              {resource.data.section_results.length > 0 && (
+                <section
+                  aria-label="Kết quả theo phần"
+                  className="border-y border-solid border-[color:var(--border)] py-3"
+                >
+                  <ol className="m-0 grid list-none grid-cols-2 gap-x-3 gap-y-4 p-0 sm:grid-cols-[repeat(auto-fit,minmax(100px,1fr))]">
+
+                    {resource.data.section_results.map((section) => (
+                      <li
+                        key={section.section_id}
+                        className="flex min-w-0 flex-col items-center gap-1 py-2 text-center"
+                      >
+                        <span className="text-[13px] text-[color:var(--text-muted)]">
+                          {result.test.type === "READING"
+                            ? "Passage"
+                            : "Section"}{" "}
+                          {section.order_no}
+                        </span>
+
+                        <strong className="text-[22px] font-semibold leading-[1.4] tabular-nums">
+                          {section.correct_count}
+                          <span className="text-[16px] font-normal text-[color:var(--text-muted)]">
+                            /{section.max_score}
+                          </span>
+                        </strong>
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              )}
+
+              {!result.answers_visible && (
+                <p
+                  role="status"
+                  className="m-0 text-center text-[13px] leading-[1.7] text-[color:var(--text-muted)]"
+                >
+                  Đề này không mở đáp án và lời giải. Bạn vẫn có thể xem lại câu trả lời của mình.
+                </p>
+              )}
+
+              <div className="flex flex-col gap-3">
+
+                <button
+                  type="button"
+                  aria-expanded={review}
+                  aria-controls="review-content"
+                  onClick={() => setReview(!review)}
+                  className="inline-flex min-h-[52px] w-full items-center justify-center gap-3 rounded-lg border border-solid border-[color:var(--primary)] bg-[var(--primary)] px-5 py-3 text-[15px] font-semibold text-[color:var(--on-primary)] hover:bg-[var(--primary-hover)]"
+                >
+                  <AppIcon name="book" width="20" height="20" />
+
+                  {review
+                    ? "Thu gọn bài làm"
+                    : "Xem lại bài"}
+
+                  <AppIcon
+                    name="arrow"
+                    width="18"
+                    height="18"
+                  />
+                </button>
+
+                <div className="flex flex-wrap gap-3">
+
+                  {canRetry && (
+                    <Link
+                      href={"/student/tests/" + result.test.id + "?mode=" + result.mode}
+                      className="inline-flex min-h-[46px] min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border border-solid border-[color:var(--control-border)] px-4 py-3 text-[14px] font-medium hover:bg-[var(--surface-hover)]"
+                    >
+                      <AppIcon
+                        name="replay"
+                        width="17"
+                        height="17"
+                      />
+                      Làm lại
+                    </Link>
+                  )}
+
+                  <Link
+                    href="/student/tests"
+                    className="inline-flex min-h-[46px] min-w-0 flex-1 items-center justify-center gap-2 rounded-lg border border-solid border-[color:var(--control-border)] px-4 py-3 text-[14px] font-medium hover:bg-[var(--surface-hover)]"
+                  >
+                    Về thư viện
+                  </Link>
+                </div>
               </div>
             </div>
 
