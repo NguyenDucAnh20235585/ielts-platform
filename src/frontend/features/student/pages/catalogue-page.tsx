@@ -82,86 +82,98 @@ export function CataloguePage({
 
   return (
     <StudentThemeShell user={user} onLogout={logout}>
-      <div className="flex min-w-0 flex-col gap-[16px] text-[color:var(--text)] text-[14px] leading-[1.6] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" data-quiet-catalogue="true">
-        <section className="flex items-center justify-between gap-[16px] [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-stretch" aria-labelledby="catalogue-heading">
-          <div className="min-w-0">
-            <h1 className="m-0 text-[color:var(--text)] text-[clamp(26px,2.5vw,30px)] font-[700] tracking-[-0.8px] leading-[1.3] [@media(max-width:600px)]:tracking-[-0.5px]" id="catalogue-heading">Thư viện đề</h1>
-            <p className="max-w-[690px] mt-[6px] mx-0 mb-0 text-[color:var(--text-muted)] text-[13px] leading-[1.6] [@media(max-width:600px)]:text-[12px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">
-              Chọn bài Reading hoặc Listening để luyện tập linh hoạt hoặc trải
-              nghiệm chế độ thi thử tính giờ.
-            </p>
-          </div>
+      <div className="mx-auto flex w-full max-w-[1040px] min-w-0 flex-col gap-6 text-[color:var(--text)] text-[14px] leading-[1.6] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" data-quiet-catalogue="true">
+        <section aria-labelledby="catalogue-heading">
+          <h1
+            id="catalogue-heading"
+            className="m-0 text-[clamp(28px,2.5vw,30px)] font-bold leading-[1.3]"
+          >
+            Thư viện đề
+          </h1>
         </section>
 
-        <section className="min-w-0 border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--surface)] px-[16px] py-[14px] [@media(min-width:1200px)]:grid [@media(min-width:1200px)]:grid-cols-[auto_minmax(0,1fr)] [@media(min-width:1200px)]:items-end [@media(min-width:1200px)]:gap-[18px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" aria-label="Tìm kiếm và lọc đề">
-          <div className="flex min-h-0 flex-wrap items-center justify-between gap-x-[12px] gap-y-[8px] mb-[12px] [@media(min-width:1200px)]:mb-0">
-            <div className="flex min-w-0 items-stretch gap-[5px] p-[5px] border border-solid border-[color:var(--border)] rounded-[10px] bg-[var(--background)] [@media(max-width:600px)]:grid [@media(max-width:600px)]:w-full [@media(max-width:600px)]:grid-cols-3 [@media(max-width:600px)]:gap-[3px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" role="group" aria-label="Lọc kỹ năng">
+        <section
+          className="flex min-w-0 flex-col gap-3"
+          aria-label="Tìm kiếm và lọc đề"
+        >
+          <div className="relative min-w-0">
+            <label htmlFor="catalogue-search" className="sr-only">
+              Tìm theo tên đề
+            </label>
+
+            <AppIcon
+              name="search"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[color:var(--text-muted)]"
+              width="18"
+              height="18"
+            />
+
+            <input
+              id="catalogue-search"
+              type="search"
+              value={search}
+              maxLength={100}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Tìm kiếm đề thi…"
+              className="block h-12 w-full min-w-0 rounded-lg border border-solid border-[color:var(--control-border)] bg-[var(--surface)] pl-11 pr-4 text-[14px] text-[color:var(--text)] placeholder:text-[color:var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--primary)] max-sm:text-[16px]"
+            />
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-3 border-b border-solid border-[color:var(--border)] pb-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+            <div
+              role="group"
+              aria-label="Lọc kỹ năng"
+              className="flex min-w-0 flex-wrap items-center gap-x-4 sm:gap-x-6"
+            >
               {tabs.map((tab) => (
                 <button
                   key={tab.label}
                   type="button"
-                  className="group inline-flex min-h-[38px] items-center justify-center gap-[7px] px-[12px] py-[8px] border border-solid border-transparent rounded-[7px] bg-transparent text-[color:var(--text-muted)] text-[12px] font-[500] leading-[1.6] [&:hover]:bg-[var(--surface-hover)] [&:hover]:text-[color:var(--brand-accent)] aria-pressed:bg-[var(--primary)] aria-pressed:text-[color:var(--on-primary)] [&[aria-pressed=true]:hover]:bg-[var(--primary-hover)] [&[aria-pressed=true]:hover]:text-[color:var(--on-primary)] [@media(max-width:600px)]:min-w-0 [@media(max-width:600px)]:px-[5px] [@media(max-width:600px)]:text-[11px] [@media(max-width:600px)_and_(width>380px)]:gap-[5px] [@media(max-width:380px)]:flex-col [@media(max-width:380px)]:gap-[6px] [@media(max-width:380px)]:py-[10px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]"
                   aria-pressed={type === tab.value}
                   onClick={() => {
                     setType(tab.value);
                     setPage(1);
                   }}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 border-0 border-b-2 border-solid border-transparent bg-transparent px-1 text-[13px] font-medium text-[color:var(--text-muted)] hover:text-[color:var(--primary)] aria-pressed:border-[color:var(--primary)] aria-pressed:font-semibold aria-pressed:text-[color:var(--primary)] focus-visible:outline-2 focus-visible:outline-[color:var(--primary)]"
                 >
-                  {tab.value && (
-                    <AppIcon
-                      name={tab.value === "READING" ? "book" : "headphones"}
-                      className="shrink-0 [@media(max-width:600px)]:hidden"
-                      width="16"
-                      height="16"
-                    />
-                  )}
-                  <span className="whitespace-nowrap">{tab.label}</span>
-                  <span className="grid min-w-[23px] min-h-[23px] shrink-0 place-items-center px-[6px] py-[2px] rounded-[6px] bg-[var(--secondary)] text-[color:var(--on-secondary)] text-[10px] tabular-nums leading-[1.5] group-aria-pressed:bg-[var(--on-primary)] group-aria-pressed:text-[color:var(--primary)] [@media(max-width:600px)]:min-w-[20px] [@media(max-width:600px)]:min-h-[20px] [@media(max-width:600px)]:px-[4px] [@media(max-width:600px)]:text-[9px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">{tab.count ?? "—"}</span>
+                  <span>{tab.label}</span>
+                  <span className="text-[12px] tabular-nums">
+                    {tab.count ?? "—"}
+                  </span>
                 </button>
               ))}
             </div>
-            {hasFilters && (
-              <button
-                type="button"
-                className="inline-flex min-h-[36px] items-center justify-center gap-[6px] px-[8px] py-[6px] border border-solid border-transparent rounded-[6px] bg-transparent text-[color:var(--brand-accent)] text-[11px] font-[500] leading-[1.7] [&:hover]:bg-[var(--surface-hover)] [@media(max-width:600px)]:ml-auto motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]"
-                onClick={clearFilters}
-              >
-                <AppIcon name="close" width="15" height="15" />
-                Xóa bộ lọc
-              </button>
-            )}
-          </div>
-          <div className="grid grid-cols-[minmax(0,1fr)_240px] gap-[12px] [@media(min-width:1200px)]:grid-cols-[minmax(0,1fr)_190px] [@media(max-width:900px)_and_(width>600px)]:grid-cols-[minmax(0,1fr)_210px] [@media(max-width:600px)]:grid-cols-[minmax(0,1fr)]">
-            <div className="flex min-w-0 flex-col gap-[5px]">
-              <label className="text-[color:var(--text)] text-[12px] font-[500] leading-[1.6] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" htmlFor="catalogue-search">Tìm theo tên đề</label>
-              <div className="relative">
-                <AppIcon name="search" className="absolute top-1/2 left-[14px] text-[color:var(--text-muted)] pointer-events-none -translate-y-1/2 motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" width="18" height="18" />
-                <input
-                  className="block w-full min-w-0 h-[46px] pl-[42px] pr-[14px] py-[11px] border border-solid border-[color:var(--control-border)] rounded-[8px] bg-[var(--background)] text-[color:var(--text)] caret-[var(--primary)] [font-family:inherit] [font-weight:inherit] [font-style:inherit] [font-stretch:inherit] [font-variant:inherit] text-[12px] leading-[1.6] [&:hover]:border-[color:var(--brand-accent)] focus-visible:border-[color:var(--brand-accent)] focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:2px] [@media(max-width:600px)]:text-[16px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] placeholder:text-[color:var(--text-muted)] placeholder:opacity-100"
-                  id="catalogue-search"
-                  type="search"
-                  value={search}
-                  maxLength={100}
-                  onChange={(event) => setSearch(event.target.value)}
-                  placeholder="Nhập tên đề bạn muốn luyện tập…"
-                />
+
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex min-h-[44px] items-center rounded-md px-2 text-[13px] font-medium text-[color:var(--primary)] hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-[color:var(--primary)]"
+                >
+                  Xóa bộ lọc
+                </button>
+              )}
+
+              <div className="min-w-0 flex-1 sm:flex-none">
+                <label htmlFor="catalogue-mode" className="sr-only">
+                  Chế độ làm bài
+                </label>
+
+                <select
+                  id="catalogue-mode"
+                  value={mode}
+                  onChange={(event) => {
+                    setMode(event.target.value as Mode | "");
+                    setPage(1);
+                  }}
+                  className="min-h-[44px] w-full min-w-0 rounded-md border border-solid border-[color:var(--control-border)] bg-[var(--surface)] px-3 text-[14px] text-[color:var(--text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--primary)] max-sm:text-[16px] sm:w-auto [&>option]:bg-[var(--surface)] [&>option]:text-[color:var(--text)]"
+                >
+                  <option value="">Tất cả chế độ</option>
+                  <option value="PRACTICE">Luyện tập</option>
+                  <option value="MOCK">Thi thử</option>
+                </select>
               </div>
-            </div>
-            <div className="flex min-w-0 flex-col gap-[5px]">
-              <label className="text-[color:var(--text)] text-[12px] font-[500] leading-[1.6] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]" htmlFor="catalogue-mode">Chế độ làm bài</label>
-              <select
-                className="block w-full min-w-0 h-[46px] pl-[14px] pr-[32px] py-[11px] border border-solid border-[color:var(--control-border)] rounded-[8px] bg-[var(--background)] text-[color:var(--text)] caret-[var(--primary)] [font-family:inherit] [font-weight:inherit] [font-style:inherit] [font-stretch:inherit] [font-variant:inherit] text-[12px] leading-[1.6] [&:hover]:border-[color:var(--brand-accent)] focus-visible:border-[color:var(--brand-accent)] focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:2px] [@media(max-width:600px)]:text-[16px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease] [&>option]:bg-[var(--surface)] [&>option]:text-[color:var(--text)]"
-                id="catalogue-mode"
-                value={mode}
-                onChange={(event) => {
-                  setMode(event.target.value as Mode | "");
-                  setPage(1);
-                }}
-              >
-                <option value="">Tất cả chế độ</option>
-                <option value="PRACTICE">Luyện tập</option>
-                <option value="MOCK">Thi thử</option>
-              </select>
             </div>
           </div>
         </section>
@@ -233,7 +245,7 @@ export function CataloguePage({
             </StudentThemeStatus>
           ) : (
             <>
-              <div className="grid grid-cols-2 gap-[18px] [@media(max-width:700px)]:grid-cols-1 [@media(min-width:1280px)]:grid-cols-3">
+              <div className="flex min-w-0 flex-col divide-y divide-[color:var(--border)] border-y border-solid border-[color:var(--border)]">
                 {resource.data.items.map((test) => (
                   <TestCard key={test.id} test={test} />
                 ))}
@@ -263,7 +275,7 @@ function CataloguePagination({
     .filter((n) => n >= 1 && n <= total_pages)
     .sort((a, b) => a - b);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-[20px] gap-y-[14px] mt-[24px] p-[18px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--surface)] [@media(max-width:600px)]:justify-center [@media(max-width:600px)]:gap-[16px] [@media(max-width:600px)]:py-[16px] [@media(max-width:600px)_and_(width>380px)]:px-[16px] [@media(max-width:380px)]:px-[12px] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 py-3 max-sm:justify-center">
       <p className="m-0 text-[color:var(--text-muted)] text-[11px] leading-[1.8] [@media(max-width:600px)]:w-full [@media(max-width:600px)]:text-center motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">
         Hiển thị{" "}
         <strong className="text-[color:var(--text)] font-[600] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]">

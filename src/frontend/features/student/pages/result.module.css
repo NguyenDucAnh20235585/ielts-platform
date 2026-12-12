@@ -246,3 +246,49 @@
     transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
   }
 }
+
+/* Result CP01 - Quiet review layout */
+
+.result .reviewSection {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+}
+
+.result .reviewBlock {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.result .reviewBlockHeading {
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+}
+
+.result .reviewBlockHeading > .sectionNumber {
+  display: none;
+}
+
+.result .reviewHeading {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.result .reviewSection {
+  scroll-margin-top: 84px;
+}
+
+@media (min-width: 1101px) {
+  .result .reviewPassage {
+    top: 80px;
+    max-height: min(75svh, calc(100dvh - 100px));
+  }
+}
+
+@media (max-width: 600px) {
+  .result .questionRange {
+    margin-left: 0;
+  }
+}

@@ -1,7 +1,147 @@
 .navigation .navLink { color: var(--text-muted); }
 .navigation .navLink:hover { color: var(--brand-accent); }
-.navigation .navLink[aria-current="page"] { color: var(--on-secondary); }
-@media (prefers-reduced-motion: no-preference) {
-  .spinner { animation: student-theme-spin 800ms linear infinite; }
+.navigation .navLink[aria-current="page"] {
+  color: var(--primary);
+  font-weight: 600;
 }
-@keyframes student-theme-spin { to { transform: rotate(360deg); } }
+
+.themeControl > button {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.themeControl > button:hover {
+  border-color: transparent;
+  background: var(--surface-hover);
+  color: var(--primary);
+}
+
+.accountTrigger {
+  list-style: none;
+}
+
+.accountTrigger::-webkit-details-marker {
+  display: none;
+}
+
+.accountTrigger::marker {
+  content: "";
+}
+
+.accountTrigger:hover {
+  background: var(--surface-hover);
+}
+
+.accountTrigger:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.accountPanel {
+  width: min(280px, calc(100vw - 36px));
+  max-height: calc(100dvh - 80px);
+  overflow-y: auto;
+}
+/* Little Book - Student Loading */
+
+.loadingBook {
+  display: block;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  overflow: visible;
+  color: var(--primary);
+}
+
+.turningPage {
+  transform-box: view-box;
+  transform-origin: 50px 44px;
+}
+
+.bookShadow {
+  transform-box: view-box;
+  transform-origin: 50px 74px;
+}
+
+.loadingDots circle {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: .65;
+}
+
+/* Motion is enabled only when the user allows it. */
+
+@media (prefers-reduced-motion: no-preference) {
+  .bookMotion {
+    animation: little-book-float 2000ms ease-in-out infinite;
+  }
+
+  .turningPage {
+    animation: little-book-turn 2000ms ease-in-out infinite;
+  }
+
+  .bookShadow {
+    animation: little-book-shadow 2000ms ease-in-out infinite;
+  }
+
+  .loadingDots circle {
+    animation: little-book-dot 1200ms ease-in-out infinite;
+  }
+
+  .loadingDots circle:nth-child(2) {
+    animation-delay: 140ms;
+  }
+
+  .loadingDots circle:nth-child(3) {
+    animation-delay: 280ms;
+  }
+}
+
+@keyframes little-book-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes little-book-turn {
+  0%, 15% {
+    transform: scaleX(1);
+  }
+
+  45% {
+    transform: scaleX(0);
+  }
+
+  75%, 100% {
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes little-book-shadow {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: .12;
+  }
+
+  50% {
+    transform: scaleX(.85);
+    opacity: .07;
+  }
+}
+
+@keyframes little-book-dot {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: .35;
+  }
+
+  40% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
