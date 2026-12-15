@@ -10,7 +10,6 @@ import { FoundationHeader } from "@/frontend/features/foundation/foundation-inte
 import { FoundationTheme } from "@/frontend/features/foundation/foundation-theme";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { errorText } from "../api";
-import s from "./auth.module.css";
 
 type AuthMode = "login" | "register" | "forgot" | "reset";
 const headings: Record<AuthMode, string> = {
@@ -26,11 +25,34 @@ const descriptions: Record<AuthMode, string> = {
   reset: "Tạo mật khẩu mới để tiếp tục luyện tập cùng Ms Chau’s IELTS.",
 };
 
+const themeTransition = "motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease]";
+const fieldClassName = "flex min-w-0 flex-col gap-[8px]";
+const labelClassName = `text-[color:var(--text)] text-[13px] font-[500] leading-[1.5] ${themeTransition}`;
+const inputClassName = [
+  "block h-[48px] w-full min-w-0 rounded-[8px] border border-solid border-[color:var(--control-border)] bg-[var(--background)] py-[12px] pl-[14px]",
+  "text-[color:var(--text)] text-[14px]! leading-[1.5]! caret-[var(--primary)] [@media(max-width:600px)]:text-[16px]!",
+  "placeholder:text-[color:var(--text-muted)] placeholder:opacity-100 [&:hover]:border-[color:var(--brand-accent)]",
+  "focus-visible:border-[color:var(--brand-accent)] focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:2px]",
+  "[&:-webkit-autofill]:[-webkit-text-fill-color:var(--text)] [&:-webkit-autofill]:[box-shadow:0_0_0_1000px_var(--background)_inset]",
+  themeTransition,
+].join(" ");
+const textLinkClassName = `font-[500] underline-offset-[4px] [&:hover]:underline! ${themeTransition}`;
+const accentLinkClassName = `${textLinkClassName} text-[color:var(--brand-accent)]!`;
+
 function AuthNotice({ children, danger = false }: { children: ReactNode; danger?: boolean }) {
   return (
-    <div className={`${s.notice} ${danger ? s.errorNotice : ""}`} role={danger ? "alert" : "status"}>
-      <FoundationIcon name={danger ? "info" : "check"} width="19" height="19" />
-      <p>{children}</p>
+    <div
+      className={[
+        "mb-[22px] flex items-start gap-[10px] rounded-[8px] border border-solid px-[14px] py-[12px] text-[13px] leading-[1.7] [overflow-wrap:anywhere]",
+        danger
+          ? "border-[color:var(--danger)] bg-[var(--danger-surface)] text-[color:var(--danger)]"
+          : "border-[color:var(--border)] bg-[var(--secondary)] text-[color:var(--on-secondary)]",
+        themeTransition,
+      ].join(" ")}
+      role={danger ? "alert" : "status"}
+    >
+      <FoundationIcon name={danger ? "info" : "check"} className="mt-[2px] shrink-0" width="19" height="19" />
+      <p className="m-0">{children}</p>
     </div>
   );
 }
@@ -104,32 +126,54 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       <a className={foundationClasses.skipLink} href="#noi-dung-tai-khoan">Chuyển đến nội dung chính</a>
       <FoundationHeader accountAction={mode === "login" ? "register" : "login"} />
 
-      <main id="noi-dung-tai-khoan" className={s.main} tabIndex={-1}>
+      <main
+        id="noi-dung-tai-khoan"
+        className={[
+          "relative isolate grid flex-1 place-items-center overflow-clip px-[24px] py-[48px]",
+          "[@media(max-width:600px)_and_(width>380px)]:[padding:32px_20px] [@media(max-width:380px)]:[padding:24px_16px]",
+        ].join(" ")}
+        tabIndex={-1}
+      >
         <span className={`${foundationClasses.corner} ${foundationClasses.cornerTop}`} aria-hidden="true" />
         <span className={`${foundationClasses.corner} ${foundationClasses.cornerBottom}`} aria-hidden="true" />
 
-        <section className={s.card} aria-labelledby="auth-heading">
-          <div className={s.cardHeader}>
-            <span className={s.authIcon}>
+        <section
+          className={[
+            "w-full max-w-[480px] rounded-[18px] border border-solid border-[color:var(--border)] bg-[var(--surface)] px-[36px] pt-[32px] pb-[24px] text-[color:var(--text)]",
+            "[@media(max-width:600px)]:rounded-[14px] [@media(max-width:600px)]:pt-[28px] [@media(max-width:600px)]:pb-[22px]",
+            "[@media(max-width:600px)_and_(width>380px)]:px-[24px] [@media(max-width:380px)]:px-[20px]",
+            themeTransition,
+          ].join(" ")}
+          aria-labelledby="auth-heading"
+        >
+          <div className="mb-[26px] text-center [@media(max-width:600px)]:mb-[24px]">
+            <span className={`mx-auto mb-[18px] grid size-[48px] place-items-center rounded-[12px] border border-solid border-[color:var(--border)] bg-[var(--secondary)] text-[color:var(--on-secondary)] ${themeTransition}`}>
               <FoundationIcon
                 name={mode === "forgot" || mode === "reset" ? "shield" : mode === "register" ? "user-plus" : "book"}
                 width="26"
                 height="26"
               />
             </span>
-            <p className={s.eyebrow}>READING &amp; LISTENING PRACTICE</p>
-            <h1 id="auth-heading">{headings[mode]}</h1>
-            <p className={s.description}>{descriptions[mode]}</p>
+            <p className={`m-0 mb-[12px] text-[color:var(--text-muted)] text-[9px] font-[500] tracking-[2.2px] leading-[1.8] [@media(max-width:380px)]:text-[8px] [@media(max-width:380px)]:tracking-[1.6px] ${themeTransition}`}>
+              READING &amp; LISTENING PRACTICE
+            </p>
+            <h1 id="auth-heading" className="m-0 text-balance font-sans text-[clamp(26px,3vw,32px)] font-[700] tracking-[-0.6px] leading-[1.4] [@media(max-width:380px)]:text-[26px]">
+              {headings[mode]}
+            </h1>
+            <p className={`mx-auto mt-[12px] mb-0 max-w-[340px] text-pretty text-[color:var(--text-muted)] text-[13px] leading-[1.8] ${themeTransition}`}>
+              {descriptions[mode]}
+            </p>
           </div>
 
           {error && <AuthNotice danger>{error}</AuthNotice>}
           {message && <AuthNotice>{message}</AuthNotice>}
 
-          <form onSubmit={(event) => void submit(event)} className={s.form} aria-busy={busy}>
+          <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-[18px]" aria-busy={busy}>
             {mode !== "reset" && (
-              <div className={s.field}>
-                <label htmlFor="auth-email">Email</label>
+              <div className={fieldClassName}>
+                <label className={labelClassName} htmlFor="auth-email">Email</label>
                 <input
+                  className={`${inputClassName} pr-[14px]`}
                   id="auth-email"
                   name="email"
                   type="email"
@@ -145,10 +189,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             )}
 
             {mode !== "forgot" && (
-              <div className={s.field}>
-                <label htmlFor="auth-password">{mode === "reset" ? "Mật khẩu mới" : "Mật khẩu"}</label>
-                <div className={s.passwordField}>
+              <div className={fieldClassName}>
+                <label className={labelClassName} htmlFor="auth-password">{mode === "reset" ? "Mật khẩu mới" : "Mật khẩu"}</label>
+                <div className="relative">
                   <input
+                    className={`${inputClassName} pr-[60px]`}
                     id="auth-password"
                     name="password"
                     type={show ? "text" : "password"}
@@ -162,7 +207,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                   />
                   <button
                     type="button"
-                    className={s.passwordToggle}
+                    className={[
+                      "absolute top-[4px] right-[4px] grid h-[40px] w-[44px] place-items-center rounded-[5px] border-0 bg-transparent p-0 text-[color:var(--text-muted)]",
+                      "[&:hover]:bg-[var(--secondary)] [&:hover]:text-[color:var(--on-secondary)] focus-visible:[outline-offset:1px]!",
+                      themeTransition,
+                    ].join(" ")}
                     onClick={() => setShow(!show)}
                     aria-label={show ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                     aria-pressed={show}
@@ -171,14 +220,19 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
                     <FoundationIcon name={show ? "eye-off" : "eye"} width="19" height="19" />
                   </button>
                 </div>
-                {mode !== "login" && <p id="auth-password-hint" className={s.fieldHint}>Sử dụng ít nhất 8 ký tự.</p>}
+                {mode !== "login" && (
+                  <p id="auth-password-hint" className={`m-0 text-[color:var(--text-muted)] text-[11px] leading-[1.6] ${themeTransition}`}>
+                    Sử dụng ít nhất 8 ký tự.
+                  </p>
+                )}
               </div>
             )}
 
             {(mode === "register" || mode === "reset") && (
-              <div className={s.field}>
-                <label htmlFor="auth-confirm">Xác nhận mật khẩu</label>
+              <div className={fieldClassName}>
+                <label className={labelClassName} htmlFor="auth-confirm">Xác nhận mật khẩu</label>
                 <input
+                  className={`${inputClassName} pr-[14px]`}
                   id="auth-confirm"
                   name="confirmPassword"
                   type={show ? "text" : "password"}
@@ -192,23 +246,38 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               </div>
             )}
 
-            {mode === "login" && <Link href="/forgot-password" className={`${s.textLink} ${s.forgotLink}`}>Quên mật khẩu?</Link>}
+            {mode === "login" && (
+              <Link href="/forgot-password" className={`${accentLinkClassName} -mt-[4px] self-end text-[12px] leading-[1.7]`}>
+                Quên mật khẩu?
+              </Link>
+            )}
 
-            <button className={s.primaryButton} type="submit" disabled={busy || !recoveryReady}>
+            <button
+              className={[
+                "inline-flex min-h-[48px] w-full items-center justify-center gap-[10px] rounded-[8px] border border-solid border-[color:var(--primary)] bg-[var(--primary)] px-[16px] py-[12px]",
+                "text-[color:var(--on-primary)] text-[13px]! font-[600]! leading-[1.6]! [&>svg]:shrink-0",
+                "[&:hover:not(:disabled)]:border-[color:var(--primary-hover)] [&:hover:not(:disabled)]:bg-[var(--primary-hover)] disabled:cursor-not-allowed! disabled:opacity-[0.65]",
+                themeTransition,
+              ].join(" ")}
+              type="submit"
+              disabled={busy || !recoveryReady}
+            >
               {busy ? "Đang xử lý…" : mode === "login" ? "Đăng nhập" : mode === "register" ? "Tạo tài khoản" : mode === "forgot" ? "Gửi liên kết khôi phục" : "Cập nhật mật khẩu"}
-              {busy ? <span className={s.spinner} aria-hidden="true" /> : <FoundationIcon name="arrow" width="18" height="18" />}
+              {busy ? (
+                <span className="size-[17px] shrink-0 rounded-full border-2 border-solid border-current border-r-transparent motion-safe:animate-spin motion-safe:[animation-duration:800ms]" aria-hidden="true" />
+              ) : <FoundationIcon name="arrow" width="18" height="18" />}
             </button>
           </form>
 
-          <div className={s.accountSwitch}>
-            {mode === "login" ? <>Chưa có tài khoản? <Link href="/register" className={s.textLink}>Đăng ký</Link></>
-              : mode === "register" ? <>Đã có tài khoản? <Link href="/login" className={s.textLink}>Đăng nhập</Link></>
-                : <Link href={mode === "reset" && message ? "/student" : "/login"} className={s.textLink}>
+          <div className={`mt-[24px] border-t border-solid border-[color:var(--border)] pt-[22px] text-center text-[color:var(--text-muted)] text-[12px] leading-[1.8] [&>a]:ml-[4px] [@media(max-width:380px)]:text-[11px] ${themeTransition}`}>
+            {mode === "login" ? <>Chưa có tài khoản? <Link href="/register" className={accentLinkClassName}>Đăng ký</Link></>
+              : mode === "register" ? <>Đã có tài khoản? <Link href="/login" className={accentLinkClassName}>Đăng nhập</Link></>
+                : <Link href={mode === "reset" && message ? "/student" : "/login"} className={accentLinkClassName}>
                   {mode === "reset" && message ? "Vào khu vực học viên" : "Quay lại đăng nhập"}
                 </Link>}
           </div>
-          <Link href="/" className={`${s.textLink} ${s.homeLink}`}>
-            <FoundationIcon name="arrow" className={s.backIcon} width="15" height="15" />Trang chủ
+          <Link href="/" className={`${textLinkClassName} mx-auto mt-[14px] flex w-fit items-center justify-center gap-[6px] text-[color:var(--text-muted)]! text-[11px] leading-[1.8] [&:hover]:text-[color:var(--brand-accent)]!`}>
+            <FoundationIcon name="arrow" className="rotate-180" width="15" height="15" />Trang chủ
           </Link>
         </section>
       </main>
