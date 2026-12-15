@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
-import { FoundationTheme, FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
+import { FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
 import { Markdown } from "@/frontend/features/student/components/markdown";
 import { QuestionCard } from "@/frontend/features/student/components/question-card";
 import { Badge, Brand, SkillBadge } from "@/frontend/features/student/components/ui";
@@ -14,15 +14,8 @@ import { versionUrl, type StudentContent, type VersionEditor } from "../client-t
 import { AdminIcon } from "../components/admin-icons";
 import { Alert, Empty } from "../components/admin-ui";
 import { MediaImage } from "../components/content-forms";
-import {
-  control,
-  muted,
-  scrollPane,
-  smallSecondary,
-  tabButton,
-  textButton,
-  themeTransition,
-} from "../components/workspace-ui";
+import { control, smallSecondary, themeTransition } from "../components/admin-styles";
+import { muted, scrollPane, tabButton, textButton, workspaceMarkdown } from "../components/workspace-ui";
 
 const surface = `shrink-0 border-solid border-[color:var(--border)] bg-[var(--surface)] ${themeTransition}`;
 const horizontalPadding = "px-[24px] [@media(max-width:820px)]:px-[14px]";
@@ -41,85 +34,77 @@ export function AdminPreviewPage({ versionId }: { versionId: string }) {
   const loading = version.loading || preview.loading;
 
   return (
-    <FoundationTheme>
-      <div
-        className={[
-          "flex h-dvh min-h-[520px] min-w-0 flex-col overflow-hidden bg-[var(--background)] font-sans",
-          "[&_:focus-visible]:[outline:3px_solid_var(--brand-accent)]! [&_:focus-visible]:outline-offset-[5px]!",
-          "[&_[tabindex]:focus-visible]:outline-offset-[-4px]! [&_input[data-workspace-local-focus]:focus-visible]:outline-none!",
-        ].join(" ")}
+    <div className="flex h-dvh min-h-[520px] min-w-0 flex-col overflow-hidden [&_[tabindex]:focus-visible]:outline-offset-[-4px]!">
+      <a className={foundationClasses.skipLink} href="#noi-dung-xem-truoc">
+        Chuyển đến nội dung chính
+      </a>
+      <header
+        className={`${surface} ${horizontalPadding} flex flex-wrap items-center gap-[14px] border-b py-[12px] [@media(max-width:820px)]:gap-[8px] [@media(max-width:820px)]:py-[8px]`}
       >
-        <a className={foundationClasses.skipLink} href="#noi-dung-xem-truoc">
-          Chuyển đến nội dung chính
-        </a>
-        <header
-          className={`${surface} ${horizontalPadding} flex flex-wrap items-center gap-[14px] border-b py-[12px] [@media(max-width:820px)]:gap-[8px] [@media(max-width:820px)]:py-[8px]`}
-        >
-          <div className="flex [@media(max-width:820px)]:hidden">
-            <Brand compact />
-          </div>
-          <Link className={textButton} href={versionUrl(versionId)}>
-            <AdminIcon name="back" />
-            <span>
-              Quay lại<span className="[@media(max-width:380px)]:sr-only"> trình soạn</span>
-            </span>
-          </Link>
-          <Badge teal>
-            <AdminIcon name="eye" width="15" height="15" />
-            Chế độ xem trước
-          </Badge>
-          {version.data && (
-            <div className="ml-auto flex flex-wrap items-center gap-[10px] [@media(max-width:640px)]:order-last [@media(max-width:640px)]:w-full [@media(max-width:640px)]:justify-between">
-              <SkillBadge type={version.data.test.type} />
-              {mode && (
-                <label className={`inline-flex min-w-0 items-center gap-[10px] whitespace-nowrap ${muted}`}>
-                  Chế độ
-                  <select
-                    className={control}
-                    value={mode}
-                    disabled={preview.loading}
-                    onChange={(event) => setChosenMode(event.target.value as Mode)}
-                  >
-                    {modes.map((value) => (
-                      <option key={value} value={value}>
-                        {value === "MOCK" ? "Thi thử" : "Luyện tập"}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              )}
-            </div>
-          )}
-          <div className={version.data ? "[@media(max-width:640px)]:ml-auto" : "ml-auto"}>
-            <FoundationThemeToggle />
-          </div>
-        </header>
-        <div
-          className={`${horizontalPadding} flex shrink-0 items-center gap-[8px] border-b border-solid border-[color:var(--border)] bg-[var(--surface-hover)] py-[8px] text-[12px] leading-[1.6] text-[color:var(--on-secondary)] ${themeTransition}`}
-        >
-          <AdminIcon name="info" />
-          <p>Trả lời thử để kiểm tra cách hiển thị. Không tạo lượt làm bài, không chấm điểm và không lưu vào lịch sử.</p>
+        <div className="flex [@media(max-width:820px)]:hidden">
+          <Brand compact />
         </div>
-        <main
-          id="noi-dung-xem-truoc"
-          tabIndex={-1}
-          aria-busy={loading}
-          className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto [--warning:var(--primary)] [--warning-surface:var(--secondary)]"
-        >
-          {version.error ? (
-            <Empty title="Chưa thể tải phiên bản" description={version.error} onRetry={() => void version.refresh()} />
-          ) : loading ? (
-            <Empty loading title="Đang tải bản xem trước…" />
-          ) : preview.error ? (
-            <Empty title="Chưa thể mở bản xem trước" description={preview.error} onRetry={() => void preview.refresh()} />
-          ) : preview.data ? (
-            <PreviewContent key={preview.data.test_version.mode} content={preview.data} />
-          ) : (
-            <Empty title="Chưa có chế độ để xem trước" />
-          )}
-        </main>
+        <Link className={textButton} href={versionUrl(versionId)}>
+          <AdminIcon name="back" />
+          <span>
+            Quay lại<span className="[@media(max-width:380px)]:sr-only"> trình soạn</span>
+          </span>
+        </Link>
+        <Badge teal>
+          <AdminIcon name="eye" width="15" height="15" />
+          Chế độ xem trước
+        </Badge>
+        {version.data && (
+          <div className="ml-auto flex flex-wrap items-center gap-[10px] [@media(max-width:640px)]:order-last [@media(max-width:640px)]:w-full [@media(max-width:640px)]:justify-between">
+            <SkillBadge type={version.data.test.type} />
+            {mode && (
+              <label className={`inline-flex min-w-0 items-center gap-[10px] whitespace-nowrap ${muted}`}>
+                Chế độ
+                <select
+                  className={control}
+                  value={mode}
+                  disabled={preview.loading}
+                  onChange={(event) => setChosenMode(event.target.value as Mode)}
+                >
+                  {modes.map((value) => (
+                    <option key={value} value={value}>
+                      {value === "MOCK" ? "Thi thử" : "Luyện tập"}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+        )}
+        <div className={version.data ? "[@media(max-width:640px)]:ml-auto" : "ml-auto"}>
+          <FoundationThemeToggle />
+        </div>
+      </header>
+      <div
+        className={`${horizontalPadding} flex shrink-0 items-center gap-[8px] border-b border-solid border-[color:var(--border)] bg-[var(--surface-hover)] py-[8px] text-[12px] leading-[1.6] text-[color:var(--on-secondary)] ${themeTransition}`}
+      >
+        <AdminIcon name="info" />
+        <p>Trả lời thử để kiểm tra cách hiển thị. Không tạo lượt làm bài, không chấm điểm và không lưu vào lịch sử.</p>
       </div>
-    </FoundationTheme>
+      <main
+        id="noi-dung-xem-truoc"
+        tabIndex={-1}
+        aria-busy={loading}
+        className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto [--warning:var(--primary)] [--warning-surface:var(--secondary)]"
+      >
+        {version.error ? (
+          <Empty title="Chưa thể tải phiên bản" description={version.error} onRetry={() => void version.refresh()} />
+        ) : loading ? (
+          <Empty loading title="Đang tải bản xem trước…" />
+        ) : preview.error ? (
+          <Empty title="Chưa thể mở bản xem trước" description={preview.error} onRetry={() => void preview.refresh()} />
+        ) : preview.data ? (
+          <PreviewContent key={preview.data.test_version.mode} content={preview.data} />
+        ) : (
+          <Empty title="Chưa có chế độ để xem trước" />
+        )}
+      </main>
+    </div>
   );
 }
 
@@ -152,7 +137,7 @@ function PreviewContent({ content }: { content: StudentContent }) {
       >
         <h1
           title={version.title}
-          className="line-clamp-2 min-w-0 [overflow-wrap:anywhere] text-[18px]! font-[600]! tracking-[-0.3px]! text-[color:var(--text)]! [@media(max-width:560px)]:text-[16px]!"
+          className="line-clamp-2 min-w-0 text-[18px] font-[600] leading-[1.4] tracking-[-0.3px] [overflow-wrap:anywhere] [@media(max-width:560px)]:text-[16px]"
         >
           {version.title}
         </h1>
@@ -221,7 +206,7 @@ function PreviewContent({ content }: { content: StudentContent }) {
         data-workspace-mode={variant}
         className={[
           "grid min-h-[180px] min-w-0 flex-1 grid-rows-1 [--passage-font-size:17px] [--question-font-size:15px]",
-          "[&_[data-workspace-markdown]>*+*]:mt-[12px]! [&_[data-workspace-markdown]_a]:text-[color:var(--primary)]! [&_[data-workspace-markdown]_a]:underline!",
+          workspaceMarkdown,
           listening ? "grid-cols-1" : "grid-cols-2 [@media(max-width:767px)]:grid-cols-1",
         ].join(" ")}
       >
@@ -240,7 +225,7 @@ function PreviewContent({ content }: { content: StudentContent }) {
               Reading Passage {section.order_no}
             </span>
             <h2
-              className={`mt-[10px]! mb-[16px]! text-[22px]! leading-[1.5]! [overflow-wrap:anywhere] ${section.title ? "" : "[font-family:var(--serif)]"}`}
+              className={`mt-[10px] mb-[16px] text-[22px] font-[600] leading-[1.5] [overflow-wrap:anywhere] ${section.title ? "" : "[font-family:var(--serif)]"}`}
             >
               {section.title || "Reading Passage " + section.order_no}
             </h2>
@@ -256,10 +241,7 @@ function PreviewContent({ content }: { content: StudentContent }) {
           className={[
             paneStyle,
             "text-[length:var(--question-font-size)] leading-[1.6] motion-safe:scroll-smooth [&_fieldset_button]:text-[12px]! [&_fieldset_button]:font-[500]!",
-            listening
-              ? "mx-auto w-full max-w-[980px] [&_fieldset]:mb-[16px]! [&_fieldset]:border! [&_fieldset]:p-[20px]! [@media(max-width:767px)]:[&_fieldset]:p-[14px]!"
-              : "bg-[var(--surface)] [&_fieldset]:mb-[6px]! [&_fieldset]:border-b! [&_fieldset]:py-[16px]!",
-            "[&_fieldset]:border-solid! [&_fieldset]:border-[color:var(--border)]! [&_fieldset:focus-within]:border-[color:var(--primary)]!",
+            listening ? "mx-auto w-full max-w-[980px]" : "bg-[var(--surface)]",
             !listening && pane !== "questions" ? "[@media(max-width:767px)]:hidden" : "",
             themeTransition,
           ].join(" ")}

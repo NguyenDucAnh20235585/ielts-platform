@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { FoundationTheme, FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
+import { FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { Badge, SkillBadge } from "@/frontend/features/student/components/ui";
 import { Markdown } from "@/frontend/features/student/components/markdown";
@@ -24,16 +24,15 @@ import {
   type AdminGroup,
   type AdminQuestion,
 } from "../client-types";
+import { sideDrawer, smallPrimary, smallSecondary, themeTransition } from "../components/admin-styles";
 import {
   ReportBadge,
   iconButton,
   muted,
   scrollPane,
-  smallPrimary,
-  smallSecondary,
   tabButton,
   textButton,
-  themeTransition,
+  workspaceMarkdown,
 } from "../components/workspace-ui";
 
 type Cursor = { kind: "section" | "group" | "question"; id?: string; sectionId?: string; groupId?: string };
@@ -52,39 +51,32 @@ export function AdminWorkspacePage({ versionId }: { versionId: string }) {
   const [message, setMessage] = useState<string | null>(null);
 
   return (
-    <FoundationTheme>
-      <div
-        className={[
-          "min-w-0 font-sans [--passage-font-size:16px] [&_:focus-visible]:[outline:3px_solid_var(--brand-accent)]! [&_:focus-visible]:outline-offset-[5px]!",
-          "[&_[data-workspace-markdown]>*+*]:mt-[12px]! [&_[data-workspace-markdown]_a]:text-[color:var(--primary)]! [&_[data-workspace-markdown]_a]:underline!",
-        ].join(" ")}
-      >
-        {version ? (
-          <AdminWorkspaceEditor
-            key={versionId}
-            url={url}
-            version={version}
-            resource={resource}
-            message={message}
-            setMessage={setMessage}
+    <div className={`min-w-0 [--passage-font-size:16px] ${workspaceMarkdown}`}>
+      {version ? (
+        <AdminWorkspaceEditor
+          key={versionId}
+          url={url}
+          version={version}
+          resource={resource}
+          message={message}
+          setMessage={setMessage}
+        />
+      ) : (
+        <main className="mx-auto grid w-[min(660px,calc(100%_-_40px))] gap-[24px] py-[56px]">
+          <Link className={textButton} href="/admin/tests">
+            <AdminIcon name="back" />
+            Danh sách đề
+          </Link>
+          {message && <Alert>{message} Tải lại nội dung để xem dữ liệu mới nhất.</Alert>}
+          <Empty
+            loading={resource.loading}
+            title={resource.loading ? "Đang tải trình soạn…" : "Chưa thể tải phiên bản"}
+            description={resource.error}
+            onRetry={resource.error ? () => void resource.refresh() : undefined}
           />
-        ) : (
-          <main className="mx-auto grid w-[min(660px,calc(100%_-_40px))] gap-[24px] py-[56px]">
-            <Link className={textButton} href="/admin/tests">
-              <AdminIcon name="back" />
-              Danh sách đề
-            </Link>
-            {message && <Alert>{message} Tải lại nội dung để xem dữ liệu mới nhất.</Alert>}
-            <Empty
-              loading={resource.loading}
-              title={resource.loading ? "Đang tải trình soạn…" : "Chưa thể tải phiên bản"}
-              description={resource.error}
-              onRetry={resource.error ? () => void resource.refresh() : undefined}
-            />
-          </main>
-        )}
-      </div>
-    </FoundationTheme>
+        </main>
+      )}
+    </div>
   );
 }
 
@@ -281,7 +273,7 @@ function AdminWorkspaceEditor({
         <span aria-hidden="true" className="h-[24px] w-px bg-[var(--border)] [@media(max-width:820px)]:hidden" />
         <h1
           title={version.test.title}
-          className="min-w-0 flex-1 truncate text-[17px]! font-[600]! tracking-[-0.3px]! text-[color:var(--text)]! [@media(max-width:820px)]:text-[15px]!"
+          className="min-w-0 flex-1 truncate text-[17px] font-[600] leading-[1.4] tracking-[-0.3px] [@media(max-width:820px)]:text-[15px]"
         >
           {version.test.title}
         </h1>
@@ -448,7 +440,7 @@ function AdminWorkspaceEditor({
                 ref={treeDialog}
                 id="workspace-tree"
                 aria-label="Cấu trúc nội dung"
-                className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-[min(320px,calc(100%_-_24px))] max-w-none overflow-y-auto overscroll-contain border-0 bg-[var(--surface)] p-[16px] text-[color:var(--text)] backdrop:bg-[color:color-mix(in_srgb,var(--text)_35%,transparent)]"
+                className={`${sideDrawer} p-[16px]`}
                 onCancel={(event) => {
                   event.preventDefault();
                   setTreeOpen(false);
@@ -676,7 +668,7 @@ function ContentTree({
   return (
     <div className="grid grid-cols-1 gap-[12px]">
       <div className="mb-[6px] flex flex-wrap items-center justify-between gap-[6px]">
-        <h2 className="text-[13px]! font-[600]!">Cấu trúc đề</h2>
+        <h2 className="text-[13px] font-[600] leading-[1.5]">Cấu trúc đề</h2>
         {!readOnly && (
           <button
             className={`${smallSecondary} gap-[4px]! px-[7px]! text-[11px]!`}
@@ -834,7 +826,7 @@ function ReferencePane({
               {readOnly ? "Thông tin section" : "Sửa nội dung"}
             </button>
           </div>
-          <h2 className={`text-[24px]! leading-[1.5]! font-[600]! ${section.title ? "" : "[font-family:var(--serif)]"}`}>
+          <h2 className={`text-[24px] font-[600] leading-[1.5] ${section.title ? "" : "[font-family:var(--serif)]"}`}>
             {section.title || (reading ? "Reading Passage " : "Listening Section ") + section.order_no}
           </h2>
           <div className="mt-[12px] mb-[24px] text-[color:var(--text-muted)]">
@@ -856,7 +848,7 @@ function ReferencePane({
             </Alert>
           )}
           <div className="mt-[28px] grid grid-cols-1 gap-[10px] border-t border-solid border-[color:var(--border)] pt-[22px]">
-            <h3>Nhóm câu hỏi trong section</h3>
+            <h3 className="text-[16px] font-[600]">Nhóm câu hỏi trong section</h3>
             {section.question_groups.map((item) => (
               <button
                 className={[

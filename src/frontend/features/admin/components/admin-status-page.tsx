@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { FoundationFooter } from "@/frontend/features/foundation/foundation-footer";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
-import { FoundationTheme, FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
+import { FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
 import { AdminIcon } from "./admin-icons";
+import { themeTransition } from "./admin-styles";
 
 const messages = {
   loading: {
@@ -19,7 +20,6 @@ type AdminStatusProps =
   | { status: keyof typeof messages }
   | { status: "error"; title: string; description: string; onRetry: () => void };
 
-const themeTransition = "motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]";
 const actionClassName = [
   "mt-[6px] inline-flex min-h-[44px] items-center justify-center gap-[9px] rounded-[8px] border border-solid border-[color:var(--primary)]",
   "bg-[var(--primary)] px-[18px] py-[11px] text-[color:var(--on-primary)]! text-[12px]! font-[600]! leading-[1.6]!",
@@ -32,7 +32,7 @@ export function AdminStatusPage(props: AdminStatusProps) {
   const { title, description } = props.status === "error" ? props : messages[props.status];
 
   return (
-    <FoundationTheme>
+    <>
       <a href="#admin-status" className={foundationClasses.skipLink}>Chuyển đến nội dung chính</a>
       <header className={`shrink-0 border-b border-solid border-[color:var(--border)] bg-[var(--surface)] ${themeTransition}`}>
         <div className={`${foundationClasses.container} flex min-h-[72px] items-center justify-between gap-[12px] [@media(max-width:600px)]:min-h-[64px]`}>
@@ -76,7 +76,7 @@ export function AdminStatusPage(props: AdminStatusProps) {
             )}
           </span>
           <div className="grid max-w-full gap-[10px] [overflow-wrap:anywhere]" role={loading ? "status" : "alert"}>
-            <h1 id="admin-status-heading" className="m-0 text-[color:var(--text)]! text-[23px]! font-[600]! tracking-[-0.4px]! leading-[1.5]! [@media(max-width:600px)]:text-[20px]!">
+            <h1 id="admin-status-heading" className="text-[23px] font-[600] leading-[1.5] tracking-[-0.4px] [@media(max-width:600px)]:text-[20px]">
               {title}
             </h1>
             <p className="m-0 max-w-[380px] text-[color:var(--text-muted)] text-[12px] leading-[1.9]">{description}</p>
@@ -94,6 +94,6 @@ export function AdminStatusPage(props: AdminStatusProps) {
         </section>
       </main>
       <FoundationFooter />
-    </FoundationTheme>
+    </>
   );
 }

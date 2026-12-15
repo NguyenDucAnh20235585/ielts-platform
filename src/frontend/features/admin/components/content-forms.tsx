@@ -11,21 +11,18 @@ import { AdminIcon } from "./admin-icons";
 import { Alert } from "./admin-ui";
 import { adminError } from "../client-api";
 import { numberLabel, questionLabels, type AdminSection, type AdminGroup, type AdminQuestion } from "../client-types";
+import { control, primaryButton, smallSecondary, themeTransition } from "./admin-styles";
 import {
   WorkspaceHeading,
   checkbox,
-  control,
   field,
   fields,
   iconButton,
   muted,
-  primaryButton,
   ruleBox,
   scrollPane,
-  smallSecondary,
   tabButton,
   textButton,
-  themeTransition,
 } from "./workspace-ui";
 
 const editorForm = [
@@ -960,7 +957,7 @@ export function MediaImage({ url }: { url: string }) {
     // Ảnh do storage cung cấp, URL không cần cấu hình domain của next/image.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      className="my-[14px] block max-h-[400px] max-w-full rounded-[8px] border border-solid border-[color:var(--border,var(--line))] object-contain"
+      className="my-[14px] block max-h-[400px] max-w-full rounded-[8px] border border-solid border-[color:var(--border)] object-contain"
       src={url}
       alt="Hình minh họa của nhóm câu hỏi"
       onError={() => setFailed(true)}

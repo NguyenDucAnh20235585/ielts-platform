@@ -6,8 +6,7 @@ import { supabaseBrowser } from "@/frontend/features/auth/supabase-browser";
 import { adminApi, adminError } from "../client-api";
 import type { AdminUser } from "../client-types";
 import { AdminStatusPage } from "../components/admin-status-page";
-import { Alert, Modal } from "../components/admin-ui";
-import s from "../admin.module.css";
+import { Alert, ConfirmModal } from "../components/admin-ui";
 
 type AdminContextValue = {
   user: AdminUser;
@@ -106,13 +105,6 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setRevision((value) => value + 1);
   }
 
-  function discardAndContinue() {
-    if (!pending) return;
-    updateDirty(false);
-    setPending(null);
-    pending();
-  }
-
   function logout() {
     confirmLeave(async () => {
       try {
@@ -145,29 +137,29 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   return (
     <Context.Provider value={{ user, dirty, setDirty: updateDirty, confirmLeave, logout }}>
-      <div className={s.root}>
-        {error && (
-          <Alert danger>
-            {error}
-            <button type="button" className="ml-[10px] text-[12px]! font-[600]! underline underline-offset-4" onClick={() => setError(null)}>
-              Đóng
-            </button>
-          </Alert>
-        )}
-        {children}
-        {pending && (
-          <Modal
-            title="Bạn có thay đổi chưa lưu"
-            description="Rời mục này sẽ bỏ các thay đổi đang nhập."
-            onClose={() => setPending(null)}
-          >
-            <footer className={`${s.modalFooter} [@media(max-width:600px)]:[&>button]:w-full`}>
-              <button className={s.secondary} type="button" onClick={() => setPending(null)}>Tiếp tục chỉnh sửa</button>
-              <button className={s.danger} type="button" onClick={discardAndContinue}>Bỏ thay đổi và tiếp tục</button>
-            </footer>
-          </Modal>
-        )}
-      </div>
+      {error && (
+        <Alert danger>
+          {error}
+          <button type="button" className="ml-[10px] text-[12px]! font-[600]! underline underline-offset-4" onClick={() => setError(null)}>
+            Đóng
+          </button>
+        </Alert>
+      )}
+      {children}
+      {pending && (
+        <ConfirmModal
+          title="Bạn có thay đổi chưa lưu"
+          description="Rời mục này sẽ bỏ các thay đổi đang nhập."
+          cancelLabel="Tiếp tục chỉnh sửa"
+          label="Bỏ thay đổi và tiếp tục"
+          danger
+          onClose={() => setPending(null)}
+          onConfirm={() => {
+            updateDirty(false);
+            pending();
+          }}
+        />
+      )}
     </Context.Provider>
   );
 }

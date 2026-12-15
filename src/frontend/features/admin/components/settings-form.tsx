@@ -8,20 +8,8 @@ import { adminError } from "../client-api";
 import type { ModeSettings, ModeSettingsMap, VersionEditor } from "../client-types";
 import type { SaveNode } from "./content-forms";
 import { Badge } from "@/frontend/features/student/components/ui";
-import {
-  WorkspaceHeading,
-  checkbox,
-  control,
-  field,
-  fields,
-  formFooter,
-  headingIcon,
-  muted,
-  panel,
-  primaryButton,
-  ruleBox,
-  themeTransition,
-} from "./workspace-ui";
+import { control, headingIcon, primaryButton, themeTransition } from "./admin-styles";
+import { WorkspaceHeading, checkbox, field, fields, formFooter, muted, panel, ruleBox } from "./workspace-ui";
 
 export function SettingsForm({
   version,
@@ -171,7 +159,7 @@ function ModeCard({
           <AdminIcon name={mock ? "clock" : "book"} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[20px]! font-[600]!">{mock ? "Thi thử" : "Luyện tập"}</h3>
+          <h3 className="text-[20px] font-[600]">{mock ? "Thi thử" : "Luyện tập"}</h3>
           <p className="[font-family:var(--serif)] text-[14px] text-[color:var(--text-muted)]">
             {mock ? "Mock Test" : "Practice"}
           </p>

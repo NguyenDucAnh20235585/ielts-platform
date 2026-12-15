@@ -3,12 +3,22 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { FoundationTheme } from "@/frontend/features/foundation/foundation-theme";
 import { Pagination, SkillBadge } from "@/frontend/features/student/components/ui";
 import { adminApi, adminError, body, useAdminResource } from "../client-api";
 import { dateLabel, testUrl, versionUrl, type AdminTest, type TestList, type VersionBrief } from "../client-types";
 import { AdminIcon } from "../components/admin-icons";
 import { AdminShell } from "../components/admin-shell";
+import {
+  control,
+  filterSelect,
+  modalFooter,
+  pageHeading,
+  panel,
+  primaryButton,
+  secondaryButton,
+  smallSecondary,
+  themeTransition,
+} from "../components/admin-styles";
 import { Alert, Empty, Modal, ModeBadges, StatusBadge } from "../components/admin-ui";
 import { TestActions } from "../components/test-actions";
 import { useAdmin, useDraftGuard } from "../state/admin-context";
@@ -25,24 +35,6 @@ const statuses = [
 ];
 const pageSizes = [5, 10, 20, 50];
 type Filter = (changes: Record<string, string>) => void;
-
-const themeTransition = "motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]";
-const panel = `min-w-0 rounded-[14px] border border-solid border-[color:var(--border)] bg-[var(--surface)] ${themeTransition}`;
-const button = [
-  "inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-[8px] border border-solid px-[16px] py-[10px]",
-  "text-[13px]! font-[600]! leading-[1.6]! disabled:cursor-not-allowed! disabled:opacity-50",
-  themeTransition,
-].join(" ");
-const primaryButton = `${button} border-[color:var(--primary)] bg-[var(--primary)] text-[color:var(--on-primary)] enabled:hover:border-[color:var(--primary-hover)] enabled:hover:bg-[var(--primary-hover)]`;
-const secondaryColors = "border-[color:var(--control-border)] bg-[var(--surface)] text-[color:var(--text)]! hover:border-[color:var(--brand-accent)] hover:bg-[var(--surface-hover)]";
-const secondaryButton = `${button} ${secondaryColors}`;
-const control = [
-  "min-h-[44px] min-w-0 rounded-[8px] border border-solid border-[color:var(--control-border)] bg-[var(--background)] px-[12px] py-[10px]",
-  "text-[color:var(--text)] leading-[1.6]! hover:border-[color:var(--brand-accent)] focus:border-[color:var(--brand-accent)]",
-  "disabled:cursor-not-allowed disabled:opacity-60 placeholder:text-[color:var(--text-muted)]",
-  themeTransition,
-].join(" ");
-const selectClassName = `${control} cursor-pointer text-[12px]!`;
 
 export function AdminCataloguePage() {
   const router = useRouter();
@@ -72,52 +64,48 @@ export function AdminCataloguePage() {
   }
 
   return (
-    <FoundationTheme>
-      <div className="contents [&_main]:[color-scheme:inherit] [&_main_:focus-visible]:[outline:3px_solid_var(--brand-accent)]! [&_main_:focus-visible]:outline-offset-[5px]!">
-        <AdminShell skill={type}>
-          <section
-            aria-labelledby="catalogue-heading"
-            className={`${panel} flex items-center justify-between gap-[24px] p-[26px] [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-stretch [@media(max-width:600px)]:gap-[18px] [@media(max-width:600px)]:p-[20px]`}
-          >
-            <div className="grid min-w-0 gap-[6px]">
-              <span className="text-[11px] font-[600] tracking-[1px] text-[color:var(--primary)] uppercase">Không gian quản trị</span>
-              <h1 id="catalogue-heading" className="text-[clamp(25px,2.4vw,32px)]! font-[700]! leading-[1.4]! tracking-[-0.7px]! text-[color:var(--text)]!">
-                Quản lý đề thi
-              </h1>
-              <p className="text-[13px] leading-[1.8] text-[color:var(--text-muted)]">Biên soạn và xuất bản đề IELTS Reading &amp; Listening.</p>
-            </div>
-            <button className={`${primaryButton} shrink-0`} type="button" onClick={() => setCreate(true)}>
-              <AdminIcon name="plus" />Tạo đề mới
-            </button>
-          </section>
+    <AdminShell skill={type}>
+      <section
+        aria-labelledby="catalogue-heading"
+        className={`${panel} flex items-center justify-between gap-[24px] p-[26px] [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-stretch [@media(max-width:600px)]:gap-[18px] [@media(max-width:600px)]:p-[20px]`}
+      >
+        <div className="grid min-w-0 gap-[6px]">
+          <span className="text-[11px] font-[600] tracking-[1px] text-[color:var(--primary)] uppercase">Không gian quản trị</span>
+          <h1 id="catalogue-heading" className={pageHeading}>
+            Quản lý đề thi
+          </h1>
+          <p className="text-[13px] leading-[1.8] text-[color:var(--text-muted)]">Biên soạn và xuất bản đề IELTS Reading &amp; Listening.</p>
+        </div>
+        <button className={`${primaryButton} shrink-0`} type="button" onClick={() => setCreate(true)}>
+          <AdminIcon name="plus" />Tạo đề mới
+        </button>
+      </section>
 
-          <CatalogueFilters
-            key={search}
-            search={search}
-            type={type}
-            status={status}
-            onFilter={filter}
-            onReset={() => router.replace("/admin/tests", { scroll: false })}
-          />
+      <CatalogueFilters
+        key={search}
+        search={search}
+        type={type}
+        status={status}
+        onFilter={filter}
+        onReset={() => router.replace("/admin/tests", { scroll: false })}
+      />
 
-          {resource.loading ? (
-            <Empty loading title="Đang tải danh sách đề…" />
-          ) : resource.error ? (
-            <Empty title="Chưa thể tải danh sách đề" description={resource.error} onRetry={() => void resource.refresh()} />
-          ) : resource.data && (
-            <CatalogueResults
-              list={resource.data}
-              filtered={Boolean(search || type || status)}
-              onFilter={filter}
-              onCreate={() => setCreate(true)}
-              onRefresh={resource.refresh}
-            />
-          )}
+      {resource.loading ? (
+        <Empty loading title="Đang tải danh sách đề…" />
+      ) : resource.error ? (
+        <Empty title="Chưa thể tải danh sách đề" description={resource.error} onRetry={() => void resource.refresh()} />
+      ) : resource.data && (
+        <CatalogueResults
+          list={resource.data}
+          filtered={Boolean(search || type || status)}
+          onFilter={filter}
+          onCreate={() => setCreate(true)}
+          onRefresh={resource.refresh}
+        />
+      )}
 
-          {create && <CreateTest onClose={() => setCreate(false)} onCreated={(id) => router.push(versionUrl(id))} />}
-        </AdminShell>
-      </div>
-    </FoundationTheme>
+      {create && <CreateTest onClose={() => setCreate(false)} onCreated={(id) => router.push(versionUrl(id))} />}
+    </AdminShell>
   );
 }
 
@@ -172,7 +160,7 @@ function CatalogueFilters({ search, type, status, onFilter, onReset }: {
           ))}
         </div>
 
-        <select className={selectClassName} aria-label="Trạng thái đề" value={status} onChange={(event) => onFilter({ status: event.target.value })}>
+        <select className={filterSelect} aria-label="Trạng thái đề" value={status} onChange={(event) => onFilter({ status: event.target.value })}>
           <option value="">Tất cả trạng thái</option>
           {statuses.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
@@ -262,7 +250,7 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onRefresh }: {
                   <div className="flex min-w-[176px] flex-wrap items-center gap-x-[12px] gap-y-[6px]">
                     <Link
                       href={testUrl(test.id)}
-                      className={`inline-flex min-h-[36px] items-center gap-[6px] rounded-[8px] border border-solid px-[10px] py-[7px] text-[12px] font-[600] ${secondaryColors} ${themeTransition}`}
+                      className={smallSecondary}
                     >
                       Chi tiết<AdminIcon name="chevron" width="14" height="14" />
                     </Link>
@@ -286,7 +274,7 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onRefresh }: {
       <div className="flex min-w-0 flex-wrap items-center gap-[18px] [&>div]:mt-0 [&>div]:flex-1 [@media(max-width:640px)]:[&>div]:basis-full">
         <label className="inline-flex items-center gap-[8px] text-[12px] text-[color:var(--text-muted)]">
           Số dòng
-          <select className={selectClassName} value={pagination.limit} onChange={(event) => onFilter({ limit: event.target.value })}>
+          <select className={filterSelect} value={pagination.limit} onChange={(event) => onFilter({ limit: event.target.value })}>
             {pageSizes.map((size) => <option key={size} value={size}>{size} / trang</option>)}
           </select>
         </label>
@@ -408,7 +396,7 @@ function CreateTest({ onClose, onCreated }: { onClose: () => void; onCreated: (i
                 Mô tả đề thi <small className="text-[11px] font-[400] text-[color:var(--text-muted)]">Tùy chọn</small>
               </span>
               <textarea
-                className={`${control} resize-y`}
+                className={control}
                 rows={3}
                 maxLength={5000}
                 value={description}
@@ -418,11 +406,7 @@ function CreateTest({ onClose, onCreated }: { onClose: () => void; onCreated: (i
             </label>
           </fieldset>
         </div>
-        <footer className={[
-          "flex flex-wrap items-center justify-end gap-[10px] border-t border-solid border-[color:var(--border)] bg-[var(--background)] px-[24px] py-[16px]",
-          "[@media(max-width:560px)]:px-[18px] [@media(max-width:560px)]:py-[14px] [@media(max-width:560px)]:[&>button]:w-full",
-          themeTransition,
-        ].join(" ")}>
+        <footer className={modalFooter}>
           <button className={secondaryButton} type="button" disabled={busy} onClick={() => confirmLeave(onClose)}>Hủy</button>
           <button className={primaryButton} type="submit" disabled={busy}>
             {busy ? "Đang tạo…" : "Tạo đề & Soạn nội dung"}<AdminIcon name="arrow" />

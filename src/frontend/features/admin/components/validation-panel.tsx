@@ -3,16 +3,8 @@
 import { AdminIcon } from "./admin-icons";
 import { Alert, Empty } from "./admin-ui";
 import { numberLabel, type ValidationReport, type ValidationIssue, type VersionEditor } from "../client-types";
-import {
-  ReportBadge,
-  WorkspaceHeading,
-  formFooter,
-  muted,
-  panel,
-  primaryButton,
-  secondaryButton,
-  smallSecondary,
-} from "./workspace-ui";
+import { primaryButton, secondaryButton, smallSecondary } from "./admin-styles";
+import { ReportBadge, WorkspaceHeading, formFooter, muted, panel } from "./workspace-ui";
 
 const titles: Record<string, string> = {
   NO_SECTIONS: "Chưa có section",
@@ -108,7 +100,7 @@ export function ValidationPanel({
             ({ title, issues, warning }) =>
               issues.length > 0 && (
                 <section key={title} className="grid grid-cols-1 gap-[14px]">
-                  <h3 className="flex items-center gap-[8px] font-[600]!">
+                  <h3 className="flex items-center gap-[8px] text-[16px] font-[600]">
                     <AdminIcon
                       name={warning ? "info" : "close"}
                       className={warning ? "text-[color:var(--primary)]" : "text-[color:var(--danger)]"}

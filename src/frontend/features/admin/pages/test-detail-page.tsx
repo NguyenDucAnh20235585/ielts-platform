@@ -2,36 +2,30 @@
 
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { FoundationTheme } from "@/frontend/features/foundation/foundation-theme";
 import { Badge, SkillBadge } from "@/frontend/features/student/components/ui";
 import { adminApi, adminError, body, useAdminResource } from "../client-api";
 import { dateLabel, versionUrl, type AdminTest, type TestDetail, type VersionEditor } from "../client-types";
 import { AdminIcon } from "../components/admin-icons";
 import { AdminShell } from "../components/admin-shell";
+import {
+  control,
+  headingIcon,
+  pageHeading,
+  panel,
+  primaryButton,
+  secondaryButton,
+  sectionHeading,
+  smallPrimary,
+  smallSecondary,
+  themeTransition,
+} from "../components/admin-styles";
 import { Alert, Empty, ModeBadges, StatusBadge } from "../components/admin-ui";
 import { TestActions } from "../components/test-actions";
 import { useAdmin, useDraftGuard } from "../state/admin-context";
 
 const accessLabels = { PUBLIC: "Công khai", PRIVATE: "Riêng tư", ASSIGNED: "Được giao" };
-const themeTransition = "motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]";
-const panel = `min-w-0 rounded-[14px] border border-solid border-[color:var(--border)] bg-[var(--surface)] ${themeTransition}`;
 const card = `${panel} @container grid grid-cols-1 gap-[22px] p-[24px] [&_[data-admin-alert]]:my-0 [@media(max-width:600px)]:gap-[18px] [@media(max-width:600px)]:p-[18px]`;
-const button = [
-  "inline-flex items-center justify-center gap-[8px] rounded-[8px] border border-solid font-[600]! leading-[1.6]!",
-  "disabled:cursor-not-allowed! disabled:opacity-50",
-  themeTransition,
-].join(" ");
-const action = `${button} min-h-[44px] px-[16px] py-[10px] text-[13px]!`;
-const smallAction = `${button} min-h-[36px] px-[10px] py-[7px] text-[12px]! whitespace-nowrap`;
-const primaryColors = "border-[color:var(--primary)] bg-[var(--primary)] text-[color:var(--on-primary)]! hover:not-disabled:border-[color:var(--primary-hover)] hover:not-disabled:bg-[var(--primary-hover)]";
-const secondaryColors = "border-[color:var(--control-border)] bg-[var(--surface)] text-[color:var(--text)]! hover:not-disabled:border-[color:var(--brand-accent)] hover:not-disabled:bg-[var(--surface-hover)]";
 const textLink = "inline-flex min-h-[36px] w-fit items-center gap-[6px] rounded-[4px] font-[600] text-[color:var(--primary)]! hover:underline! hover:underline-offset-4";
-const control = [
-  "min-h-[44px] w-full min-w-0 rounded-[8px] border border-solid border-[color:var(--control-border)] bg-[var(--background)] px-[12px] py-[10px]",
-  "text-[13px]! leading-[1.6]! text-[color:var(--text)] enabled:hover:border-[color:var(--brand-accent)] focus:border-[color:var(--brand-accent)]",
-  "disabled:cursor-not-allowed disabled:border-[color:var(--border)] disabled:text-[color:var(--text-muted)]",
-  themeTransition,
-].join(" ");
 
 export function AdminTestDetailPage({ testId }: { testId: string }) {
   const resource = useAdminResource<TestDetail>("/api/admin/tests/" + encodeURIComponent(testId));
@@ -41,40 +35,36 @@ export function AdminTestDetailPage({ testId }: { testId: string }) {
   const canChangeType = Boolean(candidate && draft.data && draft.data.sections.length === 0 && !draft.loading && !draft.error);
 
   return (
-    <FoundationTheme>
-      <div className="contents [&_main]:[color-scheme:inherit] [&_main_:focus-visible]:[outline:3px_solid_var(--brand-accent)]! [&_main_:focus-visible]:outline-offset-[5px]!">
-        <AdminShell title="Chi tiết đề">
-          <Link className={`${textLink} text-[13px]`} href="/admin/tests">
-            <AdminIcon name="back" />Danh sách đề
-          </Link>
+    <AdminShell title="Chi tiết đề">
+      <Link className={`${textLink} text-[13px]`} href="/admin/tests">
+        <AdminIcon name="back" />Danh sách đề
+      </Link>
 
-          {resource.loading ? (
-            <Empty loading title="Đang tải thông tin đề…" />
-          ) : resource.error ? (
-            <Empty title="Chưa thể tải đề" description={resource.error} onRetry={() => void resource.refresh()} />
-          ) : detail && (
-            <>
-              <TestHeader detail={detail} onRefresh={resource.refresh} />
-              <MetadataForm
-                key={detail.test.updated_at}
-                test={detail.test}
-                canChangeType={canChangeType}
-                onSaved={resource.refresh}
-              />
-              {draft.error && (
-                <Alert danger>
-                  Chưa kiểm tra được điều kiện đổi kỹ năng.{" "}
-                  <button className="rounded-[4px] font-[600]! underline underline-offset-4" type="button" onClick={() => void draft.refresh()}>
-                    Thử lại
-                  </button>
-                </Alert>
-              )}
-              <VersionList detail={detail} />
-            </>
+      {resource.loading ? (
+        <Empty loading title="Đang tải thông tin đề…" />
+      ) : resource.error ? (
+        <Empty title="Chưa thể tải đề" description={resource.error} onRetry={() => void resource.refresh()} />
+      ) : detail && (
+        <>
+          <TestHeader detail={detail} onRefresh={resource.refresh} />
+          <MetadataForm
+            key={detail.test.updated_at}
+            test={detail.test}
+            canChangeType={canChangeType}
+            onSaved={resource.refresh}
+          />
+          {draft.error && (
+            <Alert danger>
+              Chưa kiểm tra được điều kiện đổi kỹ năng.{" "}
+              <button className="rounded-[4px] font-[600]! underline underline-offset-4" type="button" onClick={() => void draft.refresh()}>
+                Thử lại
+              </button>
+            </Alert>
           )}
-        </AdminShell>
-      </div>
-    </FoundationTheme>
+          <VersionList detail={detail} />
+        </>
+      )}
+    </AdminShell>
   );
 }
 
@@ -90,7 +80,7 @@ function TestHeader({ detail, onRefresh }: { detail: TestDetail; onRefresh: () =
             <SkillBadge type={test.type} />
             <StatusBadge status={test.status} />
           </div>
-          <h1 id="test-title" className="text-[clamp(25px,2.4vw,32px)]! font-[700]! leading-[1.4]! tracking-[-0.7px]! text-[color:var(--text)]!">
+          <h1 id="test-title" className={pageHeading}>
             {test.title}
           </h1>
           <p className="text-[13px] leading-[1.8] text-[color:var(--text-muted)]">{test.description || "Chưa có mô tả đề thi."}</p>
@@ -98,7 +88,7 @@ function TestHeader({ detail, onRefresh }: { detail: TestDetail; onRefresh: () =
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-[10px] @min-[800px]:flex-col @min-[800px]:items-end">
           {preview && (
-            <Link className={`${action} ${secondaryColors} @max-[410px]:w-full`} href={versionUrl(preview.id) + "/preview"}>
+            <Link className={`${secondaryButton} @max-[410px]:w-full`} href={versionUrl(preview.id) + "/preview"}>
               <AdminIcon name="eye" />Xem trước
             </Link>
           )}
@@ -117,11 +107,11 @@ function SectionHeading({ icon, title, description, children }: {
 }) {
   return (
     <div className="flex flex-wrap items-center gap-[12px]">
-      <span className={`grid size-[40px] shrink-0 place-items-center rounded-[9px] bg-[var(--secondary)] text-[color:var(--on-secondary)] ${themeTransition}`}>
+      <span className={headingIcon}>
         <AdminIcon name={icon} width="20" height="20" />
       </span>
       <div className="min-w-0 flex-[1_1_180px]">
-        <h2 className="text-[20px]! font-[600]! leading-[1.5]! [@media(max-width:600px)]:text-[18px]!">{title}</h2>
+        <h2 className={sectionHeading}>{title}</h2>
         <p className="mt-[4px]! text-[13px] leading-[1.8] text-[color:var(--text-muted)]">{description}</p>
       </div>
       {children}
@@ -207,7 +197,7 @@ function MetadataForm({ test, canChangeType, onSaved }: {
           <label className="grid min-w-0 gap-[8px]">
             <span className="font-[500]">Kỹ năng</span>
             <select
-              className={`${control} enabled:cursor-pointer`}
+              className={control}
               disabled={!canChangeType}
               value={type}
               onChange={(event) => {
@@ -224,7 +214,7 @@ function MetadataForm({ test, canChangeType, onSaved }: {
         <label className="grid min-w-0 gap-[8px]">
           <span className="font-[500]">Mô tả đề thi</span>
           <textarea
-            className={`${control} resize-y`}
+            className={control}
             rows={4}
             maxLength={5000}
             value={description}
@@ -259,10 +249,10 @@ function MetadataForm({ test, canChangeType, onSaved }: {
         <span role="status" className="mr-auto text-[12px] text-[color:var(--text-muted)] @max-[520px]:w-full">
           {dirty ? "Có thay đổi chưa lưu" : "Thông tin đã lưu"}
         </span>
-        <button className={`${action} ${secondaryColors}`} type="button" disabled={busy || !dirty} onClick={cancelChanges}>
+        <button className={secondaryButton} type="button" disabled={busy || !dirty} onClick={cancelChanges}>
           Hủy thay đổi
         </button>
-        <button className={`${action} ${primaryColors}`} type="submit" disabled={busy || !dirty}>
+        <button className={primaryButton} type="submit" disabled={busy || !dirty}>
           <AdminIcon name="save" />{busy ? "Đang lưu…" : "Lưu thông tin"}
         </button>
       </div>
@@ -322,7 +312,7 @@ function VersionList({ detail }: { detail: TestDetail }) {
                     </td>
                     <td>
                       <div className="flex min-w-[150px] flex-wrap items-center gap-x-[14px] gap-y-[6px]">
-                        <Link className={`${smallAction} ${editable ? primaryColors : secondaryColors}`} href={href}>
+                        <Link className={editable ? smallPrimary : smallSecondary} href={href}>
                           <AdminIcon name={editable ? "edit" : "book"} />{editable ? "Soạn nội dung" : "Xem nội dung"}
                         </Link>
                         <Link className={`${textLink} text-[12px]`} href={href + "/preview"}>

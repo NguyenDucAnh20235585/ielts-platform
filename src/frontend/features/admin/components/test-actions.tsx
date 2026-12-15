@@ -5,16 +5,12 @@ import type { AdminTest } from "../client-types";
 import { adminApi } from "../client-api";
 import { ConfirmModal } from "./admin-ui";
 import { AdminIcon } from "./admin-icons";
+import { actionButton, secondaryButton } from "./admin-styles";
 import { useAdmin } from "../state/admin-context";
 
 const compactButton = "inline-flex min-h-[34px] items-center gap-[6px] rounded-[4px] text-[12px]! font-[600]! leading-[1.6]! hover:underline hover:underline-offset-4";
-const detailButton = [
-  "inline-flex min-h-[44px] items-center justify-center gap-[8px] rounded-[8px] border border-solid px-[16px] py-[10px]",
-  "text-[13px]! font-[600]! leading-[1.6]! whitespace-nowrap @max-[410px]:grow",
-  "motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease]",
-].join(" ");
-const visibilityButton = `${detailButton} border-[color:var(--control-border)] bg-[var(--surface)] text-[color:var(--text)] hover:border-[color:var(--brand-accent)] hover:bg-[var(--surface-hover)]`;
-const archiveButton = `${detailButton} border-[color:var(--danger)] bg-[var(--surface)] text-[color:var(--danger)] hover:bg-[var(--danger-surface)]`;
+const visibilityButton = `${secondaryButton} @max-[410px]:grow`;
+const archiveButton = `${actionButton} border-[color:var(--danger)] bg-[var(--surface)] text-[color:var(--danger)] hover:bg-[var(--danger-surface)] @max-[410px]:grow`;
 
 export function TestActions({ test, onComplete, compact = false }: { test: AdminTest; onComplete: () => Promise<unknown>; compact?: boolean }) {
   const [action, setAction] = useState<"hide" | "unhide" | "archive" | null>(null);
