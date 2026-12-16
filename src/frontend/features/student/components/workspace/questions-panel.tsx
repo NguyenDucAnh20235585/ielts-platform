@@ -8,6 +8,17 @@ import type { useAttempt } from "../../state/use-attempt";
 type AttemptState = ReturnType<typeof useAttempt>;
 import markdownStyles from "../markdown.workspace.module.css";
 
+function normalizeHeading(value: string): string {
+  return value
+    .trim()
+    .replace(/^#{1,4}\s+/, "")
+    .replace(/^\*{1,2}|\*{1,2}$/g, "")
+    .replace(/[–—]/g, "-")
+    .replace(/\s*-\s*/g, "-")
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
 export function QuestionsPanel({
   questionsPane,
   section,
@@ -100,6 +111,16 @@ export function QuestionsPanel({
               "Nhóm câu " + group.questions.flatMap((q) => q.numbers).join(", ")
             }
           >
+            {group.title?.trim() &&
+              normalizeHeading(group.title) !==
+                normalizeHeading(
+                  group.instruction?.trimStart().split(/\r?\n/)[0] ?? "",
+                ) && (
+                <h3 className="mb-[10px] text-[17px] font-[600] leading-[1.5] text-[color:var(--text)]">
+                  {group.title}
+                </h3>
+              )}
+
             <div
               className={[
                 groupInstructionClass,
