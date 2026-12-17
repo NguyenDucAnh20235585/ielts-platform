@@ -2,39 +2,92 @@ import { Fragment, type ReactNode } from "react";
 import defaultStyles from "../student.module.css";
 import workspaceStyles from "./markdown.workspace.module.css";
 
-function inline(text: string): ReactNode[] {
+type GapRenderer = (number: number) => ReactNode;
+
+function renderMarkdownInline(
+  text: string,
+  renderGap?: GapRenderer,
+): ReactNode[] {
+  function plain(value: string): ReactNode {
+    if (!renderGap) {
+      return value;
+    }
+
+    return value
+      .split(/(\{\{gap:[1-9]\d*\}\})/g)
+      .map((part, index) => {
+        const match = part.match(
+          /^\{\{gap:([1-9]\d*)\}\}$/,
+        );
+
+        return (
+          <Fragment key={index}>
+            {match
+              ? renderGap(Number(match[1]))
+              : part}
+          </Fragment>
+        );
+      });
+  }
+
   const parts = text.split(
     /(\*\*[^*]+\*\*|\*[^*]+\*|\x60[^\x60]+\x60|\[[^\]]+\]\([^\s)]+\))/g,
   );
+
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**"))
-      return <strong key={i}>{part.slice(2, -2)}</strong>;
+      return (
+        <strong key={i}>
+          {plain(part.slice(2, -2))}
+        </strong>
+      );
+
     if (part.startsWith("*") && part.endsWith("*"))
-      return <em key={i}>{part.slice(1, -1)}</em>;
+      return (
+        <em key={i}>
+          {plain(part.slice(1, -1))}
+        </em>
+      );
+
     if (part.startsWith("\x60") && part.endsWith("\x60"))
       return <code key={i}>{part.slice(1, -1)}</code>;
+
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+
     if (link && /^https?:\/\//i.test(link[2]))
       return (
-        <a key={i} href={link[2]} target="_blank" rel="noopener noreferrer">
+        <a
+          key={i}
+          href={link[2]}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           {link[1]}
         </a>
       );
-    return <Fragment key={i}>{part}</Fragment>;
+
+    return (
+      <Fragment key={i}>
+        {plain(part)}
+      </Fragment>
+    );
   });
 }
+
 export function Markdown({
   text,
   passage = false,
   classNames = defaultStyles,
   workspace = false,
   preserveLines = false,
+  renderGap,
 }: {
   text: string | null;
   passage?: boolean;
   classNames?: Record<string, string>;
   workspace?: boolean;
   preserveLines?: boolean;
+  renderGap?: GapRenderer;
 }) {
   if (!text) return null;
   const s: Record<string, string> = workspace
@@ -63,6 +116,9 @@ export function Markdown({
         tableScroll: "w-full overflow-x-auto [margin-block:12px]",
       }
     : classNames;
+  const inline = (value: string) =>
+    renderMarkdownInline(value, renderGap);
+
   const blocks = text.replace(/\r\n/g, "\n").split(/\n\s*\n/);
   return (
     <div
