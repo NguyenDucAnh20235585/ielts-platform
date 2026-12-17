@@ -2,6 +2,12 @@ import Image from "next/image";
 import type { RefObject } from "react";
 import { Markdown } from "../markdown";
 import { QuestionCard } from "../question-card";
+import { InlineTextAnswer } from "../inline-text-answer";
+import {
+  formatInlineNotes,
+  formatInlineFlowChart,
+  getInlineTextQuestions,
+} from "../inline-text-questions";
 import type { StudentSection, StudentQuestion } from "../../types";
 import type { useAttempt } from "../../state/use-attempt";
 
@@ -103,7 +109,28 @@ export function QuestionsPanel({
         {listening && section.content && (
           <Markdown text={section.content} workspace />
         )}
-        {section.question_groups.map((group) => (
+        {section.question_groups.map((group) => {
+          const inlineQuestions = getInlineTextQuestions(group);
+
+          let inlineContent = group.content;
+
+          if (inlineQuestions && inlineContent) {
+            if (
+              group.questions.every(
+                (question) => question.type === "NOTE_COMPLETION",
+              )
+            ) {
+              inlineContent = formatInlineNotes(inlineContent);
+            } else if (
+              group.questions.every(
+                (question) => question.type === "FLOW_CHART_COMPLETION",
+              )
+            ) {
+              inlineContent = formatInlineFlowChart(inlineContent);
+            }
+          }
+
+          return (
           <section
             className={listening ? "mb-[26px]" : "mb-7"}
             key={group.id}
@@ -130,7 +157,46 @@ export function QuestionsPanel({
               ].join(" ")}
             >
               <Markdown text={group.instruction} workspace preserveLines />
-              {group.content && <Markdown text={group.content} workspace />}
+              {group.content && (
+                <Markdown
+                  text={inlineContent}
+                  workspace
+                  preserveLines={Boolean(inlineQuestions)}
+                  renderGap={
+                    inlineQuestions
+                      ? (number) => {
+                          const question = inlineQuestions.get(number);
+
+                          if (!question) {
+                            return `{{gap:${number}}}`;
+                          }
+
+                          return (
+                            <InlineTextAnswer
+                              question={question}
+                              value={attempt.answers[question.id]}
+                              flagged={Boolean(attempt.flags[question.id])}
+                              current={
+                                (activeQuestion ?? sectionQuestions[0]?.id) ===
+                                question.id
+                              }
+                              disabled={disabled}
+                              onChange={(value) =>
+                                attempt.changeAnswer(question.id, value)
+                              }
+                              onFlag={() =>
+                                attempt.toggleFlag(question.id)
+                              }
+                              onFocus={() =>
+                                setActiveQuestion(question.id)
+                              }
+                            />
+                          );
+                        }
+                      : undefined
+                  }
+                />
+              )}
               {group.options &&
                 group.questions.some((q) => q.type.startsWith("MATCHING_")) && (
                   <ul className="grid gap-[8px] mt-[14px] mx-0 mb-0 p-0 list-none">
@@ -168,7 +234,7 @@ export function QuestionsPanel({
                 style={{ width: "auto", height: "auto" }}
               />
             )}
-            {group.questions.map((question) => (
+            {!inlineQuestions && group.questions.map((question) => (
               <QuestionCard
                 key={question.id}
                 question={question}
@@ -185,7 +251,8 @@ export function QuestionsPanel({
               />
             ))}
           </section>
-        ))}
+          );
+        })}
       </div>
     </>
   );
