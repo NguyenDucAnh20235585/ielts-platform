@@ -4,6 +4,8 @@ import {
   formatInlineNotes,
   formatInlineFlowChart,
   getInlineTextQuestions,
+  getInlineWordBankQuestions,
+  type BankQuestion,
   type GapQuestion,
 } from "./inline-text-questions";
 
@@ -224,5 +226,136 @@ describe("formatInlineFlowChart", () => {
     ).toBe(
       "First step {{gap:8}}\n\nnext paragraph",
     );
+  });
+});
+
+describe("getInlineWordBankQuestions", () => {
+  const options = [
+    { key: "A", text: "energy" },
+    { key: "B", text: "resources" },
+    { key: "C", text: "equipment" },
+  ];
+
+  function bankQuestion(
+    number: number,
+    extra: Partial<BankQuestion> = {},
+  ): BankQuestion {
+    return {
+      numbers: [number],
+      type: "SUMMARY_COMPLETION",
+      answer_format: "CHOICE",
+      content: `Complete blank ${number} in the text above.`,
+      options,
+      config: { allow_option_reuse: false },
+      ...extra,
+    };
+  }
+
+  const bankGroup = {
+    content: "Save {{gap:14}} and {{gap:15}}.",
+    image: null,
+    options,
+    questions: [
+      bankQuestion(14),
+      bankQuestion(15),
+    ],
+  };
+
+  it("maps shared options to inline choice gaps", () => {
+    expect(
+      Array.from(
+        getInlineWordBankQuestions(bankGroup)?.keys() ?? [],
+      ),
+    ).toEqual([14, 15]);
+  });
+
+  it("keeps TEXT and Word Bank classification separate", () => {
+    expect(
+      getInlineTextQuestions(bankGroup),
+    ).toBeNull();
+  });
+
+  it("rejects missing shared options", () => {
+    expect(
+      getInlineWordBankQuestions({
+        ...bankGroup,
+        options: null,
+      }),
+    ).toBeNull();
+  });
+
+  it("rejects non-matching question options", () => {
+    expect(
+      getInlineWordBankQuestions({
+        ...bankGroup,
+        questions: [
+          bankQuestion(14, { options: [] }),
+          bankQuestion(15),
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it("rejects duplicated gap numbers", () => {
+    expect(
+      getInlineWordBankQuestions({
+        ...bankGroup,
+        content: "{{gap:14}} {{gap:14}}",
+      }),
+    ).toBeNull();
+  });
+
+  it("does not hide meaningful question prompts", () => {
+    expect(
+      getInlineWordBankQuestions({
+        ...bankGroup,
+        questions: [
+          bankQuestion(14, { content: "Choose an answer." }),
+          bankQuestion(15),
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it("supports groups allowing option reuse", () => {
+    expect(
+      getInlineWordBankQuestions({
+        ...bankGroup,
+        questions: [
+          bankQuestion(14, {
+            config: { allow_option_reuse: true },
+          }),
+          bankQuestion(15, {
+            config: { allow_option_reuse: true },
+          }),
+        ],
+      })?.size,
+    ).toBe(2);
+  });
+
+  it("keeps mixed reuse rules on the fallback renderer", () => {
+    expect(
+      getInlineWordBankQuestions({
+        ...bankGroup,
+        questions: [
+          bankQuestion(14),
+          bankQuestion(15, {
+            config: { allow_option_reuse: true },
+          }),
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it("keeps matching questions on the existing renderer", () => {
+    expect(
+      getInlineWordBankQuestions({
+        ...bankGroup,
+        questions: [
+          bankQuestion(14, { type: "MATCHING_HEADINGS" }),
+          bankQuestion(15, { type: "MATCHING_HEADINGS" }),
+        ],
+      }),
+    ).toBeNull();
   });
 });

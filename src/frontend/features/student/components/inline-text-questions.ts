@@ -13,27 +13,27 @@ const INLINE_TEXT_TYPES = new Set<string>([
   "FLOW_CHART_COMPLETION",
 ]);
 
-export function getInlineTextQuestions<T extends GapQuestion>(
-  group: Pick<
-    StudentSection["question_groups"][number],
-    "content" | "image" | "options"
-  > & {
-    questions: readonly T[];
-  },
+type InlineGroup<T extends GapQuestion> = Pick<
+  StudentSection["question_groups"][number],
+  "content" | "image" | "options"
+> & {
+  questions: readonly T[];
+};
+
+function matchInlineQuestions<T extends GapQuestion>(
+  group: InlineGroup<T>,
+  accepts: (question: T) => boolean,
 ): Map<number, T> | null {
   const content = group.content;
 
-  if (
-    !content ||
-    !group.questions.length ||
-    group.image ||
-    group.options?.length
-  ) {
+  if (!content || !group.questions.length || group.image) {
     return null;
   }
 
-  // Keep structured content on the existing renderer.
-  if (content.includes("`") || /\]\(|^\s*\|?\s*:?-{3,}/m.test(content)) {
+  if (
+    content.includes("`") ||
+    /\]\(|^\s*\|?\s*:?-{3,}/m.test(content)
+  ) {
     return null;
   }
 
@@ -61,11 +61,7 @@ export function getInlineTextQuestions<T extends GapQuestion>(
   const result = new Map<number, T>();
 
   for (const [index, question] of group.questions.entries()) {
-    if (
-      question.answer_format !== "TEXT" ||
-      !INLINE_TEXT_TYPES.has(question.type) ||
-      question.numbers.length !== 1
-    ) {
+    if (!accepts(question) || question.numbers.length !== 1) {
       return null;
     }
 
@@ -88,7 +84,6 @@ export function getInlineTextQuestions<T extends GapQuestion>(
     const syntheticPrompt =
       `complete blank ${number} in the text above`;
 
-    // Never hide meaningful question content.
     if (prompt && prompt !== syntheticPrompt) {
       return null;
     }
@@ -97,6 +92,79 @@ export function getInlineTextQuestions<T extends GapQuestion>(
   }
 
   return result;
+}
+
+export function getInlineTextQuestions<T extends GapQuestion>(
+  group: InlineGroup<T>,
+): Map<number, T> | null {
+  if (group.options?.length) {
+    return null;
+  }
+
+  return matchInlineQuestions(
+    group,
+    (question) =>
+      question.answer_format === "TEXT" &&
+      INLINE_TEXT_TYPES.has(question.type),
+  );
+}
+
+export type BankQuestion = GapQuestion &
+  Pick<StudentQuestion, "options"> & {
+    config: Pick<
+      StudentQuestion["config"],
+      "allow_option_reuse"
+    >;
+  };
+
+const WORD_BANK_TYPES = new Set<string>([
+  "SUMMARY_COMPLETION",
+  "SENTENCE_COMPLETION",
+  "FLOW_CHART_COMPLETION",
+]);
+
+export function getInlineWordBankQuestions<T extends BankQuestion>(
+  group: InlineGroup<T>,
+): Map<number, T> | null {
+  const options = group.options;
+  const first = group.questions[0];
+
+  if (!options?.length || !first) {
+    return null;
+  }
+
+  const optionMap = new Map(
+    options.map((option) => [option.key, option.text]),
+  );
+
+  if (optionMap.size !== options.length) {
+    return null;
+  }
+
+  return matchInlineQuestions(group, (question) => {
+    if (
+      question.answer_format !== "CHOICE" ||
+      !WORD_BANK_TYPES.has(question.type) ||
+      question.type !== first.type ||
+      question.config.allow_option_reuse !==
+        first.config.allow_option_reuse ||
+      question.options?.length !== options.length
+    ) {
+      return false;
+    }
+
+    const questionKeys = new Set(
+      question.options.map((option) => option.key),
+    );
+
+    return (
+      questionKeys.size === options.length &&
+      question.options.every(
+        (option) =>
+          optionMap.get(option.key) === option.text,
+      )
+    );
+  });
 }
 
 /**

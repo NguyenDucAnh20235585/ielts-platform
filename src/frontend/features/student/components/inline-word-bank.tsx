@@ -1,0 +1,332 @@
+"use client";
+
+import { useState } from "react";
+import { AppIcon } from "@/frontend/components/ui/icons";
+import type {
+  StudentGroup,
+  StudentQuestion,
+} from "../types";
+import type { useAttempt } from "../state/use-attempt";
+import { Markdown } from "./markdown";
+import {
+  formatInlineFlowChart,
+} from "./inline-text-questions";
+
+const DRAG_TYPE = "application/x-ielts-word-bank";
+
+type Selection =
+  | { kind: "option"; key: string }
+  | { kind: "gap"; id: string }
+  | null;
+
+type Props = {
+  group: StudentGroup;
+  questions: Map<number, StudentQuestion>;
+  attempt: Pick<
+    ReturnType<typeof useAttempt>,
+    "answers" | "flags" | "changeAnswer" | "toggleFlag"
+  >;
+  currentQuestionId: string | null;
+  disabled: boolean;
+  onFocusQuestion: (id: string) => void;
+};
+
+export function InlineWordBank({
+  group,
+  questions,
+  attempt,
+  currentQuestionId,
+  disabled,
+  onFocusQuestion,
+}: Props) {
+  const [selection, setSelection] =
+    useState<Selection>(null);
+
+  const options = group.options ?? [];
+
+  const allowReuse =
+    group.questions[0]?.config.allow_option_reuse === true;
+
+  const getChoice = (id: string): string => {
+    const answer = attempt.answers[id];
+
+    return answer && "choice" in answer
+      ? answer.choice
+      : "";
+  };
+
+  const usedElsewhere = (key: string, id: string) =>
+    !allowReuse &&
+    group.questions.some(
+      (question) =>
+        question.id !== id &&
+        getChoice(question.id) === key,
+    );
+
+  function assign(question: StudentQuestion, key: string) {
+    if (
+      disabled ||
+      !options.some((option) => option.key === key) ||
+      usedElsewhere(key, question.id)
+    ) {
+      return;
+    }
+
+    attempt.changeAnswer(question.id, { choice: key });
+    onFocusQuestion(question.id);
+    setSelection(null);
+  }
+
+  function selectOption(key: string) {
+    if (disabled) {
+      return;
+    }
+
+    if (selection?.kind === "gap") {
+      const question = group.questions.find(
+        (item) => item.id === selection.id,
+      );
+
+      if (question) {
+        assign(question, key);
+      }
+
+      return;
+    }
+
+    setSelection(
+      selection?.kind === "option" &&
+        selection.key === key
+        ? null
+        : { kind: "option", key },
+    );
+  }
+
+  const flowChart =
+    group.questions[0]?.type === "FLOW_CHART_COMPLETION";
+
+  const content =
+    flowChart && group.content
+      ? formatInlineFlowChart(group.content)
+      : group.content;
+
+  return (
+    <div className="mt-[12px] font-[400]">
+      <Markdown
+        text={content}
+        workspace
+        preserveLines={
+          group.questions[0]?.type !== "SUMMARY_COMPLETION"
+        }
+        renderGap={(number) => {
+          const question = questions.get(number);
+
+          if (!question) {
+            return `{{gap:${number}}}`;
+          }
+
+          const choice = getChoice(question.id);
+
+          const option = options.find(
+            (item) => item.key === choice,
+          );
+
+          const flagged = Boolean(
+            attempt.flags[question.id],
+          );
+
+          const active =
+            selection?.kind === "gap" &&
+            selection.id === question.id;
+
+          return (
+            <span
+              id={"question-" + question.id}
+              className="inline-flex max-w-full flex-wrap items-center gap-[4px] align-middle mx-[2px] my-[3px]"
+              onFocus={() => onFocusQuestion(question.id)}
+            >
+              <span
+                className={[
+                  "shrink-0 rounded-[3px] px-[3px] font-[600]",
+                  currentQuestionId === question.id
+                    ? "bg-[var(--secondary)] text-[color:var(--primary)]"
+                    : "text-[color:var(--text)]",
+                ].join(" ")}
+              >
+                {number}
+              </span>
+
+              <button
+                type="button"
+                disabled={disabled}
+                aria-label={
+                  "Câu " + number + ": " +
+                  (option
+                    ? option.key + ". " + option.text
+                    : choice || "Chưa trả lời")
+                }
+                aria-pressed={active}
+                className={[
+                  "w-max min-w-[120px] max-w-[min(100%,320px)] min-h-[30px] whitespace-normal",
+                  "px-[7px] py-[3px] rounded-[4px]",
+                  "border border-solid bg-[var(--surface)]",
+                  "text-[color:var(--text)] font-[400]",
+                  "leading-[1.5] [overflow-wrap:anywhere]",
+                  "[@media(max-width:767px)]:min-h-[44px]",
+                  active || choice
+                    ? "border-[color:var(--primary)]"
+                    : "border-[color:var(--control-border)]",
+                ].join(" ")}
+                onClick={() => {
+                  onFocusQuestion(question.id);
+
+                  if (selection?.kind === "option") {
+                    assign(question, selection.key);
+                  } else {
+                    setSelection(
+                      active
+                        ? null
+                        : { kind: "gap", id: question.id },
+                    );
+                  }
+                }}
+                onDragOver={(event) => {
+                  if (
+                    !disabled &&
+                    event.dataTransfer.types.includes(DRAG_TYPE)
+                  ) {
+                    event.preventDefault();
+                    event.dataTransfer.dropEffect = "copy";
+                  }
+                }}
+                onDrop={(event) => {
+                  if (disabled) {
+                    return;
+                  }
+
+                  event.preventDefault();
+
+                  try {
+                    const data = JSON.parse(
+                      event.dataTransfer.getData(DRAG_TYPE),
+                    );
+
+                    if (
+                      data?.groupId === group.id &&
+                      typeof data.key === "string"
+                    ) {
+                      assign(question, data.key);
+                    }
+                  } catch {
+                    // Ignore unrelated or malformed drag data.
+                  }
+                }}
+              >
+                {option?.text ?? (choice || "\u00a0")}
+              </button>
+
+              {choice && (
+                <button
+                  type="button"
+                  disabled={disabled}
+                  aria-label={"Xóa đáp án câu " + number}
+                  className="inline-flex min-w-[26px] min-h-[30px] items-center justify-center text-[color:var(--text-muted)]"
+                  onClick={() => {
+                    attempt.changeAnswer(question.id, null);
+                    setSelection(null);
+                  }}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                disabled={disabled}
+                aria-pressed={flagged}
+                aria-label={
+                  (flagged
+                    ? "Bỏ đánh dấu câu "
+                    : "Đánh dấu xem lại câu ") + number
+                }
+                className={[
+                  "inline-flex min-w-[26px] min-h-[30px]",
+                  "items-center justify-center rounded-[4px]",
+                  flagged
+                    ? "text-[color:var(--primary)]"
+                    : "text-[color:var(--text-muted)]",
+                ].join(" ")}
+                onClick={() => attempt.toggleFlag(question.id)}
+              >
+                <AppIcon name="flag" width="14" height="14" />
+              </button>
+            </span>
+          );
+        }}
+      />
+
+      <div
+        role="group"
+        aria-label="Danh sách từ cho sẵn"
+        className="mt-[16px] p-[12px] border border-solid border-[color:var(--border)] rounded-[6px]"
+      >
+        <p className="mb-[10px] text-[12px] text-[color:var(--text-muted)]">
+          Kéo từ vào ô trống hoặc chọn từ và ô cần điền.
+        </p>
+
+        <div className="flex flex-wrap gap-[8px]">
+          {options.map((option) => {
+            const used = group.questions.some(
+              (question) =>
+                getChoice(question.id) === option.key,
+            );
+
+            const selected =
+              selection?.kind === "option" &&
+              selection.key === option.key;
+
+            const unavailable = !allowReuse && used;
+
+            return (
+              <button
+                key={option.key}
+                type="button"
+                disabled={disabled || unavailable}
+                draggable={!disabled && !unavailable}
+                aria-pressed={selected}
+                className={[
+                  "inline-flex items-center gap-[7px]",
+                  "min-h-[34px] px-[10px] py-[5px]",
+                  "rounded-[5px] border border-solid",
+                  "text-[color:var(--text)]",
+                  "[@media(max-width:767px)]:min-h-[44px]",
+                  selected
+                    ? "bg-[var(--secondary)] border-[color:var(--primary)]"
+                    : "bg-[var(--surface)] border-[color:var(--control-border)]",
+                  unavailable
+                    ? "opacity-40 cursor-not-allowed"
+                    : "cursor-grab",
+                ].join(" ")}
+                onClick={() => selectOption(option.key)}
+                onDragStart={(event) => {
+                  event.dataTransfer.effectAllowed = "copy";
+
+                  event.dataTransfer.setData(
+                    DRAG_TYPE,
+                    JSON.stringify({
+                      groupId: group.id,
+                      key: option.key,
+                    }),
+                  );
+                }}
+              >
+                <strong>{option.key}.</strong>
+                <span>{option.text}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -3,6 +3,8 @@ import type { RefObject } from "react";
 import { Markdown } from "../markdown";
 import { QuestionCard } from "../question-card";
 import { InlineTextAnswer } from "../inline-text-answer";
+import { InlineWordBank } from "../inline-word-bank";
+import { getInlineWordBankQuestions } from "../inline-text-questions";
 import {
   formatInlineNotes,
   formatInlineFlowChart,
@@ -111,6 +113,7 @@ export function QuestionsPanel({
         )}
         {section.question_groups.map((group) => {
           const inlineQuestions = getInlineTextQuestions(group);
+          const wordBankQuestions = getInlineWordBankQuestions(group);
 
           let inlineContent = group.content;
 
@@ -157,7 +160,20 @@ export function QuestionsPanel({
               ].join(" ")}
             >
               <Markdown text={group.instruction} workspace preserveLines />
-              {group.content && (
+              {wordBankQuestions && (
+                <InlineWordBank
+                  group={group}
+                  questions={wordBankQuestions}
+                  attempt={attempt}
+                  currentQuestionId={
+                    activeQuestion ?? sectionQuestions[0]?.id ?? null
+                  }
+                  disabled={disabled}
+                  onFocusQuestion={setActiveQuestion}
+                />
+              )}
+
+              {group.content && !wordBankQuestions && (
                 <Markdown
                   text={inlineContent}
                   workspace
@@ -234,7 +250,7 @@ export function QuestionsPanel({
                 style={{ width: "auto", height: "auto" }}
               />
             )}
-            {!inlineQuestions && group.questions.map((question) => (
+            {!inlineQuestions && !wordBankQuestions && group.questions.map((question) => (
               <QuestionCard
                 key={question.id}
                 question={question}

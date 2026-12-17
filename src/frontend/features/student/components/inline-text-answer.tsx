@@ -41,7 +41,7 @@ export function InlineTextAnswer({
   return (
     <span
       id={"question-" + question.id}
-      className="inline-flex max-w-full flex-wrap items-center gap-[4px] align-middle mx-[2px] my-[2px]"
+      className={["inline-flex max-w-full items-center gap-[4px] align-middle mx-[2px] my-[2px]", limitOk ? "flex-nowrap" : "flex-wrap"].join(" ")}
       onFocus={onFocus}
     >
       <span
@@ -59,14 +59,14 @@ export function InlineTextAnswer({
         aria-label={"Câu " + number}
         aria-invalid={!limitOk}
         aria-describedby={!limitOk ? errorId : undefined}
-        value={text}
+        value={text} style={{ width: Math.min(320, Math.max(120, text.length * 9 + 24)) }}
         maxLength={200}
         disabled={disabled}
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
         className={[
-          "w-[120px] max-w-full min-w-0 min-h-[30px]",
+          "min-w-0 max-w-full min-h-[30px] box-border",
           "px-[7px] py-[2px] rounded-[4px]",
           "border border-solid bg-[var(--surface)]",
           "text-[color:var(--text)] [font-size:inherit]",
@@ -101,7 +101,7 @@ export function InlineTextAnswer({
             : "Đánh dấu xem lại"
         }
         className={[
-          "inline-flex min-w-[26px] min-h-[30px]",
+          "inline-flex shrink-0 min-w-[26px] min-h-[30px]",
           "items-center justify-center rounded-[4px]",
           "border-0 bg-transparent",
           "[@media(max-width:767px)]:min-h-[44px]",
