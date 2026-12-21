@@ -1,333 +1,118 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent, type ReactNode } from "react";
-import { Badge, SkillBadge } from "@/frontend/features/student/components/ui";
-import { adminApi, adminError, body, useAdminResource } from "../client-api";
-import { dateLabel, versionUrl, type AdminTest, type TestDetail, type VersionEditor } from "../client-types";
+import { useState } from "react";
+import { skillLabel } from "@/frontend/features/student/format";
+import { useAdminResource } from "../client-api";
+import { dateLabel, type AdminTest, type TestDetail } from "../client-types";
 import { AdminIcon } from "../components/admin-icons";
 import { AdminShell } from "../components/admin-shell";
-import {
-  control,
-  headingIcon,
-  pageHeading,
-  panel,
-  primaryButton,
-  secondaryButton,
-  sectionHeading,
-  smallPrimary,
-  smallSecondary,
-  themeTransition,
-} from "../components/admin-styles";
-import { Alert, Empty, ModeBadges, StatusBadge } from "../components/admin-ui";
+import { pageHeading, themeTransition } from "../components/admin-styles";
+import { Empty, StatusBadge } from "../components/admin-ui";
+import { EditTestDialog } from "../components/edit-test-dialog";
 import { TestActions } from "../components/test-actions";
-import { useAdmin, useDraftGuard } from "../state/admin-context";
+import { TestVersionList } from "../components/test-version-list";
 
 const accessLabels = { PUBLIC: "Công khai", PRIVATE: "Riêng tư", ASSIGNED: "Được giao" };
-const card = `${panel} @container grid grid-cols-1 gap-[22px] p-[24px] [&_[data-admin-alert]]:my-0 [@media(max-width:600px)]:gap-[18px] [@media(max-width:600px)]:p-[18px]`;
-const textLink = "inline-flex min-h-[36px] w-fit items-center gap-[6px] rounded-[4px] font-[600] text-[color:var(--primary)]! hover:underline! hover:underline-offset-4";
+const textAction = [
+  "inline-flex min-h-11 items-center gap-2 rounded-md text-[13px]! font-medium! text-[color:var(--primary)]!",
+  "hover:underline! hover:underline-offset-4",
+  themeTransition,
+].join(" ");
 
 export function AdminTestDetailPage({ testId }: { testId: string }) {
-  const resource = useAdminResource<TestDetail>("/api/admin/tests/" + encodeURIComponent(testId));
-  const detail = resource.data;
-  const candidate = detail && detail.versions.every((version) => version.status === "DRAFT") ? detail.test.draft_version : null;
-  const draft = useAdminResource<VersionEditor>(candidate ? "/api/admin/test-versions/" + candidate.id : null);
-  const canChangeType = Boolean(candidate && draft.data && draft.data.sections.length === 0 && !draft.loading && !draft.error);
+  const { data, loading, error, refresh } = useAdminResource<TestDetail>(
+    "/api/admin/tests/" + encodeURIComponent(testId),
+  );
+  const [editing, setEditing] = useState(false);
 
   return (
     <AdminShell title="Chi tiết đề">
-      <Link className={`${textLink} text-[13px]`} href="/admin/tests">
-        <AdminIcon name="back" />Danh sách đề
-      </Link>
-
-      {resource.loading ? (
-        <Empty loading title="Đang tải thông tin đề…" />
-      ) : resource.error ? (
-        <Empty title="Chưa thể tải đề" description={resource.error} onRetry={() => void resource.refresh()} />
-      ) : detail && (
-        <>
-          <TestHeader detail={detail} onRefresh={resource.refresh} />
-          <MetadataForm
-            key={detail.test.updated_at}
-            test={detail.test}
-            canChangeType={canChangeType}
-            onSaved={resource.refresh}
-          />
-          {draft.error && (
-            <Alert danger>
-              Chưa kiểm tra được điều kiện đổi kỹ năng.{" "}
-              <button className="rounded-[4px] font-[600]! underline underline-offset-4" type="button" onClick={() => void draft.refresh()}>
-                Thử lại
-              </button>
-            </Alert>
+      <div className="mx-auto flex w-full max-w-[1040px] min-w-0 flex-col gap-5 sm:gap-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-4">
+          <Link href="/admin/tests" className={textAction}>
+            <AdminIcon name="back" width="16" height="16" />
+            Danh sách đề
+          </Link>
+          {data && (
+            <button type="button" className={textAction} disabled={loading} onClick={() => setEditing(true)}>
+              <AdminIcon name="edit" width="16" height="16" />
+              Sửa thông tin
+            </button>
           )}
-          <VersionList detail={detail} />
-        </>
-      )}
+        </div>
+
+        {error ? (
+          <Empty title="Chưa thể tải đề" description={error} onRetry={() => void refresh()} />
+        ) : !data ? (
+          <Empty loading title="Đang tải thông tin đề…" />
+        ) : (
+          <>
+            <TestOverview test={data.test} onRefresh={refresh} />
+            <TestVersionList detail={data} />
+            {editing && (
+              <EditTestDialog
+                detail={data}
+                onClose={() => setEditing(false)}
+                onSaved={refresh}
+              />
+            )}
+          </>
+        )}
+      </div>
     </AdminShell>
   );
 }
 
-function TestHeader({ detail, onRefresh }: { detail: TestDetail; onRefresh: () => Promise<unknown> }) {
-  const { test, versions } = detail;
-  const preview = test.current_version ?? test.draft_version ?? versions[0];
-
-  return (
-    <section aria-labelledby="test-title" className={`${panel} @container p-[26px] [@media(max-width:600px)]:p-[20px]`}>
-      <div className="flex flex-col gap-[22px] @min-[800px]:flex-row @min-[800px]:items-start @min-[800px]:justify-between">
-        <div className="grid min-w-0 gap-[10px] [overflow-wrap:anywhere]">
-          <div className="flex flex-wrap items-center gap-[6px]">
-            <SkillBadge type={test.type} />
-            <StatusBadge status={test.status} />
-          </div>
-          <h1 id="test-title" className={pageHeading}>
-            {test.title}
-          </h1>
-          <p className="text-[13px] leading-[1.8] text-[color:var(--text-muted)]">{test.description || "Chưa có mô tả đề thi."}</p>
-          <small className="text-[12px] text-[color:var(--text-muted)]">Cập nhật {dateLabel(test.updated_at)}</small>
-        </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-[10px] @min-[800px]:flex-col @min-[800px]:items-end">
-          {preview && (
-            <Link className={`${secondaryButton} @max-[410px]:w-full`} href={versionUrl(preview.id) + "/preview"}>
-              <AdminIcon name="eye" />Xem trước
-            </Link>
-          )}
-          <TestActions test={test} onComplete={onRefresh} />
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function SectionHeading({ icon, title, description, children }: {
-  icon: "settings" | "history";
-  title: string;
-  description: string;
-  children?: ReactNode;
-}) {
-  return (
-    <div className="flex flex-wrap items-center gap-[12px]">
-      <span className={headingIcon}>
-        <AdminIcon name={icon} width="20" height="20" />
-      </span>
-      <div className="min-w-0 flex-[1_1_180px]">
-        <h2 className={sectionHeading}>{title}</h2>
-        <p className="mt-[4px]! text-[13px] leading-[1.8] text-[color:var(--text-muted)]">{description}</p>
-      </div>
-      {children}
-    </div>
-  );
-}
-
-function MetadataForm({ test, canChangeType, onSaved }: {
+function TestOverview({ test, onRefresh }: {
   test: AdminTest;
-  canChangeType: boolean;
-  onSaved: () => Promise<unknown>;
+  onRefresh: () => Promise<unknown>;
 }) {
-  const { setDirty, confirmLeave } = useAdmin();
-  const [title, setTitle] = useState(test.title);
-  const [description, setDescription] = useState(test.description ?? "");
-  const [type, setType] = useState(test.type);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
-  const dirty = !saved && (title !== test.title || description !== (test.description ?? "") || type !== test.type);
-  useDraftGuard(dirty);
-
-  function cancelChanges() {
-    confirmLeave(() => {
-      setTitle(test.title);
-      setDescription(test.description ?? "");
-      setType(test.type);
-      setError(null);
-    });
-  }
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (busy || !dirty) return;
-    if (!title.trim()) {
-      setError("Tên đề không được để trống.");
-      return;
-    }
-
-    setBusy(true);
-    setError(null);
-    try {
-      await adminApi("/api/admin/tests/" + test.id, {
-        method: "PATCH",
-        ...body({
-          title: title.trim(),
-          description: description.trim() || null,
-          ...(canChangeType && type !== test.type ? { type } : {}),
-        }),
-      });
-      setSaved(true);
-      setDirty(false);
-      await onSaved();
-    } catch (err) {
-      setError(adminError(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-
   return (
-    <form className={card} onSubmit={submit} aria-busy={busy}>
-      <SectionHeading icon="settings" title="Thông tin chung" description="Tên và mô tả hiển thị trong danh sách đề dành cho học viên." />
-      {error && <Alert danger>{error}</Alert>}
-      <fieldset disabled={busy} className="grid gap-[20px] text-[13px]">
-        <div className="grid items-start gap-[18px] @min-[640px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <label className="grid min-w-0 gap-[8px]">
-            <span className="flex items-center gap-[5px] font-[500]">
-              Tên đề thi <b className="text-[color:var(--danger)]">*</b>
-              <small className="ml-auto text-[11px] font-[400] text-[color:var(--text-muted)]">{title.length}/200</small>
-            </span>
-            <input
-              className={control}
-              required
-              maxLength={200}
-              value={title}
-              onChange={(event) => {
-                setSaved(false);
-                setTitle(event.target.value);
-              }}
-            />
-          </label>
-          <label className="grid min-w-0 gap-[8px]">
-            <span className="font-[500]">Kỹ năng</span>
-            <select
-              className={control}
-              disabled={!canChangeType}
-              value={type}
-              onChange={(event) => {
-                setSaved(false);
-                setType(event.target.value as typeof type);
-              }}
-            >
-              <option value="READING">Reading</option>
-              <option value="LISTENING">Listening</option>
-            </select>
-            <small className="text-[11px] leading-[1.7] text-[color:var(--text-muted)]">Chỉ đổi khi đề chưa từng xuất bản và chưa có section.</small>
-          </label>
-        </div>
-        <label className="grid min-w-0 gap-[8px]">
-          <span className="font-[500]">Mô tả đề thi</span>
-          <textarea
-            className={control}
-            rows={4}
-            maxLength={5000}
-            value={description}
-            onChange={(event) => {
-              setSaved(false);
-              setDescription(event.target.value);
-            }}
-          />
-        </label>
-      </fieldset>
-
-      <dl className={[
-        "grid gap-[14px] rounded-[10px] bg-[var(--surface-hover)] p-[18px] @min-[520px]:grid-cols-3",
-        "[&_dt]:text-[11px] [&_dt]:text-[color:var(--text-muted)] [&_dd]:mt-[4px] [&_dd]:text-[12px] [&_dd]:font-[600] [&_dd]:[overflow-wrap:anywhere]",
-        themeTransition,
-      ].join(" ")}>
-        <div>
-          <dt>Quyền truy cập</dt>
-          <dd>{accessLabels[test.access_type]}</dd>
-        </div>
-        <div>
-          <dt>Ngày tạo</dt>
-          <dd>{dateLabel(test.created_at)}</dd>
-        </div>
-        <div>
-          <dt>Phiên bản hiện hành</dt>
-          <dd>{test.current_version ? "Phiên bản " + test.current_version.version_number : "Chưa xuất bản"}</dd>
-        </div>
-      </dl>
-
-      <div className="flex flex-wrap items-center justify-end gap-[12px] @max-[520px]:[&>button]:w-full">
-        <span role="status" className="mr-auto text-[12px] text-[color:var(--text-muted)] @max-[520px]:w-full">
-          {dirty ? "Có thay đổi chưa lưu" : "Thông tin đã lưu"}
+    <section aria-labelledby="test-title" className="grid min-w-0 gap-3 border-b border-solid border-[color:var(--border)] pb-5">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span className="inline-flex items-center gap-2 font-medium text-[color:var(--primary)]">
+          <AdminIcon name={test.type === "READING" ? "book" : "headphones"} width="18" height="18" />
+          {skillLabel(test.type)}
         </span>
-        <button className={secondaryButton} type="button" disabled={busy || !dirty} onClick={cancelChanges}>
-          Hủy thay đổi
-        </button>
-        <button className={primaryButton} type="submit" disabled={busy || !dirty}>
-          <AdminIcon name="save" />{busy ? "Đang lưu…" : "Lưu thông tin"}
-        </button>
+        <StatusBadge status={test.status} />
+        <span className="text-[13px] text-[color:var(--text-muted)]">
+          <span className="sr-only">Quyền truy cập </span>{accessLabels[test.access_type]}
+        </span>
       </div>
-    </form>
+      <h1 id="test-title" className={pageHeading}>{test.title}</h1>
+      {test.description && <TestDescription description={test.description} />}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-xs leading-relaxed text-[color:var(--text-muted)] tabular-nums">
+          <span>Tạo <time dateTime={test.created_at}>{dateLabel(test.created_at)}</time></span>
+          <span>Cập nhật <time dateTime={test.updated_at}>{dateLabel(test.updated_at)}</time></span>
+        </div>
+        <TestActions test={test} compact onComplete={onRefresh} />
+      </div>
+    </section>
   );
 }
 
-function VersionList({ detail }: { detail: TestDetail }) {
-  const { test, versions } = detail;
-  return (
-    <section className={card}>
-      <SectionHeading icon="history" title="Danh sách phiên bản" description="Nội dung và kết quả được giữ theo từng phiên bản của đề.">
-        <Badge>{versions.length} phiên bản</Badge>
-      </SectionHeading>
+function TestDescription({ description }: { description: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const long = description.length > 220 || description.split("\n").length > 3;
 
-      {versions.length === 0 ? (
-        <Empty title="Chưa có phiên bản" />
-      ) : (
-        <div
-          role="region"
-          aria-label="Danh sách phiên bản"
-          tabIndex={0}
-          className="min-w-0 overflow-x-auto rounded-[12px] border border-solid border-[color:var(--border)] [scrollbar-width:thin]"
+  return (
+    <div className="max-w-[76ch] leading-relaxed text-[color:var(--text-muted)] [overflow-wrap:anywhere]">
+      <p id="test-description" className="whitespace-pre-line">
+        {long && !expanded ? description.replace(/\s+/g, " ").slice(0, 220).trimEnd() + "…" : description}
+      </p>
+      {long && (
+        <button
+          type="button"
+          className={textAction}
+          aria-expanded={expanded}
+          aria-controls="test-description"
+          onClick={() => setExpanded(!expanded)}
         >
-          <table className="w-full min-w-[900px] border-collapse text-left text-[13px]">
-            <caption className="sr-only">Danh sách phiên bản của {test.title}</caption>
-            <thead className={`bg-[var(--surface-hover)] text-[11px] tracking-[0.3px] text-[color:var(--text-muted)] uppercase ${themeTransition}`}>
-              <tr>
-                {["Phiên bản", "Trạng thái", "Chế độ", "Lượt làm", "Ngày tạo / Xuất bản", "Thao tác"].map((label) => (
-                  <th key={label} scope="col" className="px-[16px] py-[15px] font-[600] whitespace-nowrap">{label}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="[&_tr>*]:px-[16px] [&_tr>*]:py-[18px] [&_tr>*]:align-middle">
-              {versions.map((version) => {
-                const editable = version.status === "DRAFT" && test.visibility !== "ARCHIVED";
-                const href = versionUrl(version.id);
-                return (
-                  <tr
-                    key={version.id}
-                    className={`border-t border-solid border-[color:var(--border)] hover:bg-[var(--background)] focus-within:bg-[var(--background)] ${themeTransition}`}
-                  >
-                    <th scope="row" className="font-[600] whitespace-nowrap">
-                      Phiên bản {version.version_number}
-                      {version.id === test.current_version?.id && (
-                        <small className="mt-[6px] block text-[11px] font-[500] text-[color:var(--primary)]">Hiện hành</small>
-                      )}
-                    </th>
-                    <td><StatusBadge status={version.status} /></td>
-                    <td><ModeBadges modes={version.modes} /></td>
-                    <td className="whitespace-nowrap tabular-nums">{version.attempt_count.toLocaleString("vi-VN")} lượt</td>
-                    <td className="text-[12px]">
-                      {dateLabel(version.created_at)}
-                      <small className="mt-[6px] block text-[11px] text-[color:var(--text-muted)]">
-                        {version.published_at ? "Xuất bản: " + dateLabel(version.published_at) : "Chưa xuất bản"}
-                      </small>
-                    </td>
-                    <td>
-                      <div className="flex min-w-[150px] flex-wrap items-center gap-x-[14px] gap-y-[6px]">
-                        <Link className={editable ? smallPrimary : smallSecondary} href={href}>
-                          <AdminIcon name={editable ? "edit" : "book"} />{editable ? "Soạn nội dung" : "Xem nội dung"}
-                        </Link>
-                        <Link className={`${textLink} text-[12px]`} href={href + "/preview"}>
-                          <AdminIcon name="eye" />Xem trước
-                        </Link>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+          {expanded ? "Thu gọn" : "Xem thêm"}
+        </button>
       )}
-      <Alert>Xuất bản một phiên bản mới không thay đổi lượt làm và kết quả đã lưu của phiên bản cũ.</Alert>
-    </section>
+    </div>
   );
 }
