@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { FoundationFooter } from "@/frontend/features/foundation/foundation-footer";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
 import { useAdmin } from "../state/admin-context";
 import { AdminIcon } from "./admin-icons";
-import { sideDrawer, themeTransition } from "./admin-styles";
+import { themeTransition } from "./admin-styles";
 
 const testLinks = [
   { skill: "", label: "Tất cả đề thi", icon: "library" },
@@ -15,170 +15,185 @@ const testLinks = [
   { skill: "LISTENING", label: "Đề Listening", icon: "headphones" },
 ] as const;
 
-const menuButton = [
-  "grid size-[40px] shrink-0 place-items-center rounded-[6px] border border-solid border-[color:var(--control-border)]",
-  "bg-[var(--surface)] text-[color:var(--text)] hover:border-[color:var(--brand-accent)] hover:bg-[var(--surface-hover)]",
+const menuTrigger = [
+  "group inline-flex min-h-10 items-center justify-center gap-2 rounded-md",
+  "hover:bg-[var(--surface-hover)] aria-expanded:bg-[var(--surface-hover)]",
   themeTransition,
 ].join(" ");
-const menuItem = [
-  "flex min-h-[44px] items-center gap-[10px] rounded-[8px] px-[12px] py-[10px] text-[13px]! leading-[1.6]!",
+const menuChevron = (
+  <AdminIcon
+    name="chevron"
+    width="14"
+    height="14"
+    className="hidden rotate-90 text-[color:var(--text-muted)] group-aria-expanded:-rotate-90 sm:block"
+  />
+);
+const menuPanel = [
+  "absolute top-full mt-2 max-h-[calc(100dvh_-_80px)] overflow-y-auto overscroll-contain rounded-lg p-2",
+  "border border-solid border-[color:var(--border)] bg-[var(--surface)] shadow-[0_8px_24px_color-mix(in_srgb,var(--text)_8%,transparent)]",
   themeTransition,
+].join(" ");
+const menuItem = `flex min-h-11 w-full items-center gap-3 rounded-md px-3 text-left font-medium! ${themeTransition}`;
+const menuLink = `${menuItem} hover:bg-[var(--surface-hover)] hover:text-[color:var(--primary)]!`;
+const themeControl = [
+  "sm:ml-auto [&>button]:border-transparent [&>button]:bg-transparent [&>button]:text-[color:var(--text-muted)]",
+  "[&>button:hover]:border-transparent [&>button:hover]:bg-[var(--surface-hover)] [&>button:hover]:text-[color:var(--primary)]",
 ].join(" ");
 
-function SidebarContent({ skill, onClose }: { skill: string; onClose?: () => void }) {
-  const pathname = usePathname();
-  const { logout } = useAdmin();
+function useHeaderMenu() {
+  const [open, setOpen] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+
+  function close() {
+    setOpen(false);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+
+    function closeOutside(event: Event) {
+      if (event.target instanceof Node && !container.current?.contains(event.target)) close();
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      close();
+      trigger.current?.focus();
+    }
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [open]);
+
+  return { container, trigger, open, close, toggle: () => setOpen((value) => !value) };
+}
+
+function TestNavigation({ skill, title }: { skill?: string; title: string }) {
+  const menu = useHeaderMenu();
+  const current = testLinks.find((item) => item.skill === skill);
+  const label = current?.skill ? current.label : title;
 
   return (
-    <div className="flex min-h-full flex-col px-[20px] py-[24px]">
-      <div className="flex items-center justify-between gap-[10px]">
-        <Link href="/" className={foundationClasses.brand} aria-label="Ms Chau’s IELTS — Trang chủ" onNavigate={onClose}>
-          Ms Chau’s IELTS
-        </Link>
-        {onClose && (
-          <button type="button" className={menuButton} aria-label="Đóng menu" onClick={onClose}>
-            <AdminIcon name="close" />
-          </button>
-        )}
-      </div>
-      <span className={`mt-[14px] self-start rounded-full bg-[var(--secondary)] px-[10px] py-[4px] text-[11px] font-[600] text-[color:var(--on-secondary)] ${themeTransition}`}>
-        Quản trị
-      </span>
-
-      <nav aria-label="Học thuật" className="mt-[32px]">
-        <span className="block px-[12px] pb-[12px] text-[11px] font-[600] tracking-[0.8px] text-[color:var(--text-muted)] uppercase">
-          Học thuật
-        </span>
-        <Link href="/admin/tests" onNavigate={onClose} className={`${menuItem} font-[600] hover:bg-[var(--surface-hover)]`}>
-          <AdminIcon name="library" />Quản lý đề
-        </Link>
-        <div className="mt-[6px] ml-[12px] grid gap-[6px]">
-          {testLinks.map((item) => (
-            <Link
-              key={item.skill}
-              href={item.skill ? `/admin/tests?type=${item.skill}` : "/admin/tests"}
-              onNavigate={onClose}
-              aria-current={pathname === "/admin/tests" && skill === item.skill ? "page" : undefined}
-              className={[
-                menuItem,
-                "font-[500] text-[color:var(--text-muted)]! hover:bg-[var(--surface-hover)] hover:text-[color:var(--text)]!",
-                "aria-[current=page]:bg-[var(--secondary)] aria-[current=page]:font-[600] aria-[current=page]:text-[color:var(--on-secondary)]!",
-              ].join(" ")}
-            >
-              <AdminIcon name={item.icon} />{item.label}
-            </Link>
-          ))}
-        </div>
+    <div ref={menu.container} className="ml-auto flex h-full items-center sm:relative sm:ml-0">
+      <button
+        ref={menu.trigger}
+        type="button"
+        aria-label={`Điều hướng quản trị, ${label}`}
+        aria-expanded={menu.open}
+        aria-controls="admin-navigation"
+        className={`${menuTrigger} min-w-10 px-2 font-medium! sm:px-3`}
+        onClick={menu.toggle}
+      >
+        <AdminIcon name="menu" className="sm:hidden" />
+        <span className="hidden sm:inline">{label}</span>
+        {menuChevron}
+      </button>
+      <nav
+        id="admin-navigation"
+        aria-label="Điều hướng quản trị"
+        hidden={!menu.open}
+        className={`${menuPanel} right-0 w-60 max-sm:max-w-full sm:right-auto sm:left-0`}
+      >
+        {testLinks.map((item) => (
+          <Link
+            key={item.skill}
+            href={item.skill ? `/admin/tests?type=${item.skill}` : "/admin/tests"}
+            onNavigate={menu.close}
+            aria-current={item === current ? "page" : undefined}
+            className={`${menuLink} aria-[current=page]:bg-[var(--secondary)] aria-[current=page]:text-[color:var(--on-secondary)]!`}
+          >
+            <AdminIcon name={item.icon} width="18" height="18" />
+            {item.label}
+            {item === current && <AdminIcon name="check" width="16" height="16" className="ml-auto" />}
+          </Link>
+        ))}
       </nav>
+    </div>
+  );
+}
 
-      <div className="mt-auto grid gap-[10px] pt-[36px]">
-        <Link href="/student" onNavigate={onClose} className={`${menuItem} bg-[var(--surface-hover)] font-[600] text-[color:var(--on-secondary)]! hover:bg-[var(--secondary)]`}>
-          <AdminIcon name="arrow" />Khu vực học viên
+function AdminAccountMenu() {
+  const { user, logout } = useAdmin();
+  const menu = useHeaderMenu();
+  const name = user.profile.display_name?.trim() || user.email?.split("@")[0] || "Quản trị viên";
+
+  return (
+    <div ref={menu.container} className="relative flex h-full items-center">
+      <button
+        ref={menu.trigger}
+        type="button"
+        aria-label={`Tài khoản quản trị, ${name}`}
+        aria-expanded={menu.open}
+        aria-controls="admin-account"
+        className={`${menuTrigger} px-1`}
+        onClick={menu.toggle}
+      >
+        <span className="grid size-9 place-items-center rounded-full bg-[var(--secondary)] font-semibold text-[color:var(--on-secondary)]">
+          {name.charAt(0).toUpperCase()}
+        </span>
+        {menuChevron}
+      </button>
+      <div id="admin-account" hidden={!menu.open} className={`${menuPanel} right-0 w-[min(280px,calc(100vw_-_36px))]`}>
+        <div className="mb-2 border-b border-solid border-[color:var(--border)] px-3 py-3 [overflow-wrap:anywhere]">
+          <p className="font-semibold">{name}</p>
+          {user.email && <p className="mt-1 text-xs text-[color:var(--text-muted)]">{user.email}</p>}
+        </div>
+        <Link href="/student" className={menuLink} onNavigate={menu.close}>
+          <AdminIcon name="arrow" width="18" height="18" />
+          Khu vực học viên
         </Link>
         <button
           type="button"
-          className={`${menuItem} font-[600]! text-[color:var(--danger)] hover:bg-[var(--danger-surface)]`}
+          className={`${menuItem} text-[color:var(--text-muted)] hover:bg-[var(--danger-surface)] hover:text-[color:var(--danger)]`}
           onClick={() => {
-            onClose?.();
+            menu.close();
             logout();
           }}
         >
-          <AdminIcon name="logout" />Đăng xuất
+          <AdminIcon name="logout" width="18" height="18" />
+          Đăng xuất
         </button>
       </div>
     </div>
   );
 }
 
-export function AdminShell({ children, skill = "", title = "Quản lý đề" }: {
+export function AdminShell({ children, skill, title = "Quản lý đề" }: {
   children: ReactNode;
   skill?: string;
   title?: string;
 }) {
-  const { user } = useAdmin();
-  const name = user.profile.display_name || user.email?.split("@")[0] || "Quản trị viên";
-  const menu = useRef<HTMLDialogElement>(null);
-  const [menuOpen, setMenuOpen] = useState(false);
-
-  function closeMenu() {
-    menu.current?.close();
-  }
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const desktop = window.matchMedia("(width > 820px)");
-    desktop.addEventListener("change", closeMenu);
-    return () => desktop.removeEventListener("change", closeMenu);
-  }, [menuOpen]);
-
   return (
-    <div className="min-w-0 flex-1 [@media(width>820px)]:pl-[240px]">
-      <div className="sticky top-0 z-30">
-        <a href="#noi-dung-quan-tri" className={`${foundationClasses.skipLink} z-[60]!`}>Chuyển đến nội dung chính</a>
-        <aside
-          aria-label="Điều hướng quản trị"
-          className={`fixed inset-y-0 left-0 w-[240px] overflow-y-auto border-r border-solid border-[color:var(--border)] bg-[var(--surface)] [@media(max-width:820px)]:hidden ${themeTransition}`}
-        >
-          <SidebarContent skill={skill} />
-        </aside>
-        <dialog
-          ref={menu}
-          id="admin-menu"
-          aria-label="Điều hướng quản trị"
-          className={`${sideDrawer} p-0`}
-          onClose={() => setMenuOpen(false)}
-          onClick={(event) => {
-            if (event.target === event.currentTarget) closeMenu();
-          }}
-        >
-          <SidebarContent skill={skill} onClose={closeMenu} />
-        </dialog>
-
-        <header className={[
-          "flex min-h-[72px] items-center gap-[16px] border-b border-solid border-[color:var(--border)] bg-[var(--surface)] px-[28px] py-[12px]",
-          "[@media(max-width:820px)_and_(width>560px)]:px-[20px]",
-          "[@media(max-width:560px)]:min-h-[64px] [@media(max-width:560px)]:gap-[10px] [@media(max-width:560px)]:px-[14px]",
-          themeTransition,
-        ].join(" ")}>
-          <button
-            type="button"
-            className={`${menuButton} [@media(width>820px)]:hidden`}
-            aria-label="Mở menu"
-            aria-controls="admin-menu"
-            aria-haspopup="dialog"
-            aria-expanded={menuOpen}
-            onClick={() => {
-              menu.current?.showModal();
-              setMenuOpen(true);
-            }}
-          >
-            <AdminIcon name="menu" />
-          </button>
-          <div className="flex min-w-0 flex-1 items-center gap-[9px] text-[12px] text-[color:var(--text-muted)]">
-            <span className="inline-flex items-center gap-[9px] whitespace-nowrap [@media(max-width:640px)]:hidden">
-              Học thuật<AdminIcon name="chevron" width="14" height="14" />
-            </span>
-            <strong className="truncate text-[13px] font-[600] text-[color:var(--text)]">{title}</strong>
+    <>
+      <a href="#noi-dung-quan-tri" className={`${foundationClasses.skipLink} z-[60]!`}>Chuyển đến nội dung chính</a>
+      <header className={`sticky top-0 z-30 shrink-0 border-b border-solid border-[color:var(--border)] bg-[var(--surface)] ${themeTransition}`}>
+        <div className={`${foundationClasses.container} relative flex h-16 items-center gap-1 sm:gap-2`}>
+          <Link href="/" className={foundationClasses.brand} aria-label="Ms Chau’s IELTS — Trang chủ">
+            Ms Chau’s IELTS
+          </Link>
+          <span aria-hidden="true" className="ml-3 hidden h-5 w-px bg-[var(--border)] sm:block" />
+          <TestNavigation skill={skill} title={title} />
+          <div className={themeControl}>
+            <FoundationThemeToggle />
           </div>
-          <div className="flex min-w-0 items-center gap-[12px]">
-            <div className="grid min-w-0 max-w-[220px] text-right [@media(max-width:560px)]:hidden">
-              <strong className="truncate text-[13px] font-[600]">{name}</strong>
-              <small className="truncate text-[11px] text-[color:var(--text-muted)]">{user.email}</small>
-            </div>
-            <span className={`grid size-[36px] shrink-0 place-items-center rounded-full bg-[var(--primary)] text-[color:var(--on-primary)] ${themeTransition}`} title={name}>
-              <AdminIcon name="user" />
-            </span>
-          </div>
-          <FoundationThemeToggle />
-        </header>
-      </div>
+          <AdminAccountMenu />
+        </div>
+      </header>
       <main
         id="noi-dung-quan-tri"
         tabIndex={-1}
-        className="mx-auto grid max-w-[1600px] min-w-0 gap-[24px] p-[28px] [@media(max-width:820px)]:gap-[20px] [@media(max-width:820px)_and_(width>560px)]:p-[20px] [@media(max-width:560px)]:p-[14px]"
+        className={`${foundationClasses.container} grid min-w-0 flex-1 grid-cols-1 content-start gap-5 pt-6 pb-10 sm:gap-6 sm:pt-8 sm:pb-14`}
       >
         {children}
       </main>
-    </div>
+      <FoundationFooter />
+    </>
   );
 }
