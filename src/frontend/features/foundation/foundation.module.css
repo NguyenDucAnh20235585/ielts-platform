@@ -125,15 +125,15 @@
   width: min(1080px, 100%);
 }
 .heading {
-  margin-bottom: 56px;
+  margin-bottom: 48px;
   text-align: center;
 }
 .heading h1 {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(42px, 5.4vw, 76px);
+  font-size: clamp(42px, 5.4vw, 64px);
   font-weight: 700;
-  letter-spacing: -2.8px;
+  letter-spacing: normal;
   line-height: 1.15;
 }
 .underline {
@@ -146,19 +146,20 @@
 .heading p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 5px;
-  line-height: 1.8;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
 }
 .skillsGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
+  gap: 28px;
 }
 .skillCard {
   display: flex;
-  min-height: 250px;
+  min-height: 220px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -177,17 +178,17 @@
   border-color: var(--brand-accent);
 }
 .skillIcon {
-  width: 76px;
-  height: 64px;
+  width: 66px;
+  height: 56px;
   color: var(--primary);
 }
 .skillCard h2 {
   margin: 0;
-  font-family: var(--serif);
-  font-size: 38px;
-  font-weight: 700;
-  letter-spacing: -1px;
-  line-height: 1.1;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.5;
 }
 .skillArrow {
   display: grid;
@@ -220,7 +221,7 @@
     width: min(1200px, 100%);
   }
   .skillCard {
-    min-height: 280px;
+    min-height: 240px;
   }
 }
 
@@ -262,9 +263,12 @@
     margin-bottom: 14px;
   }
   .heading p {
-    font-size: 8px;
-    letter-spacing: 2.5px;
-  }
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
   .skillsGrid {
     gap: 14px;
   }
@@ -292,7 +296,7 @@
     padding-inline: 18px;
   }
   .skillCard h2 {
-    font-size: 25px;
+    font-size: 17px;
   }
 }
 
@@ -334,4 +338,68 @@
   )
   main {
   font-family: inherit;
+}
+
+/* Homepage: compact landscape layout */
+@media (orientation: landscape) and (max-height: 500px) {
+  .heading {
+    margin-bottom: 16px;
+  }
+
+  .heading h1 {
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1.1;
+  }
+
+  .heading p {
+    margin-top: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+  .skillsGrid {
+    gap: 16px;
+  }
+
+  .skillCard {
+    min-height: 140px;
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  .skillIcon {
+    width: 40px;
+    height: 36px;
+  }
+
+  .skillCard h2 {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+}
+
+/* Homepage typography baseline */
+.heading h1 {
+  font-family: Georgia, serif;
+  letter-spacing: normal;
+}
+
+.heading p {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.skillCard h2 {
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: normal;
 }

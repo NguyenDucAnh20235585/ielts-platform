@@ -227,7 +227,7 @@ export function StudentThemeShell({ children, user, onLogout, centered = false }
         </div>
       </header>
 
-      <main id="noi-dung-hoc-vien" data-centered={centered ? "true" : undefined} className={["group/student-shell relative scroll-mt-[80px] [flex:1] isolate overflow-clip [font-family:var(--font-be-vietnam-pro),Arial,Helvetica,sans-serif]", centered ? "grid items-center px-0 py-[64px] [@media(max-width:900px)_and_(width>600px)]:pt-[32px] [@media(max-width:900px)_and_(width>600px)]:pb-[40px] [@media(max-width:600px)]:py-[40px]" : "px-0 pt-[40px] pb-[56px] [@media(max-width:900px)_and_(width>600px)]:pt-[32px] [@media(max-width:900px)_and_(width>600px)]:pb-[40px] [@media(max-width:600px)]:pt-[28px] [@media(max-width:600px)]:pb-[36px]"].join(" ")} tabIndex={-1}>
+      <main id="noi-dung-hoc-vien" data-centered={centered ? "true" : undefined} className={["group/student-shell relative scroll-mt-[80px] [flex:1] isolate overflow-clip [font-family:inherit]", centered ? "grid items-center px-0 py-[64px] [@media(max-width:900px)_and_(width>600px)]:pt-[32px] [@media(max-width:900px)_and_(width>600px)]:pb-[40px] [@media(max-width:600px)]:py-[40px]" : "px-0 pt-[40px] pb-[56px] [@media(max-width:900px)_and_(width>600px)]:pt-[32px] [@media(max-width:900px)_and_(width>600px)]:pb-[40px] [@media(max-width:600px)]:pt-[28px] [@media(max-width:600px)]:pb-[36px]"].join(" ")} tabIndex={-1}>
         <div className={foundationClasses.container}>{children}</div>
       </main>
       <FoundationFooter />
