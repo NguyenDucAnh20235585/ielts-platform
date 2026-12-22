@@ -6,7 +6,13 @@ import { InlineTextAnswer } from "../inline-text-answer";
 import { InlineWordBank } from "../inline-word-bank";
 import { ReviewInlineExplanations } from "../review-feedback";
 import type { ReviewContext } from "../review-model";
-import { getInlineWordBankQuestions } from "../inline-text-questions";
+import {
+  getInlineWordBankQuestions,
+  getMatchingBankQuestions,
+  formatReadingNotes,
+  normalizeGapContent,
+  formatBooleanInstruction,
+} from "../inline-text-questions";
 import {
   formatInlineNotes,
   formatInlineFlowChart,
@@ -120,11 +126,33 @@ export function QuestionsPanel({
         {section.question_groups.map((group) => {
           const inlineQuestions = getInlineTextQuestions(group);
           const wordBankQuestions = getInlineWordBankQuestions(group);
+          const matchingQuestions = !listening
+            ? getMatchingBankQuestions(group)
+            : null;
+          const bankQuestions = wordBankQuestions ?? matchingQuestions;
+          const readingNotes = !listening &&
+            Boolean(inlineQuestions) &&
+            group.questions.every(
+              (question) => question.type === "NOTE_COMPLETION",
+            );
 
           let inlineContent = group.content;
 
           if (inlineQuestions && inlineContent) {
-            if (
+            inlineContent = normalizeGapContent(inlineContent);
+          }
+
+          const wordBankGroup = wordBankQuestions && group.content
+            ? {
+                ...group,
+                content: normalizeGapContent(group.content),
+              }
+            : group;
+
+          if (inlineQuestions && inlineContent) {
+            if (readingNotes) {
+              inlineContent = formatReadingNotes(inlineContent);
+            } else if (
               group.questions.every(
                 (question) => question.type === "NOTE_COMPLETION",
               )
@@ -139,55 +167,8 @@ export function QuestionsPanel({
             }
           }
 
-          return (
-          <section
-            className={listening ? "mb-[26px]" : "mb-7"}
-            key={group.id}
-            aria-label={
-              "Nhóm câu " + group.questions.flatMap((q) => q.numbers).join(", ")
-            }
-          >
-            {group.title?.trim() &&
-              normalizeHeading(group.title) !==
-                normalizeHeading(
-                  group.instruction?.trimStart().split(/\r?\n/)[0] ?? "",
-                ) && (
-                <h3 className="mb-[10px] text-[17px] font-[600] leading-[1.5] text-[color:var(--text)]">
-                  {group.title}
-                </h3>
-              )}
-
-            <div
-              className={[
-                groupInstructionClass,
-                !listening && group.instruction
-                  ? "[&>div:first-child]:font-medium"
-                  : "",
-              ].join(" ")}
-            >
-              <Markdown text={group.instruction} workspace preserveLines />
-              {wordBankQuestions && (
-                <InlineWordBank
-                  group={group}
-                  questions={wordBankQuestions}
-                  attempt={attempt}
-                  currentQuestionId={
-                    activeQuestion ?? sectionQuestions[0]?.id ?? null
-                  }
-                  disabled={disabled}
-                  review={review}
-                  onFocusQuestion={setActiveQuestion}
-                />
-              )}
-
-              {group.content && !wordBankQuestions && (
-                <Markdown
-                  text={inlineContent}
-                  workspace
-                  preserveLines={Boolean(inlineQuestions)}
-                  renderGap={
-                    inlineQuestions
-                      ? (number) => {
+          const renderInlineGap = inlineQuestions
+                      ? (number: number) => {
                           const question = inlineQuestions.get(number);
 
                           if (!question) {
@@ -217,12 +198,141 @@ export function QuestionsPanel({
                             />
                           );
                         }
-                      : undefined
-                  }
+                      : undefined;
+
+          return (
+          <section
+            className={listening ? "mb-[26px]" : "mb-7"}
+            key={group.id}
+            data-renderer-revision="df-20261222-desktop"
+            data-question-group-id={group.id}
+            data-question-renderer={
+              inlineQuestions ? "inline-text" :
+              wordBankQuestions ? "word-bank" :
+              matchingQuestions ? "matching-bank" :
+              "question-card"
+            }
+            aria-label={
+              "Nhóm câu " + group.questions.flatMap((q) => q.numbers).join(", ")
+            }
+          >
+            {group.title?.trim() &&
+              normalizeHeading(group.title) !==
+                normalizeHeading(
+                  group.instruction?.trimStart().split(/\r?\n/)[0] ?? "",
+                ) && (
+                <h3 className="mb-[10px] text-[17px] font-[600] leading-[1.5] text-[color:var(--text)]">
+                  {group.title}
+                </h3>
+              )}
+
+            <div
+              className={[
+                groupInstructionClass,
+                !listening && group.instruction
+                  ? "[&>div:first-child]:font-medium"
+                  : "",
+              ].join(" ")}
+            >
+              <Markdown
+                text={formatBooleanInstruction(group.instruction)}
+                workspace
+                preserveLines
+              />
+              {matchingQuestions && group.content && (
+                <Markdown
+                  text={group.content}
+                  workspace
+                  preserveLines
                 />
               )}
-              {group.options &&
-                group.questions.some((q) => q.type.startsWith("MATCHING_")) && (
+              {bankQuestions && (
+                <InlineWordBank
+                  group={matchingQuestions
+                    ? {
+                        ...wordBankGroup,
+                        content: Array.from(matchingQuestions.keys())
+                          .map((number) => "{{gap:" + number + "}}")
+                          .join("\n"),
+                      }
+                    : wordBankGroup}
+                  questions={bankQuestions}
+                  matching={Boolean(matchingQuestions)}
+                  attempt={attempt}
+                  currentQuestionId={
+                    activeQuestion ?? sectionQuestions[0]?.id ?? null
+                  }
+                  disabled={disabled}
+                  review={review}
+                  onFocusQuestion={setActiveQuestion}
+                />
+              )}
+
+              {group.content && !bankQuestions && (
+                readingNotes && inlineContent ? (
+                  <div className="grid gap-[5px] mt-[8px]">
+                    {inlineContent.split("\n").map((line, index) => {
+                      if (!line.trim()) {
+                        return (
+                          <div
+                            key={index}
+                            aria-hidden="true"
+                            className="h-[6px]"
+                          />
+                        );
+                      }
+
+                      const nested = /^ {2,}/.test(line);
+                      const bullet = line.trimStart().match(/^-\s+(.*)$/);
+
+                      return (
+                        <div
+                          key={index}
+                          className="flex items-baseline gap-[8px] min-w-0"
+                          style={{
+                            paddingInlineStart: nested ? 24 : 0,
+                          }}
+                        >
+                          {bullet && (
+                            <span
+                              aria-hidden="true"
+                              className="shrink-0"
+                            >
+                              {nested ? "\u25e6" : "\u2022"}
+                            </span>
+                          )}
+
+                          <div className="flex-1 min-w-0 [&>div]:my-0 [&_p]:my-0">
+                            <Markdown
+                              text={bullet ? bullet[1] : line.trim()}
+                              workspace
+                              preserveLines
+                              renderGap={renderInlineGap}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <Markdown
+                    text={inlineContent}
+                    workspace
+                    preserveLines={Boolean(inlineQuestions)}
+                    renderGap={renderInlineGap}
+                  />
+                )
+              )}
+              {!matchingQuestions && group.options &&
+                group.questions.some((q) => q.type.startsWith("MATCHING_")) &&
+                !(
+                  group.questions.every(
+                    (q) => q.type === "MATCHING_INFORMATION",
+                  ) &&
+                  group.options.every(
+                    (option) => option.key.trim() === option.text.trim(),
+                  )
+                ) && (
                   <ul className="grid gap-[8px] mt-[14px] mx-0 mb-0 p-0 list-none">
                     {group.options.map((option) => (
                       <li
@@ -258,7 +368,7 @@ export function QuestionsPanel({
                 style={{ width: "auto", height: "auto" }}
               />
             )}
-            {!inlineQuestions && !wordBankQuestions && group.questions.map((question) => (
+            {!inlineQuestions && !bankQuestions && group.questions.map((question) => (
               <QuestionCard
                 key={question.id}
                 question={question}
@@ -276,7 +386,7 @@ export function QuestionsPanel({
               />
             ))}
 
-            {review && (inlineQuestions || wordBankQuestions) && (
+            {review && (inlineQuestions || bankQuestions) && (
               <ReviewInlineExplanations
                 review={review}
                 questionIds={group.questions.map(

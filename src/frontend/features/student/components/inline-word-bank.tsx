@@ -32,6 +32,7 @@ type Props = {
   disabled: boolean;
   onFocusQuestion: (id: string) => void;
   review?: ReviewContext;
+  matching?: boolean;
 };
 
 export function InlineWordBank({
@@ -42,6 +43,7 @@ export function InlineWordBank({
   disabled,
   onFocusQuestion,
   review,
+  matching = false,
 }: Props) {
   const [selection, setSelection] =
     useState<Selection>(null);
@@ -114,15 +116,7 @@ export function InlineWordBank({
       ? formatInlineFlowChart(group.content)
       : group.content;
 
-  return (
-    <div className="mt-[12px] font-[400]">
-      <Markdown
-        text={content}
-        workspace
-        preserveLines={
-          group.questions[0]?.type !== "SUMMARY_COMPLETION"
-        }
-        renderGap={(number) => {
+  const renderGap = (number: number) => {
           const question = questions.get(number);
 
           if (!question) {
@@ -187,9 +181,16 @@ export function InlineWordBank({
                     ? option.key + ". " + option.text
                     : choice || "Chưa trả lời")
                 }
+                aria-describedby={
+                  matching
+                    ? "matching-prompt-" + question.id
+                    : undefined
+                }
                 aria-pressed={active}
                 className={[
-                  "w-max min-w-[120px] max-w-[min(100%,320px)] min-h-[30px] whitespace-normal",
+                  matching
+                    ? "w-[64px] max-w-full min-h-[34px] whitespace-normal"
+                    : "w-max min-w-[120px] max-w-[min(100%,320px)] min-h-[30px] whitespace-normal",
                   "px-[7px] py-[3px] rounded-[4px]",
                   "border border-solid bg-[var(--surface)]",
                   "text-[color:var(--text)] font-[400]",
@@ -244,7 +245,9 @@ export function InlineWordBank({
                   }
                 }}
               >
-                {option?.text ?? (choice || "\u00a0")}
+                {matching
+                  ? (choice || "\u00a0")
+                  : option?.text ?? (choice || "\u00a0")}
               </button>
 
               {choice && (
@@ -284,12 +287,50 @@ export function InlineWordBank({
               </button>
             </span>
           );
-        }}
-      />
+
+  };
+
+  return (
+    <div className="mt-[12px] font-[400]">
+      {matching ? (
+        <div className="grid gap-[4px]">
+          {Array.from(questions.entries()).map(
+            ([number, question]) => (
+              <div
+                key={question.id}
+                className="flex flex-wrap items-start gap-x-[12px] gap-y-[4px] py-[8px] border-0 border-b border-solid border-[color:var(--border)]"
+              >
+                <div className="shrink-0 max-w-full">
+                  {renderGap(number)}
+                </div>
+
+                <div
+                  id={"matching-prompt-" + question.id}
+                  className="flex-1 min-w-[min(100%,180px)] pt-[4px]"
+                >
+                  <Markdown
+                    text={question.content}
+                    workspace
+                  />
+                </div>
+              </div>
+            ),
+          )}
+        </div>
+      ) : (
+        <Markdown
+          text={content}
+          workspace
+          preserveLines={
+            group.questions[0]?.type !== "SUMMARY_COMPLETION"
+          }
+          renderGap={renderGap}
+        />
+      )}
 
       <div
         role="group"
-        aria-label="Danh sách từ cho sẵn"
+        aria-label={matching ? "Danh s\u00e1ch l\u1ef1a ch\u1ecdn" : "Danh s\u00e1ch t\u1eeb cho s\u1eb5n"}
         className="mt-[16px] p-[12px] border border-solid border-[color:var(--border)] rounded-[6px]"
       >
         <p className="mb-[10px] text-[12px] text-[color:var(--text-muted)]">
@@ -304,7 +345,9 @@ export function InlineWordBank({
                   key={option.key}
                   className="inline-flex min-h-[34px] items-center gap-2 rounded-[5px] border border-solid border-[color:var(--border)] bg-[var(--surface)] px-3 py-1 text-[color:var(--text)]"
                 >
-                  <strong>{option.key}.</strong>
+                  {(!matching || option.key.trim() !== option.text.trim()) && (
+                    <strong>{option.key}.</strong>
+                  )}
                   {option.text}
                 </span>
               );
@@ -354,7 +397,9 @@ export function InlineWordBank({
                   );
                 }}
               >
-                <strong>{option.key}.</strong>
+                {(!matching || option.key.trim() !== option.text.trim()) && (
+                    <strong>{option.key}.</strong>
+                  )}
                 <span>{option.text}</span>
               </button>
             );

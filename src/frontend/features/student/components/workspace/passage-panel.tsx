@@ -1,4 +1,5 @@
 import { Markdown } from "../markdown";
+import { formatPassageContent } from "../inline-text-questions";
 import type { StudentSection } from "../../types";
 
 export function PassagePanel({
@@ -16,7 +17,7 @@ export function PassagePanel({
         ].join(" ")} aria-label="Bài đọc" tabIndex={0}>
         <div className="mx-auto w-full min-w-0 max-w-[clamp(72ch,75%,80ch)] text-[length:var(--passage-font-size,17px)]">
           <span className="text-[12px] font-[500] leading-[1.5] tracking-[0px] normal-case text-[color:var(--text-muted)] hidden">Academic Reading · Passage {section.order_no}</span><h2 data-workspace-local-spacing="" className="m-0 mb-[24px] text-[22px] font-[600] leading-[1.4] tracking-[0px] text-[color:var(--text)] [overflow-wrap:anywhere]">{section.title || "Reading Passage " + section.order_no}</h2>
-          <div className="mb-[20px] pb-[16px] border-b border-solid border-[color:var(--border)] text-[color:var(--text)] text-[length:var(--passage-font-size,17px)] not-italic leading-[1.6] font-[400] empty:hidden"><Markdown text={section.instruction} workspace /></div><Markdown text={section.content} passage workspace />
+          <div className="mb-[20px] pb-[16px] border-b border-solid border-[color:var(--border)] text-[color:var(--text)] text-[length:var(--passage-font-size,17px)] not-italic leading-[1.6] font-[400] empty:hidden"><Markdown text={section.instruction} workspace /></div><Markdown text={formatPassageContent(section.content, section.title)} passage workspace />
         </div>
       </section>}
   </>;

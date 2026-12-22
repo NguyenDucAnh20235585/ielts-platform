@@ -26,7 +26,11 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
     questionCurrent: workspaceVariant === "reading" ? "" : workspaceStyles.questionCurrent,
 
     questionCard: (workspaceVariant === "reading"
-      ? "min-w-0 mt-0 mx-0 mb-[2px] px-0 py-[var(--reading-question-gap,12px)] border-0 border-b border-solid border-[color:var(--border)] rounded-none bg-transparent"
+      ? "min-w-0 mt-0 mx-0 mb-[2px] px-0 border-0 border-b border-solid border-[color:var(--border)] rounded-none bg-transparent " +
+        (question.type === "TRUE_FALSE_NOT_GIVEN" ||
+         question.type === "YES_NO_NOT_GIVEN"
+          ? "py-[8px]"
+          : "py-[var(--reading-question-gap,12px)]")
       : "min-w-0 mt-0 mx-0 mb-[16px] p-[20px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--surface)] [@media(max-width:1200px)_and_(width>767px)]:p-[17px] [@media(max-width:767px)_and_(width>380px)]:p-[16px] [@media(max-width:380px)]:p-[14px]"),
 
     questionNumber: (workspaceVariant === "reading"
@@ -54,7 +58,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
       : "grid gap-[9px] mt-[18px]"),
 
     booleanChoices: (workspaceVariant === "reading"
-      ? "grid grid-cols-[minmax(0,1fr)] gap-[1px] mt-[6px] mr-0 mb-0 ml-[34px]"
+      ? "flex flex-wrap items-center gap-x-[16px] gap-y-0 mt-[4px] mr-0 mb-0 ml-[34px] [&>label]:min-h-[36px] [&>label]:items-center [&>label]:gap-[7px] [&>label]:px-[4px] [&>label]:py-[4px] [&>label]:whitespace-nowrap [&>label>input]:mt-0 [&>div]:items-center [@media(pointer:coarse)]:[&>label]:min-h-[44px]"
       : "grid grid-cols-3 gap-[8px] mt-[18px] [@media(max-width:1200px)_and_(width>767px)]:grid-cols-1 [@media(max-width:380px)]:grid-cols-1 [&>label]:items-center [&>label]:gap-[7px] [&>label]:px-[8px] [&>label]:py-[10px] [@media(max-width:767px)_and_(width>380px)]:[&>label]:gap-[5px] [@media(max-width:767px)_and_(width>380px)]:[&>label]:px-[6px] [@media(max-width:380px)]:[&>label]:gap-[9px] [@media(max-width:380px)]:[&>label]:px-[12px] [&>label>input]:size-[15px] [&>label>input]:m-0"),
 
     choiceLabel: workspaceStyles.choiceLabel + " " + (workspaceVariant === "reading"
@@ -252,7 +256,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
       </span>
     </div> : question.answer_format === "CHOICE" && matching ? <select className={s.matchingSelect}
       aria-labelledby={"question-label-" + question.id} value={choice} disabled={disabled} onChange={(event) => onChange(event.target.value ? { choice: event.target.value } : null)}>
-      <option value="">Chọn đáp án…</option>{question.options?.map((option) => <option value={option.key} key={option.key}>{option.key} — {option.text}</option>)}
+      <option value="">Chọn đáp án…</option>{question.options?.map((option) => <option value={option.key} key={option.key}>{option.key.trim() === option.text.trim() ? option.key : option.key + " \u2014 " + option.text}</option>)}
     </select> : <div className={boolean ? s.booleanChoices : s.answerChoices}>
       {question.options?.map((option) => {
         const multiple = question.answer_format === "MULTI_CHOICE";
