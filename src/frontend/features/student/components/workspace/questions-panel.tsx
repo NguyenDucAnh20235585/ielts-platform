@@ -34,6 +34,7 @@ export function QuestionsPanel({
   section,
   listening,
   mobilePane,
+  adaptive = false,
   sectionMarks,
   sectionQuestions,
   activeQuestion,
@@ -46,6 +47,7 @@ export function QuestionsPanel({
   section: StudentSection;
   listening: boolean;
   mobilePane: "passage" | "questions";
+  adaptive?: boolean;
   sectionMarks: number;
   sectionQuestions: StudentQuestion[];
   activeQuestion: string | null;
@@ -62,7 +64,7 @@ export function QuestionsPanel({
     listening
       ? "w-[min(980px,100%)] px-[8px] pt-0 pb-[20px] [scrollbar-color:var(--control-border)_var(--background)] text-[length:var(--question-font-size)] leading-[1.6] font-[400] [@media(min-width:1600px)]:px-[12px] [@media(max-width:1200px)_and_(width>767px)]:px-[5px] [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[6px] [@media(max-width:767px)]:pb-[16px]"
       : "w-auto border-0 rounded-none bg-[var(--background)] px-[clamp(24px,4%,40px)] pt-[32px] pb-[48px] [scrollbar-color:color-mix(in_srgb,var(--control-border)_92%,var(--background))_transparent] [@media(max-width:767px)]:w-full [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[18px] [@media(max-width:767px)]:pt-[16px] [@media(max-width:767px)]:pb-[32px] text-[length:var(--question-font-size,15px)] leading-[var(--reading-question-line-height,1.6)] font-[400]",
-    !listening && mobilePane !== "questions"
+    !adaptive && !listening && mobilePane !== "questions"
       ? "[@media(max-width:767px)]:hidden"
       : "",
   ].join(" ");

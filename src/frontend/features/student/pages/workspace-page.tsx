@@ -66,7 +66,7 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
       startRequest.current = null;
     }
   }
-  const display = useWorkspaceDisplay();
+  const display = useWorkspaceDisplay(true);
   const { user, logout } = useStudent();
   const [sectionId, setSectionId] = useState<string | null>(null);
   const [activeQuestion, setActiveQuestion] = useState<string | null>(null);
@@ -182,9 +182,9 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
       />
     ) : undefined}
   />;
-  return <FoundationTheme><div className={[s.workspace, "flex h-[100dvh] min-h-[460px] flex-col overflow-hidden bg-[var(--background)] text-[color:var(--text)] [font-family:Segoe_UI,system-ui,Arial,sans-serif] text-[15px] leading-[1.6] font-[400] [--passage-font-size:17px] [--question-font-size:15px]", listening ? s.listeningWorkspace : "relative"].join(" ")} data-quiet-workspace="true" data-workspace-mode={listening ? "listening" : "reading"} style={listening ? undefined : display.style}>
+  return <FoundationTheme><div className={[s.workspace, "flex h-[100dvh] min-h-0 flex-col overflow-hidden bg-[var(--background)] text-[color:var(--text)] [font-family:Segoe_UI,system-ui,Arial,sans-serif] text-[15px] leading-[1.6] font-[400] [--passage-font-size:17px] [--question-font-size:15px]", listening ? s.listeningWorkspace + " min-h-[460px]" : "relative"].join(" ")} data-quiet-workspace="true" data-workspace-mode={listening ? "listening" : "reading"} data-adaptive-layout={listening ? undefined : display.layout} style={listening ? undefined : display.style}>
     <a className={foundationClasses.skipLink} href="#noi-dung-bai-lam">Chuyển đến nội dung làm bài</a>
-    <WorkspaceHeader displaySettings={!listening ? <WorkspaceSettings preferences={display.preferences} onChange={display.update} /> : undefined} data={data} attempt={attempt} disabled={disabled} saveLabel={saveLabel} setSubmitOpen={setSubmitOpen} />
+    <WorkspaceHeader displaySettings={!listening ? <WorkspaceSettings adaptive layout={display.layout} preferences={display.preferences} onChange={display.update} /> : undefined} data={data} attempt={attempt} disabled={disabled} saveLabel={saveLabel} setSubmitOpen={setSubmitOpen} />
     {(attempt.error || attempt.cacheWarning) && <div className="shrink-0 px-[28px] pt-[10px] [@media(max-width:767px)]:px-4"><WorkspaceNotice danger={Boolean(attempt.error)}><span>{attempt.error || attempt.cacheWarning}</span>
       <button type="button" className="min-h-[32px] px-[8px] py-[4px] border-0 rounded-[4px] bg-transparent [color:inherit] text-[12px] font-[600] underline underline-offset-[4px] leading-[1.5] [&:hover:not(:disabled)]:bg-[var(--surface-hover)] [&:hover:not(:disabled)]:text-[color:var(--brand-accent)]" disabled={attempt.submitting} onClick={() => { if (attempt.expired) void attempt.submit(true); else void attempt.flush().catch(() => {}); }}>{attempt.expired ? "Thử nộp lại" : "Đồng bộ lại"}</button>
     </WorkspaceNotice></div>}
@@ -196,16 +196,16 @@ export function WorkspacePage({ attemptId }: { attemptId: string }) {
       className={
         listening
           ? "contents"
-          : "grid min-w-0 shrink-0 grid-cols-[max-content_minmax(0,1fr)] items-center gap-5 border-b border-solid border-[color:var(--border)] bg-[var(--background)] px-5 [@media(max-width:1100px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:1100px)]:gap-0 [@media(max-width:1100px)]:px-3"
+          : "grid min-w-0 shrink-0 grid-cols-[max-content_minmax(0,1fr)] items-center gap-5 border-b border-solid border-[color:var(--border)] bg-[var(--background)] px-5 [@media(max-width:767px)]:grid-cols-[minmax(0,1fr)] [@media(max-width:767px)]:gap-0 [@media(max-width:767px)]:px-3"
       }
     >
-      <SectionTabs answers={attempt.answers} listening={listening} sections={sections} section={section} sectionAnswered={sectionAnswered} sectionMarks={sectionMarks} mobilePane={mobilePane} setMobilePane={setMobilePane} goTo={goTo} />
-      {!listening && questionNavigator}
+      <SectionTabs adaptive={!listening} answers={attempt.answers} listening={listening} sections={sections} section={section} sectionAnswered={sectionAnswered} sectionMarks={sectionMarks} mobilePane={mobilePane} setMobilePane={setMobilePane} goTo={goTo} />
+      {!listening && <div data-reading-navigator="" className="min-w-0">{questionNavigator}</div>}
     </div>
-    <main id="noi-dung-bai-lam" className={["min-w-0 min-h-0 overflow-hidden focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:-4px]", listening ? "flex [flex:1] justify-center gap-[20px] px-[28px] py-[20px] [@media(max-width:1200px)_and_(width>767px)]:gap-[16px] [@media(max-width:1200px)_and_(width>767px)]:px-[20px] [@media(max-width:1200px)_and_(width>767px)]:py-[16px] [@media(max-width:767px)]:gap-0 [@media(max-width:767px)]:px-[12px] [@media(max-width:767px)]:py-[14px]" : "grid [flex:1_1_0] grid-cols-[minmax(0,var(--passage-width,50fr))_12px_minmax(0,var(--questions-width,50fr))] gap-0 p-0 bg-[var(--surface)] [@media(max-width:767px)]:flex [@media(min-width:768px)_and_(min-height:480px)]:grid-rows-[minmax(0,1fr)]"].join(" ")} tabIndex={-1}>
-      <PassagePanel section={section} listening={listening} mobilePane={mobilePane} />
-      {!listening && <PanelDivider ratio={display.preferences.ratio} onChange={(ratio) => display.update({ ratio })} />}
-      <QuestionsPanel questionsPane={questionsPane} section={section} listening={listening} mobilePane={mobilePane} sectionMarks={sectionMarks} sectionQuestions={sectionQuestions} activeQuestion={activeQuestion} setActiveQuestion={setActiveQuestion} attempt={attempt} disabled={disabled} />
+    <main data-adaptive-main={listening ? undefined : ""} id="noi-dung-bai-lam" className={["min-w-0 min-h-0 overflow-hidden focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:-4px]", listening ? "flex [flex:1] justify-center gap-[20px] px-[28px] py-[20px] [@media(max-width:1200px)_and_(width>767px)]:gap-[16px] [@media(max-width:1200px)_and_(width>767px)]:px-[20px] [@media(max-width:1200px)_and_(width>767px)]:py-[16px] [@media(max-width:767px)]:gap-0 [@media(max-width:767px)]:px-[12px] [@media(max-width:767px)]:py-[14px]" : "grid [flex:1_1_0] grid-cols-[minmax(0,var(--passage-width,50fr))_12px_minmax(0,var(--questions-width,50fr))] gap-0 p-0 bg-[var(--surface)] [@media(max-width:767px)]:flex [@media(min-width:768px)_and_(min-height:480px)]:grid-rows-[minmax(0,1fr)]"].join(" ")} tabIndex={-1}>
+      <PassagePanel adaptive={!listening} section={section} listening={listening} mobilePane={mobilePane} />
+      {!listening && <PanelDivider adaptive layout={display.layout} ratio={display.ratio} onChange={display.updateRatio} />}
+      <QuestionsPanel adaptive={!listening} questionsPane={questionsPane} section={section} listening={listening} mobilePane={mobilePane} sectionMarks={sectionMarks} sectionQuestions={sectionQuestions} activeQuestion={activeQuestion} setActiveQuestion={setActiveQuestion} attempt={attempt} disabled={disabled} />
     </main>
     {listening && questionNavigator}
     <SubmitDialog submitDialog={submitDialog} setSubmitOpen={setSubmitOpen} answered={answered} flagged={flagged} data={data} attempt={attempt} />

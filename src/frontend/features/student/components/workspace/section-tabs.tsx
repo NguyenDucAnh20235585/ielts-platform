@@ -6,7 +6,7 @@ import type { Answers, StudentSection } from "../../types";
 export function SectionTabs({
   listening, sections, section, answers,
   sectionAnswered, sectionMarks,
-  mobilePane, setMobilePane, goTo
+  mobilePane, setMobilePane, goTo, adaptive = false
 }: {
   listening: boolean;
   answers: Answers;
@@ -15,6 +15,7 @@ export function SectionTabs({
   sectionAnswered: number;
   sectionMarks: number;
   mobilePane: "passage" | "questions";
+  adaptive?: boolean;
   setMobilePane: (pane: "passage" | "questions") => void;
   goTo: (target: StudentSection) => void;
 }) {
@@ -133,7 +134,7 @@ export function SectionTabs({
       )}
     </div>
 
-    {!listening && (
+    {!listening && !adaptive && (
       <div className="hidden shrink-0 items-center gap-[10px] border-b border-solid border-[color:var(--border)] bg-[var(--surface)] py-2 max-[768px]:flex">
         {(["passage", "questions"] as const).map((pane) => (
           <button
