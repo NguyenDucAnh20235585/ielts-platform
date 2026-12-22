@@ -381,15 +381,19 @@
   }
 }
 
-/* Homepage typography baseline */
+/* Homepage typography baseline - Display v1.1 */
+
 .heading h1 {
   font-family: Georgia, serif;
+  font-size: clamp(48px, 4.5vw, 56px);
+  font-weight: 700;
+  line-height: 1.15;
   letter-spacing: normal;
 }
 
 .heading p {
   font-family: inherit;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: normal;
@@ -398,8 +402,40 @@
 
 .skillCard h2 {
   font-family: inherit;
-  font-size: 17px;
+  font-size: 24px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 1.4;
   letter-spacing: normal;
+}
+
+/* Mobile portrait */
+@media (max-width: 600px) and (orientation: portrait) {
+  .heading h1 {
+    font-size: clamp(32px, 7vw, 40px);
+    line-height: 1.2;
+  }
+
+  .heading p {
+    font-size: 14px;
+  }
+
+  .skillCard h2 {
+    font-size: 22px;
+  }
+}
+
+/* Compact landscape */
+@media (orientation: landscape) and (max-height: 500px) {
+  .heading h1 {
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1.2;
+  }
+
+  .heading p {
+    font-size: 14px;
+  }
+
+  .skillCard h2 {
+    font-size: 20px;
+  }
 }
