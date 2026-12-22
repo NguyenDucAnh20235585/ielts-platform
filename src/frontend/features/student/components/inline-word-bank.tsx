@@ -8,6 +8,8 @@ import type {
 } from "../types";
 import type { useAttempt } from "../state/use-attempt";
 import { Markdown } from "./markdown";
+import { ReviewInlineStatus } from "./review-feedback";
+import type { ReviewContext } from "./review-model";
 import {
   formatInlineFlowChart,
 } from "./inline-text-questions";
@@ -29,6 +31,7 @@ type Props = {
   currentQuestionId: string | null;
   disabled: boolean;
   onFocusQuestion: (id: string) => void;
+  review?: ReviewContext;
 };
 
 export function InlineWordBank({
@@ -38,6 +41,7 @@ export function InlineWordBank({
   currentQuestionId,
   disabled,
   onFocusQuestion,
+  review,
 }: Props) {
   const [selection, setSelection] =
     useState<Selection>(null);
@@ -130,6 +134,24 @@ export function InlineWordBank({
           const option = options.find(
             (item) => item.key === choice,
           );
+
+          if (review) {
+            return (
+              <span
+                id={"question-" + question.id}
+                className="inline-flex max-w-full flex-wrap items-center gap-2 align-middle mx-[2px] my-[3px]"
+              >
+                <strong>{number}</strong>
+
+                <ReviewInlineStatus
+          review={review}
+          questionId={question.id}
+          value={attempt.answers[question.id] ?? null}
+          displayValue={option?.text ?? (choice || "—")}
+        />
+              </span>
+            );
+          }
 
           const flagged = Boolean(
             attempt.flags[question.id],
@@ -271,11 +293,23 @@ export function InlineWordBank({
         className="mt-[16px] p-[12px] border border-solid border-[color:var(--border)] rounded-[6px]"
       >
         <p className="mb-[10px] text-[12px] text-[color:var(--text-muted)]">
-          Kéo từ vào ô trống hoặc chọn từ và ô cần điền.
+          {review ? "Từ cho sẵn" : "Kéo từ vào ô trống hoặc chọn từ và ô cần điền."}
         </p>
 
         <div className="flex flex-wrap gap-[8px]">
           {options.map((option) => {
+            if (review) {
+              return (
+                <span
+                  key={option.key}
+                  className="inline-flex min-h-[34px] items-center gap-2 rounded-[5px] border border-solid border-[color:var(--border)] bg-[var(--surface)] px-3 py-1 text-[color:var(--text)]"
+                >
+                  <strong>{option.key}.</strong>
+                  {option.text}
+                </span>
+              );
+            }
+
             const used = group.questions.some(
               (question) =>
                 getChoice(question.id) === option.key,

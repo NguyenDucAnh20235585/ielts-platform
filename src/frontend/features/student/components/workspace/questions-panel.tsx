@@ -4,6 +4,8 @@ import { Markdown } from "../markdown";
 import { QuestionCard } from "../question-card";
 import { InlineTextAnswer } from "../inline-text-answer";
 import { InlineWordBank } from "../inline-word-bank";
+import { ReviewInlineExplanations } from "../review-feedback";
+import type { ReviewContext } from "../review-model";
 import { getInlineWordBankQuestions } from "../inline-text-questions";
 import {
   formatInlineNotes,
@@ -38,6 +40,7 @@ export function QuestionsPanel({
   setActiveQuestion,
   attempt,
   disabled,
+  review,
 }: {
   questionsPane: RefObject<HTMLDivElement | null>;
   section: StudentSection;
@@ -52,6 +55,7 @@ export function QuestionsPanel({
     "answers" | "flags" | "changeAnswer" | "toggleFlag"
   >;
   disabled: boolean;
+  review?: ReviewContext;
 }) {
   const paneClass = [
     "min-w-0 min-h-0 overflow-y-auto [overscroll-behavior-y:contain] [scrollbar-width:thin] [scroll-padding-block:12px] focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:-4px]",
@@ -169,6 +173,7 @@ export function QuestionsPanel({
                     activeQuestion ?? sectionQuestions[0]?.id ?? null
                   }
                   disabled={disabled}
+                  review={review}
                   onFocusQuestion={setActiveQuestion}
                 />
               )}
@@ -197,6 +202,7 @@ export function QuestionsPanel({
                                 question.id
                               }
                               disabled={disabled}
+                              review={review}
                               onChange={(value) =>
                                 attempt.changeAnswer(question.id, value)
                               }
@@ -261,11 +267,21 @@ export function QuestionsPanel({
                   (activeQuestion ?? sectionQuestions[0]?.id) === question.id
                 }
                 disabled={disabled}
+                review={review}
                 onChange={(value) => attempt.changeAnswer(question.id, value)}
                 onFlag={() => attempt.toggleFlag(question.id)}
                 onFocus={() => setActiveQuestion(question.id)}
               />
             ))}
+
+            {review && (inlineQuestions || wordBankQuestions) && (
+              <ReviewInlineExplanations
+                review={review}
+                questionIds={group.questions.map(
+                  (question) => question.id
+                )}
+              />
+            )}
           </section>
           );
         })}

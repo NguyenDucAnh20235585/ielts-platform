@@ -3,6 +3,8 @@
 import { withinWordLimit } from "@/shared/grading/word-limit";
 import { AppIcon } from "@/frontend/components/ui/icons";
 import type { AnswerValue, StudentQuestion } from "../types";
+import { ReviewInlineStatus } from "./review-feedback";
+import type { ReviewContext } from "./review-model";
 
 type InlineTextAnswerProps = {
   question: StudentQuestion;
@@ -13,6 +15,7 @@ type InlineTextAnswerProps = {
   onChange: (value: AnswerValue) => void;
   onFlag: () => void;
   onFocus: () => void;
+  review?: ReviewContext;
 };
 
 export function InlineTextAnswer({
@@ -24,6 +27,7 @@ export function InlineTextAnswer({
   onChange,
   onFlag,
   onFocus,
+  review,
 }: InlineTextAnswerProps) {
   const number = question.numbers.join("–");
 
@@ -37,6 +41,26 @@ export function InlineTextAnswer({
   });
 
   const errorId = "inline-answer-error-" + question.id;
+
+  if (review) {
+    return (
+      <span
+        id={"question-" + question.id}
+        className="inline-flex max-w-full flex-wrap items-center gap-2 align-middle mx-[2px] my-[3px]"
+      >
+        <strong className="text-[length:var(--question-font-size,15px)]">
+          {number}
+        </strong>
+
+        <ReviewInlineStatus
+          review={review}
+          questionId={question.id}
+          value={value ?? null}
+          displayValue={text || "—"}
+        />
+      </span>
+    );
+  }
 
   return (
     <span

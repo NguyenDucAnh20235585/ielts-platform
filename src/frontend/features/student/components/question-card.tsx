@@ -6,12 +6,19 @@ import { AppIcon } from "@/frontend/components/ui/icons";
 import { Markdown } from "./markdown";
 import defaultStyles from "../student.module.css";
 import workspaceStyles from "./question-card.workspace.module.css";
+import { ReviewFeedback, ReviewInlineStatus } from "./review-feedback";
+import {
+  reviewCorrectKeys,
+  reviewVerdict,
+  type ReviewContext
+} from "./review-model";
 
-export function QuestionCard({ question, value, flagged, current, disabled, onChange, onFlag, onFocus, classNames = defaultStyles, workspaceVariant }: {
+export function QuestionCard({ question, value, flagged, current, disabled, onChange, onFlag, onFocus, classNames = defaultStyles, workspaceVariant, review }: {
   question: StudentQuestion; value: AnswerValue | undefined; flagged: boolean; current: boolean; disabled: boolean;
   onChange: (value: AnswerValue) => void; onFlag: () => void; onFocus: () => void;
   classNames?: Record<string, string>;
   workspaceVariant?: "reading" | "listening";
+  review?: ReviewContext;
 }) {
   const s: Record<string, string> = workspaceVariant ? {
     ...workspaceStyles,
@@ -92,6 +99,139 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
   const matching = question.type.startsWith("MATCHING_");
   const boolean = question.type === "TRUE_FALSE_NOT_GIVEN" || question.type === "YES_NO_NOT_GIVEN";
   const maxChoices = question.config.select_count ?? question.marks;
+
+  if (review) {
+    const verdict = reviewVerdict(review, question.id);
+    const correctKeys = review.visible
+      ? reviewCorrectKeys(review.entries.get(question.id))
+      : [];
+
+    return (
+      <section
+        id={id}
+        className={[
+          s.questionCard,
+          current ? s.questionCurrent : ""
+        ].join(" ")}
+      >
+        <div className={s.questionHeading}>
+          <span
+            className={
+              current ? s.currentQuestionNumber : s.questionNumber
+            }
+          >
+            {question.numbers.join("–")}
+          </span>
+
+          <div className={s.questionPrompt}>
+            <Markdown
+              text={question.content}
+              classNames={s}
+              workspace={Boolean(workspaceVariant)}
+            />
+          </div>
+        </div>
+
+        {question.answer_format === "TEXT" ? (
+          <div className="mt-2 ml-[34px] max-w-full [overflow-wrap:anywhere]">
+            <ReviewInlineStatus
+              review={review}
+              questionId={question.id}
+              value={value ?? null}
+              displayValue={text || "—"}
+            />
+          </div>
+        ) : matching ? (
+          <div className="mt-2 ml-[34px] max-w-full [overflow-wrap:anywhere]">
+            <span className="inline-flex min-h-10 items-center rounded-[5px] border border-solid border-[color:var(--border)] bg-[var(--surface)] px-3 py-2">
+              {choice
+                ? question.options?.find(
+                    (option) => option.key === choice
+                  )?.text ?? choice
+                : "Bỏ trống"}
+            </span>
+          </div>
+        ) : (
+          <div className={
+            boolean ? s.booleanChoices : s.answerChoices
+          }>
+            {question.options?.map((option) => {
+              const selected =
+                question.answer_format === "MULTI_CHOICE"
+                  ? choices.includes(option.key)
+                  : choice === option.key;
+
+              const correctKey = correctKeys.includes(option.key);
+              const wrongSelection =
+                review.visible &&
+                correctKeys.length > 0 &&
+                selected &&
+                !correctKey;
+
+              return (
+                <div
+                  key={option.key}
+                  className={[
+                    s.choiceLabel,
+                    selected && !review.visible
+                      ? "bg-[var(--secondary)] text-[color:var(--text)]"
+                      : "",
+                    wrongSelection
+                      ? "bg-[var(--error-bg,transparent)] border-[color:var(--danger)] text-[color:var(--danger)]"
+                      : "",
+                    correctKey
+                      ? "bg-[var(--success-bg,transparent)] border-[color:var(--success,var(--primary))] text-[color:var(--success,var(--primary))]"
+                      : "",
+                    "cursor-default"
+                  ].join(" ")}
+                >
+                  <span aria-hidden="true" className="shrink-0">
+                    {selected ? "●" : "○"}
+                  </span>
+
+                  <span className="flex-1">
+                    {boolean
+                      ? option.text
+                      : <><strong>{option.key}.</strong> {option.text}</>}
+                  </span>
+
+                  {wrongSelection ? (
+                    <span
+                      aria-label="Đã chọn sai"
+                      className="shrink-0 text-[15px] font-semibold"
+                    >
+                      ×
+                    </span>
+                  ) : correctKey ? (
+                    <span
+                      aria-label={selected ? "Đã chọn đúng" : "Đáp án đúng"}
+                      className="shrink-0 text-[15px] font-semibold"
+                    >
+                      ✓
+                    </span>
+                  ) : selected ? (
+                    <span className="shrink-0 text-[12px] font-medium">
+                      Đã chọn
+                    </span>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        <ReviewFeedback
+          review={review}
+          questionId={question.id}
+          compact={
+            question.answer_format === "TEXT" ||
+            (!matching && correctKeys.length > 0 &&
+              verdict.tone !== "partial")
+          }
+        />
+      </section>
+    );
+  }
   return <fieldset id={id} className={[s.questionCard, current ? s.questionCurrent : ""].join(" ")} onFocus={onFocus}>
     <legend className={s.srOnly}>Câu {question.numbers.join("–")}</legend>
     <div className={s.questionHeading}>

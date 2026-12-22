@@ -292,3 +292,192 @@
     margin-left: 0;
   }
 }
+
+/* CP07 - Review typography and responsive baseline */
+
+.result .reviewHeading h2 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.result .reviewHeading p {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.result .reviewFilter {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.result .reviewFilter select {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.result .reviewBlockHeading .eyebrow {
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: normal;
+}
+
+.result .reviewBlockHeading h3 {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.result .questionRange {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.result .passageText {
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.result .passageText p {
+  margin-bottom: 18px;
+}
+
+.result .passageText p:last-child {
+  margin-bottom: 0;
+}
+
+.result .passageText h3 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.result .paragraphLetter {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.result .passageInstruction,
+.result .groupInstruction {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.result .passageInstruction {
+  font-style: normal;
+}
+
+.result .groupInstruction {
+  background: var(--background);
+}
+
+.result .optionBank li {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.result .contentTable {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.result .questionNumber {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.result .questionPrompt {
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.result .textAnswer input,
+.result .matchingSelect {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.result .choiceLabel {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.result .choiceLabel.choiceSelected {
+  color: var(--on-secondary);
+}
+
+.result .wordCount,
+.result .dangerText {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.result .answerReview {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.result .answerStatus {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.result .answerScore {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.result .correctAnswer,
+.result .explanation {
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.result .explanation h4 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+@media (min-width: 760px) and (max-width: 1100px)
+  and (orientation: landscape) {
+
+  .result .reviewSplit {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .result .reviewPassage {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    padding: 14px;
+  }
+
+  .result .questionCard,
+  .result .groupInstruction,
+  .result .answerReview {
+    padding: 12px;
+  }
+
+  .result .textAnswer {
+    margin-left: 0;
+  }
+
+  .result .matchingSelect {
+    width: 100%;
+    margin-left: 0;
+  }
+}
