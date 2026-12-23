@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import type { Option } from "@/shared/test/question-options";
+import { isValidObjectKey } from "@/shared/admin/object-key";
 import { ALLOWED_FORMATS, defaultAnswerFormat } from "@/shared/admin/question-rules";
 import { dbValueOf, QUESTION_TYPES, ANSWER_FORMATS_API, type DbQuestionType } from "@/shared/test/api-enums";
 import type { RulesInput } from "@/shared/grading/schemas";
@@ -48,10 +49,9 @@ function focusQuestionTab(event: KeyboardEvent<HTMLDivElement>) {
 
 export type SaveNode = (payload: Record<string, unknown>) => Promise<void>;
 type Props = { readOnly: boolean; onSave: SaveNode; siblingCount: number };
-const objectKey = /^(?!\/)(?!.*\.\.)[A-Za-z0-9._\-/]+$/;
 function validateKey(value: string) {
-  if (value && (!objectKey.test(value) || value.length > 500))
-    throw new Error("Nhập đường dẫn tệp tương đối, tối đa 500 ký tự; không dùng URL, dấu cách hoặc '..'.");
+  if (value && !isValidObjectKey(value))
+    throw new Error("Nhập đúng đường dẫn tệp trong storage, tối đa 500 ký tự. Cho phép dấu cách và tiếng Việt; không dùng URL hoặc đường dẫn không hợp lệ.");
 }
 function validateOptions(options: Option[]) {
   if (new Set(options.map((option) => option.key.trim())).size !== options.length)
@@ -331,7 +331,7 @@ export function SectionForm({
                 maxLength={500}
                 value={audioKey}
                 onChange={(event) => setAudioKey(event.target.value)}
-                placeholder="tests/listening-sample/v1/section-1.mp3"
+                placeholder="listening/Cambridge 21 - Test 1.mp3"
               />
               <small>Đường dẫn tệp đã có trong storage; không nhập URL đầy đủ.</small>
             </label>
@@ -454,7 +454,7 @@ export function GroupForm({ group, readOnly, onSave, siblingCount }: Props & { g
             maxLength={500}
             value={imageKey}
             onChange={(event) => setImageKey(event.target.value)}
-            placeholder="tests/sample/v1/map.png"
+            placeholder="images/Map (Part 2).png"
           />
         </label>
         {group?.image && imageKey === group.image_object_key && <MediaImage url={group.image.url} />}

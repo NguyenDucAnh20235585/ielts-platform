@@ -11,7 +11,7 @@ import {
   type VersionRow,
 } from "@/shared/test/student-content";
 import type { Queryable } from "@/backend/db/types";
-import { resolveMediaUrl } from "@/backend/media/urls";
+import { prepareMediaResolver } from "@/backend/media/urls";
 
 export type VersionStructure = {
   version: VersionRow;
@@ -120,12 +120,17 @@ export async function loadStudentContent(
   if (!structure) {
     return null;
   }
+  const media = await prepareMediaResolver([
+    ...structure.sections.map((row) => row.audio_object_key),
+    ...structure.groups.map((row) => row.image_object_key),
+  ]);
+
   return buildStudentContent(
     structure.version,
     structure.sections,
     structure.groups,
     structure.questions,
-    resolveMediaUrl,
+    media,
   );
 }
 
@@ -136,9 +141,15 @@ export type Preload = {
 export type AudioRow = { id: string; audio_object_key: string };
 
 /** Audio the FE should buffer before calling `begin` (api-contract §5, D-013), from the sections' audio rows in order. */
-export function toPreload(rows: readonly AudioRow[]): Preload {
+export async function toPreload(
+  rows: readonly AudioRow[],
+): Promise<Preload> {
+  const resolve = await prepareMediaResolver(
+    rows.map((row) => row.audio_object_key),
+  );
+
   const audio = rows.flatMap((row) => {
-    const media = resolveMediaUrl(row.audio_object_key);
+    const media = resolve(row.audio_object_key);
     return media
       ? [{ section_id: row.id, url: media.url, expires_at: media.expires_at }]
       : [];

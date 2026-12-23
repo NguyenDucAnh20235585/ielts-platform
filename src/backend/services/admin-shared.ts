@@ -8,7 +8,7 @@ import type { DbTestStatus, DbTestType, DbTestVisibility } from "@/shared/test/a
 import { MODE_ORDER, type ModeSettingsRow } from "@/shared/test/mode-settings";
 import type { Queryable, TransactionSql } from "@/backend/db/types";
 import { ApiError } from "@/backend/http/errors";
-import { resolveMediaUrl } from "@/backend/media/urls";
+import { prepareMediaResolver } from "@/backend/media/urls";
 
 import { loadVersionStructure } from "./test-structure";
 
@@ -130,13 +130,18 @@ export async function loadAdminTree(sql: Queryable, versionId: string) {
     return null;
   }
   const keys = await loadAnswerKeys(sql, versionId);
+  const media = await prepareMediaResolver([
+    ...structure.sections.map((row) => row.audio_object_key),
+    ...structure.groups.map((row) => row.image_object_key),
+  ]);
+
   return buildAdminSections(
     structure.version,
     structure.sections,
     structure.groups,
     structure.questions,
     keys,
-    resolveMediaUrl,
+    media,
   );
 }
 

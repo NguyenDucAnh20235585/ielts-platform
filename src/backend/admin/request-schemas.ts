@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidObjectKey } from "@/shared/admin/object-key";
 
 import { rulesInputSchema } from "@/shared/grading/schemas";
 import { apiEnum } from "@/shared/test/api-enum-schema";
@@ -23,13 +24,13 @@ const optionalText = (max: number) => z.string().max(max).nullable().optional();
 
 /**
  * R2 object key, e.g. "tests/reading-mock-1/v1/section-1.mp3" (OI-11).
- * Relative path of letters, digits and - _ . / — no "..", no leading "/".
+ * Relative R2 key; spaces and Unicode are supported.
  */
 export const objectKeySchema = z
   .string()
   .min(1)
   .max(500)
-  .regex(/^(?!\/)(?!.*\.\.)[A-Za-z0-9._\-/]+$/, "Invalid object key.");
+  .refine(isValidObjectKey, "Invalid object key.");
 
 /** Option list with unique keys (api-contract §7.2). */
 const optionList = optionListSchema.refine(
