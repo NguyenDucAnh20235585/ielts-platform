@@ -140,6 +140,10 @@ export function useAdminResource<T>(url: string | null) {
     return () => request.current?.abort();
   }, [load]);
 
+  const setData = useCallback((data: T) => {
+    setState((current) => current.url === url ? { ...current, data } : current);
+  }, [url]);
+
   const stale = state.url !== url;
 
   return {
@@ -147,5 +151,6 @@ export function useAdminResource<T>(url: string | null) {
     error: stale ? null : state.error,
     loading: stale ? Boolean(url) : state.loading,
     refresh,
+    setData,
   };
 }

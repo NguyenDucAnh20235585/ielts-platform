@@ -32,6 +32,7 @@ export function AdminWorkspacePage({ versionId }: { versionId: string }) {
     <WorkspaceEditor
       key={versionId}
       version={resource.data}
+      setVersion={resource.setData}
       message={message}
       notify={setMessage}
       refresh={resource.refresh}

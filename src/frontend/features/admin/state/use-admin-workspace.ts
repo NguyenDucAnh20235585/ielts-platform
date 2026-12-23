@@ -12,14 +12,22 @@ import {
   afterDeletion, initialTarget, issuePane, issueTarget, nodePath, questionsInOrder, resolveSelection,
   type EditorTarget, type QuestionPane, type WorkspaceTab,
 } from "./workspace-navigation";
+import { applySavedContent, applySavedSettings, type SavedContent, type SavedSettings } from "./workspace-updates";
 
 export type WorkspaceOptions = {
   version: VersionEditor;
+  setVersion: (version: VersionEditor) => void;
   refresh: () => Promise<VersionEditor | null>;
   notify: (message: string | null) => void;
 };
 
-export function useAdminWorkspace({ version, refresh, notify }: WorkspaceOptions) {
+type WriteOptions<T> = {
+  payload?: Record<string, unknown>;
+  message?: string;
+  apply?: (result: T) => VersionEditor | null;
+};
+
+export function useAdminWorkspace({ version, setVersion, refresh, notify }: WorkspaceOptions) {
   const url = versionApiUrl(version.id);
   const { dirty, setDirty, confirmLeave } = useAdmin();
   const questionId = useSearchParams().get("questionId");
@@ -118,23 +126,27 @@ export function useAdminWorkspace({ version, refresh, notify }: WorkspaceOptions
     }
   }
 
-  async function write(
+  async function write<T>(
     path: string,
     method: "POST" | "PATCH" | "PUT" | "DELETE",
-    payload?: Record<string, unknown>,
-    message = "Đã lưu",
+    { payload, message = "Đã lưu", apply }: WriteOptions<T>,
   ) {
     if (readOnly || busy) return;
     setBusy(true);
     setError(null);
     notify(null);
     try {
-      const result = await adminApi<{ id?: string }>(path, { method, ...(payload ? body(payload) : {}) });
+      const result = await adminApi<T>(path, { method, ...(payload ? body(payload) : {}) });
+      const updated = apply?.(result);
       setDirty(false);
       setReport(null);
       notify(message);
-      const updated = await refresh();
-      if (updated) return { updated, id: result.id };
+      if (updated) {
+        setVersion(updated);
+        return { updated, result };
+      }
+      const reloaded = await refresh();
+      if (reloaded) return { updated: reloaded, result };
     } finally {
       setBusy(false);
     }
@@ -142,38 +154,49 @@ export function useAdminWorkspace({ version, refresh, notify }: WorkspaceOptions
 
   async function saveContent(payload: Record<string, unknown>, intent?: SaveIntent) {
     const path = nodePath(target, url);
-    const saved = pane === "answer"
-      ? await write(path + "/answer-key", "PUT", payload)
-      : await write(path, target.id ? "PATCH" : "POST", payload);
+    const answer = pane === "answer";
+    const method = answer ? "PUT" : target.id ? "PATCH" : "POST";
+    const saved = await write<SavedContent>(answer ? path + "/answer-key" : path, method, {
+      payload,
+      apply: (result) => applySavedContent(version, selection, result),
+    });
     if (!saved) return;
 
-    const node = { ...target, id: target.id ?? saved.id };
-    const entries = questionsInOrder(saved.updated);
-    const index = entries.findIndex(({ question }) => question.id === node.id);
-    const question = entries[index]?.question;
-    if (selection.question?.answer_key && question && !question.answer_key) {
-      notify("Đã lưu. Cần nhập lại đáp án.");
-      openTarget(node, "answer");
-    } else if (intent === "next" && index >= 0 && entries[index + 1]) {
-      openTarget(entries[index + 1].target, pane);
-    } else {
-      openTarget(node, intent === "answer" ? "answer" : pane);
+    if (!target.id && "id" in saved.result) {
+      openTarget({ ...target, id: saved.result.id }, intent === "answer" ? "answer" : pane);
+      return;
+    }
+
+    // Keep the form mounted on an in-place save, including custom options and rules.
+    if (!selection.question) return;
+    const { question } = resolveSelection(saved.updated, target);
+    const lostAnswer = selection.question.answer_key && question && !question.answer_key;
+    if (lostAnswer) notify("Đã lưu. Cần nhập lại đáp án.");
+    if (lostAnswer || intent === "answer") {
+      openTarget(target, "answer");
+    } else if (intent === "next" && question) {
+      const entries = questionsInOrder(saved.updated);
+      const index = entries.findIndex((entry) => entry.question.id === question.id);
+      if (index >= 0 && entries[index + 1]) openTarget(entries[index + 1].target, pane);
     }
   }
 
   async function saveSettings(payload: Record<string, unknown>) {
-    if (await write(url, "PATCH", payload)) setRevision((value) => value + 1);
+    await write<SavedSettings>(url, "PATCH", {
+      payload,
+      apply: (result) => applySavedSettings(version, result),
+    });
   }
 
   async function remove() {
-    if (target.id && await write(nodePath(target, url), "DELETE", undefined, "Đã xóa")) {
+    if (target.id && await write(nodePath(target, url), "DELETE", { message: "Đã xóa" })) {
       openTarget(afterDeletion(version, target), "content");
     }
   }
 
   async function publish() {
     try {
-      if (await write(url + "/publish", "POST", undefined, "Đã xuất bản")) {
+      if (await write(url + "/publish", "POST", { message: "Đã xuất bản" })) {
         setRevision((value) => value + 1);
       }
     } catch (err) {

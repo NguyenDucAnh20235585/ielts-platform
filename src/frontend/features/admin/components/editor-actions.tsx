@@ -65,6 +65,9 @@ export function EditorActions({ editor }: { editor: AdminWorkspace }) {
           disabled={busy || (!dirty && !creating)}
           aria-keyshortcuts={content && (newQuestion || next) ? "Control+s Meta+s" : "Control+s Meta+s Control+Enter Meta+Enter"}
           title="Lưu tại đây (Ctrl/⌘ + S)"
+          onMouseDown={(event) => {
+            if (event.button === 0 && event.currentTarget.form?.contains(document.activeElement)) event.preventDefault();
+          }}
         >
           <AdminIcon name="save" width="16" height="16" className="max-sm:hidden" />
           {creating ? "Tạo" : content ? "Lưu" : "Lưu cấu hình"}
