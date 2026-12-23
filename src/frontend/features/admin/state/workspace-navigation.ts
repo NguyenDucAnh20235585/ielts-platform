@@ -8,7 +8,11 @@ export type EditorTarget =
   | { kind: "group"; sectionId: string; id?: string }
   | { kind: "question"; sectionId: string; groupId: string; id?: string };
 
-export function initialTarget(version: VersionEditor): EditorTarget {
+export function initialTarget(version: VersionEditor, questionId: string | null): EditorTarget {
+  if (questionId) {
+    const entry = questionsInOrder(version).find(({ question }) => question.id === questionId);
+    if (entry) return entry.target;
+  }
   return { kind: "section", id: version.sections[0]?.id };
 }
 

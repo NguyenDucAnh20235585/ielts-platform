@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { durationLabel, modeLabel, skillLabel } from "@/frontend/features/student/format";
-import { versionUrl, type VersionEditor } from "../client-types";
+import { isVersionReadOnly, numberLabel, type VersionEditor } from "../client-types";
 import type { AdminPreview } from "../state/use-admin-preview";
 import { AdminIcon } from "./admin-icons";
 import { ConfirmModal } from "./admin-ui";
@@ -17,14 +17,24 @@ export function PreviewHeader({ version, preview, children }: {
   const [confirmClear, setConfirmClear] = useState(false);
   const { mode, modes, resource, answered, markedCount } = preview;
   const { test } = version;
+  const editLabel = preview.currentQuestion && !isVersionReadOnly(version)
+    ? "Sửa câu " + numberLabel(preview.currentQuestion.numbers)
+    : null;
   const duration = resource.data
     ? resource.data.test_version.duration_seconds
     : version.settings[mode === "MOCK" ? "mock" : "practice"].duration_seconds;
 
   return (
     <header className="relative flex min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-solid border-[color:var(--border)] bg-[var(--surface)] px-3 py-2 sm:gap-x-3 sm:px-5">
-      <Link href={versionUrl(version.id)} className={`${iconButton} size-10!`} title="Quay lại trình soạn" aria-label="Quay lại trình soạn">
+      <Link
+        href={preview.workspaceHref}
+        prefetch={false}
+        className={`${iconButton} inline-flex! size-10! items-center justify-center gap-1.5 ${editLabel ? "lg:w-auto! lg:px-2 text-[color:var(--primary)]!" : ""}`}
+        title={editLabel ? "Sửa câu này" : "Quay lại trình soạn"}
+        aria-label={editLabel ? `Quay lại trình soạn, ${editLabel.toLowerCase()}` : "Quay lại trình soạn"}
+      >
         <AdminIcon name="back" />
+        {editLabel && <span className="hidden text-[13px] font-semibold whitespace-nowrap lg:inline">{editLabel}</span>}
       </Link>
       <div className="min-w-0 flex-1">
         <h1 title={test.title} className="truncate text-[15px] font-semibold leading-snug">{test.title}</h1>

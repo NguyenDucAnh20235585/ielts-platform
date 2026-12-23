@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
@@ -19,6 +20,7 @@ import { textButton, VersionLoadState } from "../components/workspace-ui";
 import { useAdminPreview, type AdminPreview } from "../state/use-admin-preview";
 
 export function AdminPreviewPage({ versionId }: { versionId: string }) {
+  const questionId = useSearchParams().get("questionId");
   const resource = useAdminVersion(versionId);
 
   if (!resource.data) {
@@ -26,17 +28,20 @@ export function AdminPreviewPage({ versionId }: { versionId: string }) {
       <VersionLoadState
         resource={resource}
         loadingTitle="Đang tải bản xem trước…"
-        backHref={versionUrl(versionId)}
+        backHref={versionUrl(versionId, questionId)}
         backLabel="Quay lại trình soạn"
       />
     );
   }
 
-  return <PreviewSession key={versionId} version={resource.data} />;
+  return <PreviewSession key={versionId} version={resource.data} initialQuestionId={questionId} />;
 }
 
-function PreviewSession({ version }: { version: VersionEditor }) {
-  const preview = useAdminPreview(version);
+function PreviewSession({ version, initialQuestionId }: {
+  version: VersionEditor;
+  initialQuestionId: string | null;
+}) {
+  const preview = useAdminPreview(version, initialQuestionId);
   const { listening, section, resource } = preview;
   const display = useWorkspaceDisplay();
 
@@ -85,7 +90,7 @@ function PreviewSession({ version }: { version: VersionEditor }) {
                     ? "Thêm phần đầu tiên trong trình soạn để xem trước đề."
                     : "Bật Thi thử hoặc Luyện tập trong cấu hình đề."}
                 >
-                  <Link className={textButton} href={versionUrl(version.id)}>Mở trình soạn <AdminIcon name="arrow" /></Link>
+                  <Link className={textButton} href={preview.workspaceHref}>Mở trình soạn <AdminIcon name="arrow" /></Link>
                 </Empty>
               )}
             </div>

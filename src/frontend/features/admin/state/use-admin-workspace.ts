@@ -1,11 +1,13 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { adminApi, AdminApiError, adminError, body, versionApiUrl } from "../client-api";
-import type { ValidationIssue, ValidationReport, VersionEditor } from "../client-types";
+import { isVersionReadOnly, type ValidationIssue, type ValidationReport, type VersionEditor } from "../client-types";
 import { useAdmin } from "./admin-context";
 import { answerKeyIssue, type AnswerKeyIssue } from "./answer-key";
 import type { SaveIntent } from "./use-editor-form";
+import { useQuestionPosition } from "./use-question-position";
 import {
   afterDeletion, initialTarget, issuePane, issueTarget, nodePath, questionsInOrder, resolveSelection,
   type EditorTarget, type QuestionPane, type WorkspaceTab,
@@ -20,7 +22,8 @@ export type WorkspaceOptions = {
 export function useAdminWorkspace({ version, refresh, notify }: WorkspaceOptions) {
   const url = versionApiUrl(version.id);
   const { dirty, setDirty, confirmLeave } = useAdmin();
-  const [target, setTarget] = useState(() => initialTarget(version));
+  const questionId = useSearchParams().get("questionId");
+  const [target, setTarget] = useState(() => initialTarget(version, questionId));
   const [tab, setTab] = useState<WorkspaceTab>("content");
   const [pane, setPane] = useState<QuestionPane>("content");
   const [revision, setRevision] = useState(0);
@@ -29,8 +32,9 @@ export function useAdminWorkspace({ version, refresh, notify }: WorkspaceOptions
   const [report, setReport] = useState<ValidationReport | null>(null);
   const [dialog, setDialog] = useState<"delete" | "publish" | null>(null);
 
-  const readOnly = version.status !== "DRAFT" || version.test.status === "ARCHIVED";
+  const readOnly = isVersionReadOnly(version);
   const selection = resolveSelection(version, target);
+  useQuestionPosition(selection.question?.id ?? null);
   const questions = useMemo(() => questionsInOrder(version), [version]);
   const index = questions.findIndex(({ question }) => question.id === selection.question?.id);
   const previous = questions[index - 1]?.target;

@@ -42,7 +42,8 @@ export function WorkspaceHeader({ editor, message }: { editor: AdminWorkspace; m
           <FoundationThemeToggle />
         </div>
         <Link
-          href={previewUrl(version.id)}
+          href={previewUrl(version.id, editor.selection.question?.id)}
+          prefetch={false}
           className={`${smallSecondary} max-sm:size-10 max-sm:px-0!`}
           aria-label="Xem trước"
           title="Xem trước"

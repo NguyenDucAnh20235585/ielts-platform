@@ -35,9 +35,16 @@ export const testStatusLabels = {
 export const versionModesLabel = (modes: VersionBrief["modes"]) =>
   modes.map(modeLabel).join(", ") || "Chưa bật chế độ";
 
-export const versionUrl = (id: string) =>
-  "/admin/versions/" + encodeURIComponent(id);
-export const previewUrl = (id: string) => versionUrl(id) + "/preview";
+export const isVersionReadOnly = (version: VersionEditor) =>
+  version.status !== "DRAFT" || version.test.status === "ARCHIVED";
+
+const questionQuery = (questionId?: string | null) =>
+  questionId ? "?questionId=" + encodeURIComponent(questionId) : "";
+
+export const versionUrl = (id: string, questionId?: string | null) =>
+  "/admin/versions/" + encodeURIComponent(id) + questionQuery(questionId);
+export const previewUrl = (id: string, questionId?: string | null) =>
+  versionUrl(id) + "/preview" + questionQuery(questionId);
 export const testUrl = (id: string) => "/admin/tests/" + encodeURIComponent(id);
 export const dateLabel = (value: string | null) =>
   value
