@@ -62,10 +62,10 @@ export function WorkspaceContent({ editor }: { editor: AdminWorkspace }) {
   const navigation = {
     editor,
     onSelect: select,
-    onMissing: () => {
+    onAnswerIssue: () => {
       drawer.current?.close();
       setMobileReference(false);
-      editor.goToMissing();
+      editor.goToAnswerIssue();
     },
   };
 

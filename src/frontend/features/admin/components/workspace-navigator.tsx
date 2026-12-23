@@ -22,14 +22,15 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-export function WorkspaceNavigator({ editor, onSelect, onMissing, onClose }: {
+export function WorkspaceNavigator({ editor, onSelect, onAnswerIssue, onClose }: {
   editor: AdminWorkspace;
   onSelect: (target: EditorTarget) => void;
-  onMissing: () => void;
+  onAnswerIssue: () => void;
   onClose?: () => void;
 }) {
-  const { version, selection, target, readOnly, questionCount, totalMarks, missingCount } = editor;
+  const { version, selection, target, readOnly, questionCount, totalMarks, answerIssues } = editor;
   const list = useRef<HTMLDivElement>(null);
+  const hasInvalid = [...answerIssues.values()].includes("invalid");
 
   useEffect(() => {
     const active = list.current?.querySelector('[aria-pressed="true"]');
@@ -50,15 +51,15 @@ export function WorkspaceNavigator({ editor, onSelect, onMissing, onClose }: {
         <p className="text-xs text-[color:var(--text-muted)] tabular-nums">
           {questionCount} câu hỏi · {totalMarks} điểm
         </p>
-        {missingCount > 0 ? (
+        {answerIssues.size > 0 ? (
           <button
             type="button"
             className={`${textButton} text-[color:var(--warning)]!`}
-            onClick={onMissing}
-            title="Đến câu tiếp theo chưa có đáp án"
+            onClick={onAnswerIssue}
+            title={hasInvalid ? "Đến câu tiếp theo cần kiểm tra đáp án" : "Đến câu tiếp theo chưa có đáp án"}
           >
             <span className="size-1.5 rounded-full bg-[var(--warning)]" />
-            {missingCount} câu thiếu đáp án
+            {answerIssues.size} câu {hasInvalid ? "cần kiểm tra đáp án" : "thiếu đáp án"}
             <AdminIcon name="arrow" width="15" height="15" />
           </button>
         ) : questionCount > 0 && (
@@ -113,13 +114,15 @@ export function WorkspaceNavigator({ editor, onSelect, onMissing, onClose }: {
                       {group.questions.map((question) => {
                         const active = target.kind === "question" && target.id === question.id;
                         const numbers = numberLabel(question.numbers);
+                        const issue = answerIssues.get(question.id);
+                        const status = issue === "invalid" ? "đáp án không hợp lệ" : issue ? "thiếu đáp án" : "đã có đáp án";
                         return (
                           <button
                             type="button"
                             key={question.id}
-                            aria-label={`Câu ${numbers}, ${question.answer_key ? "đã có đáp án" : "thiếu đáp án"}`}
+                            aria-label={`Câu ${numbers}, ${status}`}
                             aria-pressed={active}
-                            title={`Câu ${numbers} · ${question.content}`}
+                            title={`Câu ${numbers} · ${status} · ${question.content}`}
                             onClick={() => onSelect({ kind: "question", id: question.id, ...parent })}
                             className={[
                               "relative inline-grid h-9 min-w-9 place-items-center rounded-md border border-solid px-1.5 text-[13px]! font-medium! tabular-nums focus-visible:outline-offset-1!",
@@ -130,7 +133,7 @@ export function WorkspaceNavigator({ editor, onSelect, onMissing, onClose }: {
                             ].join(" ")}
                           >
                             {numbers}
-                            {!question.answer_key && <span className={`absolute top-0.5 right-0.5 size-1.5 rounded-full ${active ? "bg-[var(--on-primary)]" : "bg-[var(--warning)]"}`} />}
+                            {issue && <span className={`absolute top-0.5 right-0.5 size-1.5 rounded-full ${active ? "bg-[var(--on-primary)]" : "bg-[var(--warning)]"}`} />}
                           </button>
                         );
                       })}

@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { Markdown } from "@/frontend/features/student/components/markdown";
 import type { AdminQuestion } from "../client-types";
+import { readAnswerKey } from "../state/answer-key";
 import { saveIntent, useEditorForm, type SaveNode } from "../state/use-editor-form";
 import { AdminIcon } from "./admin-icons";
 import { control, smallSecondary, themeTransition } from "./admin-styles";
@@ -15,18 +16,18 @@ export function AnswerKeyForm({ question, readOnly, onSave }: {
   readOnly: boolean;
   onSave: SaveNode;
 }) {
-  const key = question.answer_key?.correct_answer as
-    | { choice?: string; choices?: string[]; accepted?: string[] }
-    | undefined;
+  const saved = readAnswerKey(question);
   const config = question.answer_key?.grading_config as
     | { case_sensitive?: boolean; strip_punctuation?: boolean }
     | undefined;
-  const [choices, setChoices] = useState<string[]>(key?.choices ?? (key?.choice ? [key.choice] : []));
-  const [accepted, setAccepted] = useState<string[]>(key?.accepted ?? [""]);
+  const [selection, setSelection] = useState(saved.choices);
+  const [accepted, setAccepted] = useState(saved.accepted);
   const [explanation, setExplanation] = useState(question.answer_key?.explanation ?? "");
   const [caseSensitive, setCaseSensitive] = useState(config?.case_sensitive ?? false);
   const [stripPunctuation, setStripPunctuation] = useState(config?.strip_punctuation ?? true);
   const lastVariant = useRef<HTMLInputElement>(null);
+  const requiredChoices = question.answer_format === "MULTI_CHOICE" ? question.marks : 1;
+  const choices = selection.filter((choice) => saved.options.has(choice));
   const form = useEditorForm({ choices, accepted, explanation, caseSensitive, stripPunctuation });
   return (
     <form
@@ -42,8 +43,7 @@ export function AnswerKeyForm({ question, readOnly, onSave }: {
             if (variants.length === 0) throw new Error("Nhập ít nhất một đáp án được chấp nhận.");
             correct = { accepted: [...new Set(variants)] };
           } else {
-            const count = question.answer_format === "MULTI_CHOICE" ? question.marks : 1;
-            if (choices.length !== count) throw new Error("Chọn đúng " + count + " đáp án.");
+            if (choices.length !== requiredChoices) throw new Error("Chọn đúng " + requiredChoices + " đáp án.");
             correct = question.answer_format === "MULTI_CHOICE" ? { choices } : { choice: choices[0] };
           }
           await onSave({
@@ -126,6 +126,14 @@ export function AnswerKeyForm({ question, readOnly, onSave }: {
             <strong>
               {question.answer_format === "MULTI_CHOICE" ? "Chọn " + question.marks + " đáp án đúng" : "Chọn đáp án đúng"}
             </strong>
+            {(saved.removed.length > 0 || saved.options.size < requiredChoices) && (
+              <Alert danger>
+                {saved.removed.length > 0 && `Lựa chọn ${saved.removed.join(", ")} trong đáp án đã lưu không còn tồn tại. `}
+                {saved.options.size < requiredChoices
+                  ? `Câu này cần ít nhất ${requiredChoices} lựa chọn.${readOnly ? "" : " Hãy bổ sung ở câu hỏi hoặc nhóm."}`
+                  : !readOnly && "Chọn lại đáp án rồi lưu."}
+              </Alert>
+            )}
             {question.options?.map((option, index) => (
               <label
                 key={option.key}
@@ -145,7 +153,7 @@ export function AnswerKeyForm({ question, readOnly, onSave }: {
                   value={option.key}
                   checked={choices.includes(option.key)}
                   onChange={() =>
-                    setChoices(
+                    setSelection(
                       question.answer_format === "CHOICE"
                         ? [option.key]
                         : choices.includes(option.key)
@@ -158,7 +166,6 @@ export function AnswerKeyForm({ question, readOnly, onSave }: {
                 <span>{option.text}</span>
               </label>
             ))}
-            {!question.options?.length && <Alert danger>Bổ sung lựa chọn cho câu hoặc nhóm trước khi nhập đáp án.</Alert>}
           </div>
         )}
         <label className={field}>

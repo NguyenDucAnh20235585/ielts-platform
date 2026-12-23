@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { adminApi, AdminApiError, adminError, body, versionApiUrl } from "../client-api";
 import type { ValidationIssue, ValidationReport, VersionEditor } from "../client-types";
 import { useAdmin } from "./admin-context";
+import { answerKeyIssue, type AnswerKeyIssue } from "./answer-key";
 import type { SaveIntent } from "./use-editor-form";
 import {
   afterDeletion, initialTarget, issuePane, issueTarget, nodePath, questionsInOrder, resolveSelection,
@@ -34,8 +35,16 @@ export function useAdminWorkspace({ version, refresh, notify }: WorkspaceOptions
   const index = questions.findIndex(({ question }) => question.id === selection.question?.id);
   const previous = questions[index - 1]?.target;
   const next = index >= 0 ? questions[index + 1]?.target : undefined;
-  const missing = questions.filter(({ question }) => !question.answer_key);
-  const nextMissing = questions.slice(index + 1).find(({ question }) => !question.answer_key) ?? missing[0];
+  const answerIssues = useMemo(() => {
+    const issues = new Map<string, AnswerKeyIssue>();
+    for (const { question } of questions) {
+      const issue = answerKeyIssue(question);
+      if (issue) issues.set(question.id, issue);
+    }
+    return issues;
+  }, [questions]);
+  const nextIssue = questions.slice(index + 1).find(({ question }) => answerIssues.has(question.id))
+    ?? questions.find(({ question }) => answerIssues.has(question.id));
   const totalMarks = questions.reduce((total, entry) => total + entry.question.marks, 0);
 
   function openTarget(node: EditorTarget, preferredPane: QuestionPane) {
@@ -177,9 +186,9 @@ export function useAdminWorkspace({ version, refresh, notify }: WorkspaceOptions
 
   return {
     version, target, selection, pane, tab, revision, busy, dirty, readOnly, error, report, dialog,
-    previous, next, questionCount: questions.length, totalMarks, missingCount: missing.length,
+    previous, next, questionCount: questions.length, totalMarks, answerIssues,
     select, changePane, changeTab, validate, locate, saveContent, saveSettings, remove, publish,
-    goToMissing: () => { if (nextMissing) select(nextMissing.target, "answer"); },
+    goToAnswerIssue: () => { if (nextIssue) select(nextIssue.target, "answer"); },
     requestDelete: () => { if (target.id && !busy && !readOnly) setDialog("delete"); },
     closeDialog: () => setDialog(null),
     dismissError: () => setError(null),
