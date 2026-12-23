@@ -3,20 +3,9 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, type SyntheticEvent } from "react";
 import { useAdminResource } from "../client-api";
-import type { TestList } from "../client-types";
+import { testSkills, testStatusLabels, type TestList } from "../client-types";
 
-export const catalogueSkills = [
-  { value: "READING", label: "Reading" },
-  { value: "LISTENING", label: "Listening" },
-] as const;
-
-export const catalogueStatuses = [
-  { value: "DRAFT", label: "Bản nháp" },
-  { value: "PUBLISHED", label: "Đã xuất bản" },
-  { value: "HIDDEN", label: "Đang ẩn" },
-  { value: "ARCHIVED", label: "Đã lưu trữ" },
-] as const;
-
+export const catalogueStatuses = Object.entries(testStatusLabels).map(([value, label]) => ({ value, label }));
 export const pageSizes = [5, 10, 20, 50];
 
 type CatalogueQuery = {
@@ -37,7 +26,7 @@ function buildQuery({ type, status, search, page, limit }: CatalogueQuery) {
 
 export function useAdminCatalogue() {
   const params = useSearchParams();
-  const type = catalogueSkills.find((skill) => skill.value === params.get("type"))?.value ?? "";
+  const type = testSkills.find((skill) => skill.value === params.get("type"))?.value ?? "";
   const status = catalogueStatuses.find((item) => item.value === params.get("status"))?.value ?? "";
   const search = (params.get("search") ?? "").slice(0, 100).trim();
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "", 10) || 1);

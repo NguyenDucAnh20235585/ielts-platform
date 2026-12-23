@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { answeredSlots } from "@/frontend/features/student/format";
 import type { Answers, AnswerValue, Mode, StudentQuestion, StudentSection } from "@/frontend/features/student/types";
-import { useAdminResource } from "../client-api";
+import { useAdminResource, versionApiUrl } from "../client-api";
 import type { StudentContent, VersionEditor } from "../client-types";
 
 type Cursor = { sectionId: string; questionId: string | null };
@@ -18,7 +18,7 @@ export function useAdminPreview(version: VersionEditor) {
   );
   const [chosenMode, setChosenMode] = useState<Mode | null>(null);
   const mode = chosenMode && modes.includes(chosenMode) ? chosenMode : modes[0];
-  const url = "/api/admin/test-versions/" + encodeURIComponent(version.id) + "/preview";
+  const url = versionApiUrl(version.id) + "/preview";
   const resource = useAdminResource<StudentContent>(mode ? url + "?mode=" + mode : null);
   const content = resource.data;
 

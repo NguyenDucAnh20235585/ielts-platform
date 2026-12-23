@@ -1,6 +1,8 @@
 import type { ReactNode, SVGProps } from "react";
 import { AppIcon, type IconName } from "@/frontend/components/ui/icons";
 
+export const skillIcons = { READING: "book", LISTENING: "headphones" } as const;
+
 type ExtraIcon = "plus" | "save" | "edit" | "trash" | "eye" | "hide" | "archive" | "settings" | "publish" | "chevron";
 const paths: Record<ExtraIcon, ReactNode> = {
   plus: <path d="M12 4v16M4 12h16" />,

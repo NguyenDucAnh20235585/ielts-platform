@@ -2,16 +2,17 @@
 
 import { useRef, useState } from "react";
 import { Pagination } from "@/frontend/features/student/components/ui";
+import { testSkills } from "../client-types";
 import { AdminIcon } from "../components/admin-icons";
 import { AdminShell } from "../components/admin-shell";
 import { filterSelect, pageHeading, primaryButton, secondaryButton, themeTransition } from "../components/admin-styles";
 import { Empty } from "../components/admin-ui";
 import { CatalogueList } from "../components/catalogue-list";
-import { CreateTestDialog } from "../components/create-test-dialog";
-import { catalogueSkills, catalogueStatuses, pageSizes, useAdminCatalogue } from "../state/use-admin-catalogue";
+import { TestMetadataDialog } from "../components/test-metadata-dialog";
+import { catalogueStatuses, pageSizes, useAdminCatalogue } from "../state/use-admin-catalogue";
 
 type Catalogue = ReturnType<typeof useAdminCatalogue>;
-const skillTabs = [{ value: "", label: "Tất cả" }, ...catalogueSkills];
+const skillTabs = [{ value: "", label: "Tất cả" }, ...testSkills];
 
 export function AdminCataloguePage() {
   const catalogue = useAdminCatalogue();
@@ -50,7 +51,9 @@ export function AdminCataloguePage() {
           <CatalogueResults catalogue={catalogue} onPage={showPage} onCreate={() => setCreating(true)} />
         </section>
       </div>
-      {creating && <CreateTestDialog initialType={filters.type || "READING"} onClose={() => setCreating(false)} />}
+      {creating && (
+        <TestMetadataDialog mode="create" initialType={filters.type || "READING"} onClose={() => setCreating(false)} />
+      )}
     </AdminShell>
   );
 }

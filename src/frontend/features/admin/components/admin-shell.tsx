@@ -5,14 +5,18 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FoundationFooter } from "@/frontend/features/foundation/foundation-footer";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
 import { FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
+import { testSkills } from "../client-types";
 import { useAdmin } from "../state/admin-context";
-import { AdminIcon } from "./admin-icons";
+import { AdminIcon, skillIcons } from "./admin-icons";
 import { themeTransition } from "./admin-styles";
 
 const testLinks = [
   { skill: "", label: "Tất cả đề thi", icon: "library" },
-  { skill: "READING", label: "Đề Reading", icon: "book" },
-  { skill: "LISTENING", label: "Đề Listening", icon: "headphones" },
+  ...testSkills.map(({ value, label }) => ({
+    skill: value,
+    label: "Đề " + label,
+    icon: skillIcons[value],
+  })),
 ] as const;
 
 const menuTrigger = [

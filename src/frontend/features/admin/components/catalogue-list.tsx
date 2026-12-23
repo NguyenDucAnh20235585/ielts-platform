@@ -2,10 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { modeLabel, skillLabel } from "@/frontend/features/student/format";
-import { dateLabel, testUrl, versionUrl, type AdminTest, type VersionBrief } from "../client-types";
-import { AdminIcon } from "./admin-icons";
-import { themeTransition } from "./admin-styles";
+import { skillLabel } from "@/frontend/features/student/format";
+import {
+  dateLabel, previewUrl, testUrl, versionModesLabel, versionUrl,
+  type AdminTest, type VersionBrief,
+} from "../client-types";
+import { AdminIcon, skillIcons } from "./admin-icons";
+import { listDividers, listRow, themeTransition } from "./admin-styles";
 import { StatusBadge } from "./admin-ui";
 import { TestActions } from "./test-actions";
 
@@ -33,16 +36,11 @@ export function CatalogueList({ tests, onRefresh }: {
   }, []);
 
   return (
-    <ul ref={list} role="list" className="divide-y divide-[color:var(--border)] border-y border-solid border-[color:var(--border)]">
+    <ul ref={list} role="list" className={listDividers}>
       {tests.map((test) => (
         <li
           key={test.id}
-          className={[
-            "grid min-w-0 grid-cols-1 items-center gap-x-5 gap-y-2 px-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-2",
-            "lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_12rem] lg:gap-x-6",
-            "hover:bg-[var(--surface-hover)] focus-within:bg-[var(--surface-hover)]",
-            themeTransition,
-          ].join(" ")}
+          className={`${listRow} lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)_12rem] lg:gap-x-6`}
         >
           <div className="min-w-0">
             <h3 className="text-base leading-snug font-semibold [overflow-wrap:anywhere]">
@@ -55,7 +53,7 @@ export function CatalogueList({ tests, onRefresh }: {
             </h3>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5">
-                <AdminIcon name={test.type === "READING" ? "book" : "headphones"} width="15" height="15" />
+                <AdminIcon name={skillIcons[test.type]} width="15" height="15" />
                 {skillLabel(test.type)}
               </span>
               <span aria-hidden="true">·</span>
@@ -96,7 +94,7 @@ function VersionSummary({ version, title }: { version: VersionBrief; title: stri
     <div className="flex flex-wrap items-center gap-x-2 text-xs leading-relaxed">
       {version.modes.length ? (
         <Link
-          href={versionUrl(version.id) + "/preview"}
+          href={previewUrl(version.id)}
           prefetch={false}
           className="inline-flex min-h-9 items-center gap-1.5 rounded-sm font-medium sm:min-h-7 hover:text-[color:var(--primary)]! hover:underline! hover:underline-offset-4"
           aria-label={`Xem trước ${title}, ${label}`}
@@ -107,7 +105,7 @@ function VersionSummary({ version, title }: { version: VersionBrief; title: stri
         </Link>
       ) : <span className="font-medium">{label}</span>}
       <span className="text-[color:var(--text-muted)]">
-        {version.modes.map(modeLabel).join(", ") || "Chưa bật chế độ"}
+        {versionModesLabel(version.modes)}
       </span>
     </div>
   );
@@ -171,7 +169,7 @@ function CatalogueActions({ test, onRefresh }: RowProps) {
                 Chi tiết đề
               </Link>
             )}
-            <TestActions test={test} compact onComplete={onRefresh} />
+            <TestActions test={test} onComplete={onRefresh} />
           </div>
         </details>
       )}

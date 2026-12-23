@@ -1,3 +1,7 @@
+import Link from "next/link";
+import type { useAdminVersion } from "../client-api";
+import { AdminIcon } from "./admin-icons";
+import { Alert, Empty } from "./admin-ui";
 import { themeTransition } from "./admin-styles";
 
 export const workspaceMarkdown =
@@ -39,3 +43,27 @@ export const field = [
 export const checkbox =
   "flex cursor-pointer items-start gap-[9px] text-[13px] leading-[1.7] [&>input]:mt-[3px] [&>input]:size-[16px] [&>input]:shrink-0 [&>input]:accent-[var(--primary)] has-[:disabled]:cursor-not-allowed";
 export const ruleBox = "grid min-w-0 gap-3 border-t border-solid border-[color:var(--border)] pt-4 text-[13px] leading-relaxed [&>h3]:font-semibold [&>h4]:font-semibold";
+
+export function VersionLoadState({ resource, loadingTitle, backHref, backLabel, message }: {
+  resource: ReturnType<typeof useAdminVersion>;
+  loadingTitle: string;
+  backHref: string;
+  backLabel: string;
+  message?: string | null;
+}) {
+  const { loading, error, refresh } = resource;
+  return (
+    <main className="mx-auto grid w-[min(660px,calc(100%_-_40px))] gap-6 py-14">
+      <Link className={textButton} href={backHref}>
+        <AdminIcon name="back" />{backLabel}
+      </Link>
+      {message && <Alert>{message}. Tải lại để xem nội dung mới nhất.</Alert>}
+      <Empty
+        loading={loading}
+        title={loading ? loadingTitle : "Chưa thể tải phiên bản"}
+        description={error}
+        onRetry={error ? () => void refresh() : undefined}
+      />
+    </main>
+  );
+}

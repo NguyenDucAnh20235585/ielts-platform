@@ -6,17 +6,27 @@ export const adminControls = [
   "[&_:focus-visible:not([data-workspace-local-focus])]:[outline:3px_solid_var(--brand-accent)] [&_:focus-visible:not([data-workspace-local-focus])]:outline-offset-[5px]",
 ].join(" ");
 
-export const panel = `min-w-0 rounded-[14px] border border-solid border-[color:var(--border)] bg-[var(--surface)] ${themeTransition}`;
 export const pageHeading =
   "text-[clamp(25px,2.4vw,32px)] font-[700] leading-[1.4] tracking-[-0.7px] text-[color:var(--text)] [overflow-wrap:anywhere]";
 export const sectionHeading = "text-[20px] font-[600] leading-[1.5] [@media(max-width:600px)]:text-[18px]";
-export const headingIcon = `grid size-[40px] shrink-0 place-items-center rounded-[9px] bg-[var(--secondary)] text-[color:var(--on-secondary)] ${themeTransition}`;
+
+export const listDividers = "divide-y divide-[color:var(--border)] border-y border-solid border-[color:var(--border)]";
+export const listRow = [
+  "grid min-w-0 grid-cols-1 items-center gap-x-5 gap-y-2 px-1 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:px-2",
+  "hover:bg-[var(--surface-hover)] focus-within:bg-[var(--surface-hover)]",
+  themeTransition,
+].join(" ");
+export const textAction = [
+  "inline-flex min-h-11 items-center gap-2 rounded-md text-[13px]! font-medium! text-[color:var(--primary)]!",
+  "hover:underline! hover:underline-offset-4",
+  themeTransition,
+].join(" ");
 
 const button = [
   "inline-flex items-center justify-center gap-[8px] rounded-[8px] border border-solid font-[600]! leading-[1.6]! whitespace-nowrap",
   themeTransition,
 ].join(" ");
-export const actionButton = `${button} min-h-[44px] px-[16px] py-[10px] text-[13px]!`;
+const actionButton = `${button} min-h-[44px] px-[16px] py-[10px] text-[13px]!`;
 const smallAction = `${button} min-h-[36px] px-[10px] py-[7px] text-[12px]!`;
 const primaryColors =
   "border-[color:var(--primary)] bg-[var(--primary)] text-[color:var(--on-primary)]! hover:not-disabled:border-[color:var(--primary-hover)] hover:not-disabled:bg-[var(--primary-hover)]";

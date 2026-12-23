@@ -1,50 +1,40 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { foundationClasses } from "@/frontend/features/foundation/foundation-primitives";
-import { useAdminResource } from "../client-api";
-import type { VersionEditor } from "../client-types";
-import { AdminIcon } from "../components/admin-icons";
-import { Alert, ConfirmModal, Empty } from "../components/admin-ui";
+import { useAdminVersion } from "../client-api";
+import { ConfirmModal } from "../components/admin-ui";
 import { EditorActions } from "../components/editor-actions";
 import { SettingsForm } from "../components/settings-form";
 import { ValidationPanel } from "../components/validation-panel";
 import { WorkspaceContent } from "../components/workspace-content";
 import { WorkspaceHeader } from "../components/workspace-header";
-import { scrollPane, textButton, workspaceMarkdown } from "../components/workspace-ui";
+import { scrollPane, VersionLoadState, workspaceMarkdown } from "../components/workspace-ui";
 import { useAdminWorkspace, type AdminWorkspace, type WorkspaceOptions } from "../state/use-admin-workspace";
 
 export function AdminWorkspacePage({ versionId }: { versionId: string }) {
-  const url = "/api/admin/test-versions/" + encodeURIComponent(versionId);
-  const { data, loading, error, refresh } = useAdminResource<VersionEditor>(url);
+  const resource = useAdminVersion(versionId);
   const [message, setMessage] = useState<string | null>(null);
 
-  if (!data) {
+  if (!resource.data) {
     return (
-      <main className="mx-auto grid w-[min(660px,calc(100%_-_40px))] gap-6 py-14">
-        <Link className={textButton} href="/admin/tests">
-          <AdminIcon name="back" />Danh sách đề
-        </Link>
-        {message && <Alert>{message}. Tải lại để xem nội dung mới nhất.</Alert>}
-        <Empty
-          loading={loading}
-          title={loading ? "Đang tải trình soạn…" : "Chưa thể tải phiên bản"}
-          description={error}
-          onRetry={error ? () => void refresh() : undefined}
-        />
-      </main>
+      <VersionLoadState
+        resource={resource}
+        loadingTitle="Đang tải trình soạn…"
+        backHref="/admin/tests"
+        backLabel="Danh sách đề"
+        message={message}
+      />
     );
   }
 
   return (
     <WorkspaceEditor
       key={versionId}
-      version={data}
-      url={url}
+      version={resource.data}
       message={message}
       notify={setMessage}
-      refresh={refresh}
+      refresh={resource.refresh}
     />
   );
 }

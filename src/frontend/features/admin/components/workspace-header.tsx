@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { FoundationThemeToggle } from "@/frontend/features/foundation/foundation-theme";
 import { skillLabel } from "@/frontend/features/student/format";
-import { testUrl, versionUrl } from "../client-types";
+import { previewUrl, testUrl } from "../client-types";
 import type { AdminWorkspace } from "../state/use-admin-workspace";
 import { AdminIcon } from "./admin-icons";
 import { smallPrimary, smallSecondary, themeTransition } from "./admin-styles";
@@ -42,7 +42,7 @@ export function WorkspaceHeader({ editor, message }: { editor: AdminWorkspace; m
           <FoundationThemeToggle />
         </div>
         <Link
-          href={versionUrl(version.id) + "/preview"}
+          href={previewUrl(version.id)}
           className={`${smallSecondary} max-sm:size-10 max-sm:px-0!`}
           aria-label="Xem trước"
           title="Xem trước"

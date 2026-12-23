@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { adminApi, AdminApiError, adminError, body } from "../client-api";
+import { adminApi, AdminApiError, adminError, body, versionApiUrl } from "../client-api";
 import type { ValidationIssue, ValidationReport, VersionEditor } from "../client-types";
 import { useAdmin } from "./admin-context";
 import type { SaveIntent } from "./use-editor-form";
@@ -12,12 +12,12 @@ import {
 
 export type WorkspaceOptions = {
   version: VersionEditor;
-  url: string;
   refresh: () => Promise<VersionEditor | null>;
   notify: (message: string | null) => void;
 };
 
-export function useAdminWorkspace({ version, url, refresh, notify }: WorkspaceOptions) {
+export function useAdminWorkspace({ version, refresh, notify }: WorkspaceOptions) {
+  const url = versionApiUrl(version.id);
   const { dirty, setDirty, confirmLeave } = useAdmin();
   const [target, setTarget] = useState(() => initialTarget(version));
   const [tab, setTab] = useState<WorkspaceTab>("content");

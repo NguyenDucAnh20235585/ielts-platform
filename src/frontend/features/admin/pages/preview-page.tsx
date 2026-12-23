@@ -8,37 +8,31 @@ import { PassagePanel } from "@/frontend/features/student/components/workspace/p
 import { QuestionsPanel } from "@/frontend/features/student/components/workspace/questions-panel";
 import { PanelDivider, useWorkspaceDisplay, WorkspaceSettings } from "@/frontend/features/student/components/workspace/workspace-display";
 import type { StudentSection } from "@/frontend/features/student/types";
-import { useAdminResource } from "../client-api";
+import { useAdminVersion } from "../client-api";
 import { versionUrl, type VersionEditor } from "../client-types";
 import { AdminIcon } from "../components/admin-icons";
 import { Empty } from "../components/admin-ui";
 import { PreviewAudio } from "../components/preview-audio";
 import { PreviewHeader } from "../components/preview-header";
 import { PreviewNavigation } from "../components/preview-navigation";
-import { textButton } from "../components/workspace-ui";
+import { textButton, VersionLoadState } from "../components/workspace-ui";
 import { useAdminPreview, type AdminPreview } from "../state/use-admin-preview";
 
 export function AdminPreviewPage({ versionId }: { versionId: string }) {
-  const url = "/api/admin/test-versions/" + encodeURIComponent(versionId);
-  const { data, loading, error, refresh } = useAdminResource<VersionEditor>(url);
+  const resource = useAdminVersion(versionId);
 
-  if (!data) {
+  if (!resource.data) {
     return (
-      <main className="mx-auto grid w-[min(660px,calc(100%_-_40px))] gap-6 py-14">
-        <Link className={textButton} href={versionUrl(versionId)}>
-          <AdminIcon name="back" />Quay lại trình soạn
-        </Link>
-        <Empty
-          loading={loading}
-          title={loading ? "Đang tải bản xem trước…" : "Chưa thể tải phiên bản"}
-          description={error}
-          onRetry={error ? () => void refresh() : undefined}
-        />
-      </main>
+      <VersionLoadState
+        resource={resource}
+        loadingTitle="Đang tải bản xem trước…"
+        backHref={versionUrl(versionId)}
+        backLabel="Quay lại trình soạn"
+      />
     );
   }
 
-  return <PreviewSession key={data.id} version={data} />;
+  return <PreviewSession key={versionId} version={resource.data} />;
 }
 
 function PreviewSession({ version }: { version: VersionEditor }) {

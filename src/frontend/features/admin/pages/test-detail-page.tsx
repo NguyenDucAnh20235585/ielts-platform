@@ -3,27 +3,20 @@
 import Link from "next/link";
 import { useState } from "react";
 import { skillLabel } from "@/frontend/features/student/format";
-import { useAdminResource } from "../client-api";
+import { testApiUrl, useAdminResource } from "../client-api";
 import { dateLabel, type AdminTest, type TestDetail } from "../client-types";
-import { AdminIcon } from "../components/admin-icons";
+import { AdminIcon, skillIcons } from "../components/admin-icons";
 import { AdminShell } from "../components/admin-shell";
-import { pageHeading, themeTransition } from "../components/admin-styles";
+import { pageHeading, textAction } from "../components/admin-styles";
 import { Empty, StatusBadge } from "../components/admin-ui";
-import { EditTestDialog } from "../components/edit-test-dialog";
+import { TestMetadataDialog } from "../components/test-metadata-dialog";
 import { TestActions } from "../components/test-actions";
 import { TestVersionList } from "../components/test-version-list";
 
 const accessLabels = { PUBLIC: "Công khai", PRIVATE: "Riêng tư", ASSIGNED: "Được giao" };
-const textAction = [
-  "inline-flex min-h-11 items-center gap-2 rounded-md text-[13px]! font-medium! text-[color:var(--primary)]!",
-  "hover:underline! hover:underline-offset-4",
-  themeTransition,
-].join(" ");
 
 export function AdminTestDetailPage({ testId }: { testId: string }) {
-  const { data, loading, error, refresh } = useAdminResource<TestDetail>(
-    "/api/admin/tests/" + encodeURIComponent(testId),
-  );
+  const { data, loading, error, refresh } = useAdminResource<TestDetail>(testApiUrl(testId));
   const [editing, setEditing] = useState(false);
 
   return (
@@ -51,7 +44,8 @@ export function AdminTestDetailPage({ testId }: { testId: string }) {
             <TestOverview test={data.test} onRefresh={refresh} />
             <TestVersionList detail={data} />
             {editing && (
-              <EditTestDialog
+              <TestMetadataDialog
+                mode="edit"
                 detail={data}
                 onClose={() => setEditing(false)}
                 onSaved={refresh}
@@ -72,7 +66,7 @@ function TestOverview({ test, onRefresh }: {
     <section aria-labelledby="test-title" className="grid min-w-0 gap-3 border-b border-solid border-[color:var(--border)] pb-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="inline-flex items-center gap-2 font-medium text-[color:var(--primary)]">
-          <AdminIcon name={test.type === "READING" ? "book" : "headphones"} width="18" height="18" />
+          <AdminIcon name={skillIcons[test.type]} width="18" height="18" />
           {skillLabel(test.type)}
         </span>
         <StatusBadge status={test.status} />
@@ -87,7 +81,7 @@ function TestOverview({ test, onRefresh }: {
           <span>Tạo <time dateTime={test.created_at}>{dateLabel(test.created_at)}</time></span>
           <span>Cập nhật <time dateTime={test.updated_at}>{dateLabel(test.updated_at)}</time></span>
         </div>
-        <TestActions test={test} compact onComplete={onRefresh} />
+        <TestActions test={test} onComplete={onRefresh} />
       </div>
     </section>
   );
