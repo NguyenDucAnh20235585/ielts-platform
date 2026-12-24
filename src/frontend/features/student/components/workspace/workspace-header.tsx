@@ -22,7 +22,19 @@ export function WorkspaceHeader({
   const timerWarning = attempt.remaining !== null && attempt.remaining < 300;
   const saveWarning = attempt.saveState === "error" || attempt.saveState === "offline";
 
-  const timer = (
+  const timer = !reading ? (
+    <strong
+      aria-label="Time remaining"
+      className={[
+        "shrink-0 whitespace-nowrap text-[20px] font-semibold leading-[1.2] tabular-nums max-[768px]:text-base",
+        timerWarning
+          ? "text-[color:var(--warning)]"
+          : "text-[color:var(--text)]"
+      ].join(" ")}
+    >
+      {clockLabel(attempt.remaining)}
+    </strong>
+  ) : (
     <span className={["flex shrink-0 items-center justify-center rounded-lg border border-solid max-[381px]:[&>svg]:w-4 motion-safe:[[data-theme-ready=true]_&]:transition-colors duration-[180ms] ease-[ease]", reading ? "gap-2 px-2 py-1" : "gap-[9px] px-3 py-[6px] max-[768px]:px-[10px] max-[768px]:py-[5px] max-[381px]:gap-[5px] max-[381px]:px-[7px]", timerWarning ? "border-[color:var(--warning)] bg-[var(--warning-surface)] text-[color:var(--warning)]" : reading ? "border-transparent bg-transparent text-[color:var(--text)]" : "border-[color:var(--border)] bg-[var(--background)] text-[color:var(--text)]"].join(" ")}>
           <AppIcon name="clock" width="19" height="19" />
           <span className="flex flex-col">
@@ -46,7 +58,7 @@ export function WorkspaceHeader({
         </div>
       )}
       <div className={["flex items-center", reading ? "min-w-0 justify-end gap-3 max-[768px]:gap-2" : "shrink-0 gap-4 max-[1201px]:gap-[10px] max-[381px]:gap-2 max-[768px]:w-full max-[768px]:justify-between"].join(" ")}>
-        {!reading && timer}
+        {!reading && attempt.remaining !== null && timer}
         <span className={["inline-flex max-w-[200px] items-center gap-[7px] text-xs font-normal leading-[1.5] max-[1201px]:max-w-[140px] max-[901px]:w-[22px] max-[768px]:w-auto max-[768px]:min-w-0 max-[768px]:max-w-none max-[768px]:flex-1 max-[768px]:gap-[5px] max-[768px]:text-[11px] max-[381px]:[&>svg]:hidden motion-safe:[[data-theme-ready=true]_&]:transition-colors duration-[180ms] ease-[ease]", saveWarning ? "text-[color:var(--danger)] [&>svg]:text-[color:var(--danger)]" : "text-[color:var(--text-muted)] [&>svg]:text-[color:var(--primary)]"].join(" ")} title={saveLabel} aria-live="polite">
           <AppIcon name={attempt.saveState === "saved" ? "check" : "cloud"} width="17" height="17" /><span className="min-w-0 max-[901px]:sr-only max-[768px]:not-sr-only max-[768px]:whitespace-normal">{displaySettings && attempt.saveState === "saved" ? "Đã lưu" : saveLabel}</span>
         </span>
