@@ -100,7 +100,11 @@ export function ListeningPlayer({ sections, version, attemptId, selectedSection,
   if (index === null && playable.length) return <div className={playerClass} role="status">Đang khôi phục audio…</div>;
   if (index === null || !section) return <div className="flex flex-wrap items-center gap-[10px] text-[color:var(--danger)] text-[12px] leading-[1.6] font-[400] shrink-0 m-0 px-[28px] py-[12px] [border-bottom:1px_solid_var(--danger)] bg-[var(--danger-surface)] [@media(max-width:767px)]:px-[16px]">Audio chưa khả dụng cho bài này.</div>;
   const replayBlocked = ended && (!settings.allow_replay || (settings.max_plays !== null && plays >= settings.max_plays));
-  return <section className={playerClass} aria-label="Audio Listening">
+  return <section className={
+      playing || (ended && !error)
+        ? "hidden"
+        : playerClass
+    } aria-label="Audio Listening">
     <audio ref={audioRef} src={section.audio?.url} preload="auto"
       onLoadedMetadata={() => {
         const player = audioRef.current;
