@@ -112,17 +112,19 @@ export function useAdminResource<T>(url: string | null) {
 
     const controller = new AbortController();
     request.current = controller;
-    try {
-      const data = await adminApi<T>(url, { signal: controller.signal });
-      if (controller.signal.aborted) return null;
-      setState({ url, data, error: null, loading: false });
-      return data;
-    } catch (error) {
-      if (!controller.signal.aborted) {
-        setState({ url, data: null, error: adminError(error), loading: false });
-      }
-      return null;
-    }
+    return adminApi<T>(url, { signal: controller.signal }).then(
+      (data) => {
+        if (controller.signal.aborted) return null;
+        setState({ url, data, error: null, loading: false });
+        return data;
+      },
+      (error: unknown) => {
+        if (!controller.signal.aborted) {
+          setState({ url, data: null, error: adminError(error), loading: false });
+        }
+        return null;
+      },
+    );
   }, [url]);
 
   const refresh = useCallback(() => {

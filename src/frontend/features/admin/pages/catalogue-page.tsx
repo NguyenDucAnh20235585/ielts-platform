@@ -112,7 +112,10 @@ function CatalogueResults({ catalogue, onPage, onCreate }: {
   );
 }
 
-function CatalogueFilters({ filters, total }: { filters: Catalogue["filters"]; total?: number }) {
+function CatalogueFilters({
+  filters: { searchInput, search, scheduleSearch, status, active, clearFilters, type, update },
+  total,
+}: { filters: Catalogue["filters"]; total?: number }) {
   return (
     <section aria-label="Tìm kiếm và lọc đề" className="grid min-w-0 gap-3">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
@@ -121,7 +124,7 @@ function CatalogueFilters({ filters, total }: { filters: Catalogue["filters"]; t
           className="relative min-w-0 flex-1 max-sm:basis-full"
           onSubmit={(event) => {
             event.preventDefault();
-            filters.update();
+            update();
           }}
         >
           <AdminIcon
@@ -131,14 +134,14 @@ function CatalogueFilters({ filters, total }: { filters: Catalogue["filters"]; t
             className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-[color:var(--text-muted)]"
           />
           <input
-            ref={filters.searchInput}
+            ref={searchInput}
             type="search"
             aria-label="Tìm theo tên đề"
             placeholder="Tìm theo tên đề…"
             maxLength={100}
-            defaultValue={filters.search}
-            onChange={filters.scheduleSearch}
-            onCompositionEnd={filters.scheduleSearch}
+            defaultValue={search}
+            onChange={scheduleSearch}
+            onCompositionEnd={scheduleSearch}
             className={[
               "min-h-11 w-full rounded-lg border border-solid border-[color:var(--control-border)] bg-[var(--surface)] pr-4 pl-11",
               "text-[color:var(--text)] placeholder:text-[color:var(--text-muted)] focus:border-[color:var(--primary)] max-sm:text-[16px]!",
@@ -149,17 +152,17 @@ function CatalogueFilters({ filters, total }: { filters: Catalogue["filters"]; t
         <select
           className={`${filterSelect} bg-[var(--surface)]! text-[14px]! max-sm:flex-1 max-sm:text-[16px]!`}
           aria-label="Trạng thái đề"
-          value={filters.status}
-          onChange={(event) => filters.update({ status: event.target.value })}
+          value={status}
+          onChange={(event) => update({ status: event.target.value })}
         >
           <option value="">Tất cả trạng thái</option>
           {catalogueStatuses.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
-        {filters.active && (
+        {active && (
           <button
             type="button"
             className={`min-h-11 rounded-md px-2 text-[13px]! font-medium! text-[color:var(--primary)] hover:bg-[var(--surface-hover)] ${themeTransition}`}
-            onClick={filters.clearFilters}
+            onClick={clearFilters}
           >
             Xóa bộ lọc
           </button>
@@ -172,8 +175,8 @@ function CatalogueFilters({ filters, total }: { filters: Catalogue["filters"]; t
             <button
               key={value}
               type="button"
-              aria-pressed={filters.type === value}
-              onClick={() => filters.update({ type: value })}
+              aria-pressed={type === value}
+              onClick={() => update({ type: value })}
               className={[
                 "min-h-11 border-b-2 border-solid border-transparent px-1 font-medium! text-[color:var(--text-muted)]",
                 "hover:text-[color:var(--primary)] aria-pressed:border-[color:var(--primary)] aria-pressed:font-semibold! aria-pressed:text-[color:var(--primary)]",

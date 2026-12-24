@@ -80,20 +80,20 @@ function useHeaderMenu() {
 }
 
 function TestNavigation({ skill, title }: { skill?: string; title: string }) {
-  const menu = useHeaderMenu();
+  const { container, trigger, open, close, toggle } = useHeaderMenu();
   const current = testLinks.find((item) => item.skill === skill);
   const label = current?.skill ? current.label : title;
 
   return (
-    <div ref={menu.container} className="ml-auto flex h-full items-center sm:relative sm:ml-0">
+    <div ref={container} className="ml-auto flex h-full items-center sm:relative sm:ml-0">
       <button
-        ref={menu.trigger}
+        ref={trigger}
         type="button"
         aria-label={`Điều hướng quản trị, ${label}`}
-        aria-expanded={menu.open}
+        aria-expanded={open}
         aria-controls="admin-navigation"
         className={`${menuTrigger} min-w-10 px-2 font-medium! sm:px-3`}
-        onClick={menu.toggle}
+        onClick={toggle}
       >
         <AdminIcon name="menu" className="sm:hidden" />
         <span className="hidden sm:inline">{label}</span>
@@ -102,14 +102,14 @@ function TestNavigation({ skill, title }: { skill?: string; title: string }) {
       <nav
         id="admin-navigation"
         aria-label="Điều hướng quản trị"
-        hidden={!menu.open}
+        hidden={!open}
         className={`${menuPanel} right-0 w-60 max-sm:max-w-full sm:right-auto sm:left-0`}
       >
         {testLinks.map((item) => (
           <Link
             key={item.skill}
             href={item.skill ? `/admin/tests?type=${item.skill}` : "/admin/tests"}
-            onNavigate={menu.close}
+            onNavigate={close}
             aria-current={item === current ? "page" : undefined}
             className={`${menuLink} aria-[current=page]:bg-[var(--secondary)] aria-[current=page]:text-[color:var(--on-secondary)]!`}
           >
@@ -125,31 +125,31 @@ function TestNavigation({ skill, title }: { skill?: string; title: string }) {
 
 function AdminAccountMenu() {
   const { user, logout } = useAdmin();
-  const menu = useHeaderMenu();
+  const { container, trigger, open, close, toggle } = useHeaderMenu();
   const name = user.profile.display_name?.trim() || user.email?.split("@")[0] || "Quản trị viên";
 
   return (
-    <div ref={menu.container} className="relative flex h-full items-center">
+    <div ref={container} className="relative flex h-full items-center">
       <button
-        ref={menu.trigger}
+        ref={trigger}
         type="button"
         aria-label={`Tài khoản quản trị, ${name}`}
-        aria-expanded={menu.open}
+        aria-expanded={open}
         aria-controls="admin-account"
         className={`${menuTrigger} px-1`}
-        onClick={menu.toggle}
+        onClick={toggle}
       >
         <span className="grid size-9 place-items-center rounded-full bg-[var(--secondary)] font-semibold text-[color:var(--on-secondary)]">
           {name.charAt(0).toUpperCase()}
         </span>
         {menuChevron}
       </button>
-      <div id="admin-account" hidden={!menu.open} className={`${menuPanel} right-0 w-[min(280px,calc(100vw_-_36px))]`}>
+      <div id="admin-account" hidden={!open} className={`${menuPanel} right-0 w-[min(280px,calc(100vw_-_36px))]`}>
         <div className="mb-2 border-b border-solid border-[color:var(--border)] px-3 py-3 [overflow-wrap:anywhere]">
           <p className="font-semibold">{name}</p>
           {user.email && <p className="mt-1 text-xs text-[color:var(--text-muted)]">{user.email}</p>}
         </div>
-        <Link href="/student" className={menuLink} onNavigate={menu.close}>
+        <Link href="/student" className={menuLink} onNavigate={close}>
           <AdminIcon name="arrow" width="18" height="18" />
           Khu vực học viên
         </Link>
@@ -157,7 +157,7 @@ function AdminAccountMenu() {
           type="button"
           className={`${menuItem} text-[color:var(--text-muted)] hover:bg-[var(--danger-surface)] hover:text-[color:var(--danger)]`}
           onClick={() => {
-            menu.close();
+            close();
             logout();
           }}
         >
