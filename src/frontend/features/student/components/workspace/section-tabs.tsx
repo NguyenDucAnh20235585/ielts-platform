@@ -77,7 +77,7 @@ export function SectionTabs({
                   : "border-[color:var(--control-border)] bg-[var(--surface)] font-medium text-[color:var(--text-muted)]"
               ].join(" ")
             : [
-                "min-h-[48px] shrink-0 whitespace-nowrap rounded-none border-0 border-b-2 border-solid bg-transparent px-3 py-2 text-[13px] leading-[1.5]",
+                "inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-none border-0 border-b-2 border-solid bg-transparent px-3 py-2 text-[13px] leading-[1.5]",
                 "hover:bg-[var(--surface-hover)] hover:text-[color:var(--text)] max-[768px]:text-xs",
                 "focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-[color:var(--brand-accent)] focus-visible:outline-offset-[-3px]",
                 active
@@ -97,7 +97,7 @@ export function SectionTabs({
               {listening ? "Section" : "Passage"} {item.order_no}
 
               {!listening && (
-                <small className="ml-[6px] text-xs font-normal tabular-nums text-[color:var(--text-muted)]">
+                <small className="text-xs font-normal tabular-nums text-[color:var(--text-muted)]">
                   {passageProgress(item)}
                 </small>
               )}

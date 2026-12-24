@@ -37,7 +37,11 @@ export type StructureColumns = {
  * `mode` picks the settings shown in `version` (an attempt's mode, D-015).
  * Without it: the first enabled mode, MOCK before PRACTICE ('mock' < 'practice').
  */
-export function structureColumns(sql: Queryable, versionId: string, mode?: DbTestMode) {
+export function structureColumns(
+  sql: Queryable,
+  versionId: string,
+  mode?: DbTestMode,
+) {
   return sql`
     (select row_to_json(v) from (
        select tv.id, tv.test_id, tv.version_number, t.title, t.type, m.mode, m.time_limit_seconds,
@@ -60,7 +64,7 @@ export function structureColumns(sql: Queryable, versionId: string, mode?: DbTes
        from public.question_groups g
        join public.sections s on s.id = g.section_id
        cross join lateral (
-         select g.id, g.section_id, g.position, g.instructions, g.content, g.options, g.rules, g.image_object_key
+         select g.id, g.section_id, g.position, g.title, g.instructions, g.content, g.options, g.rules, g.image_object_key
        ) r
        where s.test_version_id = ${versionId}) as groups,
     (select coalesce(json_agg(r order by s.position, g.position, q.position), '[]')
@@ -76,11 +80,18 @@ export function structureColumns(sql: Queryable, versionId: string, mode?: DbTes
 }
 
 /** The structure from structureColumns, or null if the version does not exist. */
-export function toStructure(row: StructureColumns | undefined): VersionStructure | null {
+export function toStructure(
+  row: StructureColumns | undefined,
+): VersionStructure | null {
   if (!row?.version) {
     return null;
   }
-  return { version: row.version, sections: row.sections, groups: row.groups, questions: row.questions };
+  return {
+    version: row.version,
+    sections: row.sections,
+    groups: row.groups,
+    questions: row.questions,
+  };
 }
 
 /**
@@ -93,7 +104,9 @@ export async function loadVersionStructure(
   versionId: string,
   mode?: DbTestMode,
 ): Promise<VersionStructure | null> {
-  const rows = await sql<StructureColumns[]>`select ${structureColumns(sql, versionId, mode)}`;
+  const rows = await sql<
+    StructureColumns[]
+  >`select ${structureColumns(sql, versionId, mode)}`;
   return toStructure(rows[0]);
 }
 
@@ -116,7 +129,9 @@ export async function loadStudentContent(
   );
 }
 
-export type Preload = { audio: { section_id: string; url: string; expires_at: string | null }[] };
+export type Preload = {
+  audio: { section_id: string; url: string; expires_at: string | null }[];
+};
 
 export type AudioRow = { id: string; audio_object_key: string };
 
@@ -124,13 +139,18 @@ export type AudioRow = { id: string; audio_object_key: string };
 export function toPreload(rows: readonly AudioRow[]): Preload {
   const audio = rows.flatMap((row) => {
     const media = resolveMediaUrl(row.audio_object_key);
-    return media ? [{ section_id: row.id, url: media.url, expires_at: media.expires_at }] : [];
+    return media
+      ? [{ section_id: row.id, url: media.url, expires_at: media.expires_at }]
+      : [];
   });
   return { audio };
 }
 
 /** Audio the FE should buffer before calling `begin` (api-contract §5, D-013). */
-export async function loadPreload(sql: Queryable, versionId: string): Promise<Preload> {
+export async function loadPreload(
+  sql: Queryable,
+  versionId: string,
+): Promise<Preload> {
   const rows = await sql<AudioRow[]>`
     select id, audio_object_key
     from public.sections
