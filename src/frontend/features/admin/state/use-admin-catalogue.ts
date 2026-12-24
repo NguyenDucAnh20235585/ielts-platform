@@ -77,6 +77,6 @@ export function useAdminCatalogue() {
     filters: {
       type, status, search, searchInput, scheduleSearch, update, clearFilters,
       active: Boolean(type || status || search),
-    },
+    } as const,
   };
 }
