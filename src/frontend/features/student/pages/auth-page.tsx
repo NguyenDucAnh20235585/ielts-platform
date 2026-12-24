@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 import { authMessage } from "@/frontend/features/auth/auth-message";
 import {
   accentLinkClassName, authInputClass, AuthNotice, AuthSubmitButton, PasswordToggle, textLinkClassName, themeTransition,
@@ -12,14 +11,12 @@ import { supabaseBrowser } from "@/frontend/features/auth/supabase-browser";
 import FoundationIcon from "@/frontend/features/foundation/foundation-icons";
 import { errorText } from "../api";
 
-type AuthMode = "register" | "forgot" | "reset";
+type AuthMode = "forgot" | "reset";
 const headings: Record<AuthMode, string> = {
-  register: "Tạo tài khoản",
   forgot: "Quên mật khẩu?",
   reset: "Đặt mật khẩu mới",
 };
 const descriptions: Record<AuthMode, string> = {
-  register: "Lưu tiến trình và theo dõi kết quả sau mỗi buổi luyện tập.",
   forgot: "Nhập email đã đăng ký để nhận liên kết khôi phục mật khẩu.",
   reset: "Tạo mật khẩu mới để tiếp tục luyện tập cùng Ms Chau’s IELTS.",
 };
@@ -29,7 +26,6 @@ const labelClassName = `text-[color:var(--text)] text-[13px] font-[500] leading-
 const inputClassName = `${authInputClass} bg-[var(--background)] [&:-webkit-autofill]:[box-shadow:0_0_0_1000px_var(--background)_inset]`;
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -57,17 +53,11 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    if ((mode === "register" || mode === "reset") && password !== confirm) { setError("Hai mật khẩu chưa khớp."); return; }
+    if (mode === "reset" && password !== confirm) { setError("Hai mật khẩu chưa khớp."); return; }
     setBusy(true); setError(null); setMessage(null);
     try {
       const supabase = supabaseBrowser();
-      if (mode === "register") {
-        const { data, error: authError } = await supabase.auth.signUp({ email: email.trim(), password,
-          options: { emailRedirectTo: window.location.origin + "/login" } });
-        if (authError) { setError(authMessage(authError.code)); return; }
-        if (data.session) { router.replace("/student"); router.refresh(); }
-        else setMessage("Kiểm tra hộp thư và mở liên kết xác nhận email để hoàn tất đăng ký.");
-      } else if (mode === "forgot") {
+      if (mode === "forgot") {
         const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/reset-password" });
         if (authError) { setError(authMessage(authError.code)); return; }
         setMessage("Nếu email có tài khoản, bạn sẽ nhận được liên kết đặt lại mật khẩu.");
@@ -93,11 +83,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       >
         <div className="mb-[26px] text-center [@media(max-width:600px)]:mb-[24px]">
           <span className={`mx-auto mb-[18px] grid size-[48px] place-items-center rounded-[12px] border border-solid border-[color:var(--border)] bg-[var(--secondary)] text-[color:var(--on-secondary)] ${themeTransition}`}>
-            <FoundationIcon
-              name={mode === "register" ? "user-plus" : "shield"}
-              width="26"
-              height="26"
-            />
+            <FoundationIcon name="shield" width="26" height="26" />
           </span>
           <p className={`m-0 mb-[12px] text-[color:var(--text-muted)] text-[9px] font-[500] tracking-[2.2px] leading-[1.8] [@media(max-width:380px)]:text-[8px] [@media(max-width:380px)]:tracking-[1.6px] ${themeTransition}`}>
             READING &amp; LISTENING PRACTICE
@@ -135,7 +121,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
 
           {mode !== "forgot" && (
             <div className={fieldClassName}>
-              <label className={labelClassName} htmlFor="auth-password">{mode === "reset" ? "Mật khẩu mới" : "Mật khẩu"}</label>
+              <label className={labelClassName} htmlFor="auth-password">Mật khẩu mới</label>
               <div className="relative">
                 <input
                   className={`${inputClassName} pr-[60px]`}
@@ -162,7 +148,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
             </div>
           )}
 
-          {(mode === "register" || mode === "reset") && (
+          {mode === "reset" && (
             <div className={fieldClassName}>
               <label className={labelClassName} htmlFor="auth-confirm">Xác nhận mật khẩu</label>
               <input
@@ -181,18 +167,14 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           )}
 
           <AuthSubmitButton busy={busy} disabled={!recoveryReady}>
-            {mode === "register" ? "Tạo tài khoản" : mode === "forgot" ? "Gửi liên kết khôi phục" : "Cập nhật mật khẩu"}
+            {mode === "forgot" ? "Gửi liên kết khôi phục" : "Cập nhật mật khẩu"}
           </AuthSubmitButton>
         </form>
 
         <div className={`mt-[24px] border-t border-solid border-[color:var(--border)] pt-[22px] text-center text-[color:var(--text-muted)] text-[12px] leading-[1.8] [&>a]:ml-[4px] [@media(max-width:380px)]:text-[11px] ${themeTransition}`}>
-          {mode === "register" ? (
-            <>Đã có tài khoản? <Link href="/login" className={accentLinkClassName}>Đăng nhập</Link></>
-          ) : (
-            <Link href={mode === "reset" && message ? "/student" : "/login"} className={accentLinkClassName}>
-              {mode === "reset" && message ? "Vào khu vực học viên" : "Quay lại đăng nhập"}
-            </Link>
-          )}
+          <Link href={mode === "reset" && message ? "/student" : "/login"} className={accentLinkClassName}>
+            {mode === "reset" && message ? "Vào khu vực học viên" : "Quay lại đăng nhập"}
+          </Link>
         </div>
         <Link href="/" className={`${textLinkClassName} mx-auto mt-[14px] flex w-fit items-center justify-center gap-[6px] text-[color:var(--text-muted)]! text-[11px] leading-[1.8] [&:hover]:text-[color:var(--brand-accent)]!`}>
           <FoundationIcon name="arrow" className="rotate-180" width="15" height="15" />Trang chủ

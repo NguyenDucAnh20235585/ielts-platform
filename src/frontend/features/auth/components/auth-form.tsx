@@ -10,8 +10,31 @@ export const authInputClass = [
   "[&:-webkit-autofill]:[-webkit-text-fill-color:var(--text)]",
   themeTransition,
 ].join(" ");
+export const surfaceInputClass = `${authInputClass} bg-[var(--surface)] [&:-webkit-autofill]:[box-shadow:0_0_0_1000px_var(--surface)_inset]`;
 export const textLinkClassName = `font-[500] underline-offset-[4px] [&:hover]:underline! ${themeTransition}`;
 export const accentLinkClassName = `${textLinkClassName} text-[color:var(--brand-accent)]!`;
+
+export function AuthEmailField({ autoComplete = "email", readOnly }: {
+  autoComplete?: "email" | "username";
+  readOnly: boolean;
+}) {
+  return (
+    <div className="mb-5 grid gap-2">
+      <label className="font-medium" htmlFor="auth-email">Email</label>
+      <input
+        id="auth-email"
+        className={`${surfaceInputClass} pr-3.5`}
+        name="email"
+        type="email"
+        autoComplete={autoComplete}
+        autoCapitalize="none"
+        spellCheck={false}
+        required
+        readOnly={readOnly}
+      />
+    </div>
+  );
+}
 
 export function AuthNotice({ children, danger = false }: { children: ReactNode; danger?: boolean }) {
   return (

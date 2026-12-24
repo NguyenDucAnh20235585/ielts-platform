@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useLogin } from "../state/use-login";
-import { accentLinkClassName, authInputClass, AuthNotice, AuthSubmitButton, PasswordToggle } from "./auth-form";
-
-const inputClassName = `${authInputClass} bg-[var(--surface)] [&:-webkit-autofill]:[box-shadow:0_0_0_1000px_var(--surface)_inset]`;
+import {
+  accentLinkClassName, AuthEmailField, AuthNotice, AuthSubmitButton, PasswordToggle, surfaceInputClass,
+} from "./auth-form";
 
 export function LoginForm() {
   const { status, error, submit, clearError } = useLogin();
@@ -22,27 +22,14 @@ export function LoginForm() {
     >
       {error && <AuthNotice danger>{error}</AuthNotice>}
 
-      <div className="mb-5 grid gap-2">
-        <label className="font-medium" htmlFor="auth-email">Email</label>
-        <input
-          id="auth-email"
-          className={`${inputClassName} pr-3.5`}
-          name="email"
-          type="email"
-          autoComplete="username"
-          autoCapitalize="none"
-          spellCheck={false}
-          required
-          readOnly={submitting}
-        />
-      </div>
+      <AuthEmailField autoComplete="username" readOnly={submitting} />
 
       <div className="mb-6 grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-2">
         <label className="font-medium" htmlFor="auth-password">Mật khẩu</label>
         <div className="relative col-span-full row-start-2">
           <input
             id="auth-password"
-            className={`${inputClassName} pr-14`}
+            className={`${surfaceInputClass} pr-14`}
             name="password"
             type={visible ? "text" : "password"}
             autoComplete="current-password"
