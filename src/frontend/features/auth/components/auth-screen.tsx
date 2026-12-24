@@ -1,7 +1,6 @@
 import { Be_Vietnam_Pro } from "next/font/google";
-import Link from "next/link";
-import type { ReactNode } from "react";
-import { accentLinkClassName } from "./auth-form";
+import type { ComponentProps, ReactNode } from "react";
+import { AuthAccountLink } from "./auth-form";
 import { AuthShell } from "./auth-shell";
 
 const accountFont = Be_Vietnam_Pro({
@@ -14,7 +13,7 @@ type AuthScreenProps = {
   headingId: string;
   title: string;
   children: ReactNode;
-  accountLink: { prompt?: string; href: string; label: string };
+  accountLink?: ComponentProps<typeof AuthAccountLink>;
 };
 
 export function AuthScreen({ headingId, title, children, accountLink }: AuthScreenProps) {
@@ -36,12 +35,7 @@ export function AuthScreen({ headingId, title, children, accountLink }: AuthScre
           <path d="M22 14C84 5 162 5 215 12" strokeOpacity=".3" />
         </svg>
         {children}
-        <p className="mt-6 mb-0 text-center text-sm leading-6 text-[color:var(--text-muted)]">
-          {accountLink.prompt && `${accountLink.prompt} `}
-          <Link href={accountLink.href} className={`${accentLinkClassName} inline-block py-1`}>
-            {accountLink.label}
-          </Link>
-        </p>
+        {accountLink && <AuthAccountLink {...accountLink} />}
       </section>
     </AuthShell>
   );

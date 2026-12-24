@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { authMessage } from "../auth-message";
 import { supabaseBrowser } from "../supabase-browser";
+import { readConfirmedPassword } from "./password-validation";
 
 type RegisterState =
   | { status: "ready" | "submitting" | "mismatch" }
@@ -19,17 +20,13 @@ export function useRegister() {
     if (state.status === "submitting" || state.status === "confirmation") return;
 
     const form = event.currentTarget;
-    const fields = new FormData(form);
-    const email = String(fields.get("email") ?? "").trim();
-    const password = String(fields.get("password") ?? "");
-
-    if (password !== fields.get("confirmPassword")) {
+    const password = readConfirmedPassword(form);
+    if (password === null) {
       setState({ status: "mismatch" });
-      const confirm = form.elements.namedItem("confirmPassword");
-      if (confirm instanceof HTMLInputElement) confirm.focus();
       return;
     }
 
+    const email = String(new FormData(form).get("email") ?? "").trim();
     setState({ status: "submitting" });
     try {
       const { data, error } = await supabaseBrowser().auth.signUp({

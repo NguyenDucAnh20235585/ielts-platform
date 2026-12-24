@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import FoundationIcon from "@/frontend/features/foundation/foundation-icons";
 
@@ -13,6 +14,17 @@ export const authInputClass = [
 export const surfaceInputClass = `${authInputClass} bg-[var(--surface)] [&:-webkit-autofill]:[box-shadow:0_0_0_1000px_var(--surface)_inset]`;
 export const textLinkClassName = `font-[500] underline-offset-[4px] [&:hover]:underline! ${themeTransition}`;
 export const accentLinkClassName = `${textLinkClassName} text-[color:var(--brand-accent)]!`;
+
+export function AuthAccountLink({ prompt, href, label }: { prompt?: string; href: string; label: string }) {
+  return (
+    <p className="mt-6 mb-0 text-center text-sm leading-6 text-[color:var(--text-muted)]">
+      {prompt && `${prompt} `}
+      <Link href={href} className={`${accentLinkClassName} inline-block py-1`}>
+        {label}
+      </Link>
+    </p>
+  );
+}
 
 export function AuthEmailField({ autoComplete = "email", readOnly }: {
   autoComplete?: "email" | "username";
