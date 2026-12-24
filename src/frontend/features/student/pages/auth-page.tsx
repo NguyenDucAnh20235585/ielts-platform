@@ -11,13 +11,11 @@ import { supabaseBrowser } from "@/frontend/features/auth/supabase-browser";
 import FoundationIcon from "@/frontend/features/foundation/foundation-icons";
 import { errorText } from "../api";
 
-type AuthMode = "forgot" | "reset";
+type AuthMode = "reset";
 const headings: Record<AuthMode, string> = {
-  forgot: "Quên mật khẩu?",
   reset: "Đặt mật khẩu mới",
 };
 const descriptions: Record<AuthMode, string> = {
-  forgot: "Nhập email đã đăng ký để nhận liên kết khôi phục mật khẩu.",
   reset: "Tạo mật khẩu mới để tiếp tục luyện tập cùng Ms Chau’s IELTS.",
 };
 
@@ -26,14 +24,13 @@ const labelClassName = `text-[color:var(--text)] text-[13px] font-[500] leading-
 const inputClassName = `${authInputClass} bg-[var(--background)] [&:-webkit-autofill]:[box-shadow:0_0_0_1000px_var(--background)_inset]`;
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const [recoveryReady, setRecoveryReady] = useState(mode !== "reset");
+  const [recoveryReady, setRecoveryReady] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -41,31 +38,23 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
       const supabase = supabaseBrowser();
       void supabase.auth.getSession().then(({ data, error: sessionError }) => {
         if (!active) return;
-        if (mode === "reset") {
-          setRecoveryReady(Boolean(data.session));
-          if (!data.session || sessionError) setError("Liên kết khôi phục chưa hợp lệ hoặc đã hết hạn. Hãy yêu cầu gửi lại email.");
-        }
+        setRecoveryReady(Boolean(data.session));
+        if (!data.session || sessionError) setError("Liên kết khôi phục chưa hợp lệ hoặc đã hết hạn. Hãy yêu cầu gửi lại email.");
       }).catch((err: unknown) => { if (active) setError(errorText(err)); });
     } catch (err) { void Promise.resolve().then(() => { if (active) setError(errorText(err)); }); }
     return () => { active = false; };
-  }, [mode]);
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    if (mode === "reset" && password !== confirm) { setError("Hai mật khẩu chưa khớp."); return; }
+    if (password !== confirm) { setError("Hai mật khẩu chưa khớp."); return; }
     setBusy(true); setError(null); setMessage(null);
     try {
       const supabase = supabaseBrowser();
-      if (mode === "forgot") {
-        const { error: authError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin + "/reset-password" });
-        if (authError) { setError(authMessage(authError.code)); return; }
-        setMessage("Nếu email có tài khoản, bạn sẽ nhận được liên kết đặt lại mật khẩu.");
-      } else {
-        const { error: authError } = await supabase.auth.updateUser({ password });
-        if (authError) { setError(authMessage(authError.code)); return; }
-        setMessage("Mật khẩu đã được cập nhật. Bạn có thể tiếp tục vào khu vực học viên.");
-      }
+      const { error: authError } = await supabase.auth.updateUser({ password });
+      if (authError) { setError(authMessage(authError.code)); return; }
+      setMessage("Mật khẩu đã được cập nhật. Bạn có thể tiếp tục vào khu vực học viên.");
     } catch (err) { setError(errorText(err)); }
     finally { setBusy(false); }
   }
@@ -100,80 +89,57 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
         {message && <AuthNotice>{message}</AuthNotice>}
 
         <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-[18px]" aria-busy={busy}>
-          {mode !== "reset" && (
-            <div className={fieldClassName}>
-              <label className={labelClassName} htmlFor="auth-email">Email</label>
+          <div className={fieldClassName}>
+            <label className={labelClassName} htmlFor="auth-password">Mật khẩu mới</label>
+            <div className="relative">
               <input
-                className={`${inputClassName} pr-[14px]`}
-                id="auth-email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                spellCheck={false}
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-                placeholder="Nhập email của bạn"
-              />
-            </div>
-          )}
-
-          {mode !== "forgot" && (
-            <div className={fieldClassName}>
-              <label className={labelClassName} htmlFor="auth-password">Mật khẩu mới</label>
-              <div className="relative">
-                <input
-                  className={`${inputClassName} pr-[60px]`}
-                  id="auth-password"
-                  name="password"
-                  type={show ? "text" : "password"}
-                  autoComplete="new-password"
-                  required
-                  minLength={8}
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  placeholder="Tạo mật khẩu của bạn"
-                  aria-describedby="auth-password-hint"
-                />
-                <PasswordToggle
-                  visible={show}
-                  onToggle={() => setShow(!show)}
-                  controls="auth-password auth-confirm"
-                />
-              </div>
-              <p id="auth-password-hint" className={`m-0 text-[color:var(--text-muted)] text-[11px] leading-[1.6] ${themeTransition}`}>
-                Sử dụng ít nhất 8 ký tự.
-              </p>
-            </div>
-          )}
-
-          {mode === "reset" && (
-            <div className={fieldClassName}>
-              <label className={labelClassName} htmlFor="auth-confirm">Xác nhận mật khẩu</label>
-              <input
-                className={`${inputClassName} pr-[14px]`}
-                id="auth-confirm"
-                name="confirmPassword"
+                className={`${inputClassName} pr-[60px]`}
+                id="auth-password"
+                name="password"
                 type={show ? "text" : "password"}
                 autoComplete="new-password"
                 required
                 minLength={8}
-                value={confirm}
-                onChange={(event) => setConfirm(event.target.value)}
-                placeholder="Nhập lại mật khẩu"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Tạo mật khẩu của bạn"
+                aria-describedby="auth-password-hint"
+              />
+              <PasswordToggle
+                visible={show}
+                onToggle={() => setShow(!show)}
+                controls="auth-password auth-confirm"
               />
             </div>
-          )}
+            <p id="auth-password-hint" className={`m-0 text-[color:var(--text-muted)] text-[11px] leading-[1.6] ${themeTransition}`}>
+              Sử dụng ít nhất 8 ký tự.
+            </p>
+          </div>
+
+          <div className={fieldClassName}>
+            <label className={labelClassName} htmlFor="auth-confirm">Xác nhận mật khẩu</label>
+            <input
+              className={`${inputClassName} pr-[14px]`}
+              id="auth-confirm"
+              name="confirmPassword"
+              type={show ? "text" : "password"}
+              autoComplete="new-password"
+              required
+              minLength={8}
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+              placeholder="Nhập lại mật khẩu"
+            />
+          </div>
 
           <AuthSubmitButton busy={busy} disabled={!recoveryReady}>
-            {mode === "forgot" ? "Gửi liên kết khôi phục" : "Cập nhật mật khẩu"}
+            Cập nhật mật khẩu
           </AuthSubmitButton>
         </form>
 
         <div className={`mt-[24px] border-t border-solid border-[color:var(--border)] pt-[22px] text-center text-[color:var(--text-muted)] text-[12px] leading-[1.8] [&>a]:ml-[4px] [@media(max-width:380px)]:text-[11px] ${themeTransition}`}>
-          <Link href={mode === "reset" && message ? "/student" : "/login"} className={accentLinkClassName}>
-            {mode === "reset" && message ? "Vào khu vực học viên" : "Quay lại đăng nhập"}
+          <Link href={message ? "/student" : "/login"} className={accentLinkClassName}>
+            {message ? "Vào khu vực học viên" : "Quay lại đăng nhập"}
           </Link>
         </div>
         <Link href="/" className={`${textLinkClassName} mx-auto mt-[14px] flex w-fit items-center justify-center gap-[6px] text-[color:var(--text-muted)]! text-[11px] leading-[1.8] [&:hover]:text-[color:var(--brand-accent)]!`}>

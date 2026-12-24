@@ -14,7 +14,7 @@ type AuthScreenProps = {
   headingId: string;
   title: string;
   children: ReactNode;
-  accountLink: { prompt: string; href: string; label: string };
+  accountLink: { prompt?: string; href: string; label: string };
 };
 
 export function AuthScreen({ headingId, title, children, accountLink }: AuthScreenProps) {
@@ -37,7 +37,7 @@ export function AuthScreen({ headingId, title, children, accountLink }: AuthScre
         </svg>
         {children}
         <p className="mt-6 mb-0 text-center text-sm leading-6 text-[color:var(--text-muted)]">
-          {accountLink.prompt}{" "}
+          {accountLink.prompt && `${accountLink.prompt} `}
           <Link href={accountLink.href} className={`${accentLinkClassName} inline-block py-1`}>
             {accountLink.label}
           </Link>
