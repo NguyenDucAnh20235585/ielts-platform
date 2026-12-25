@@ -1,9 +1,10 @@
 "use client";
 
+import { Badge } from "@/frontend/features/student/components/ui";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { FoundationTheme } from "@/frontend/features/foundation/foundation-theme";
-import { Badge } from "@/frontend/features/student/components/ui";
+import { testStatusLabels, type AdminTest } from "../client-types";
 import { AdminIcon } from "./admin-icons";
 import {
   adminControls,
@@ -15,24 +16,23 @@ import {
   themeTransition,
 } from "./admin-styles";
 
-const statuses: Record<string, { label: string; colors: string }> = {
-  DRAFT: { label: "Bản nháp", colors: "bg-[var(--surface-hover)] text-[color:var(--text)]" },
-  PUBLISHED: { label: "Đã xuất bản", colors: "bg-[var(--primary)] text-[color:var(--on-primary)]" },
-  HIDDEN: { label: "Đang ẩn", colors: "border border-solid border-[color:var(--control-border)] text-[color:var(--text)]" },
-  ARCHIVED: { label: "Đã lưu trữ", colors: "bg-[var(--background)] text-[color:var(--text-muted)]" },
+const statusColors: Record<AdminTest["status"], string> = {
+  DRAFT: "bg-[var(--surface-hover)] text-[color:var(--text)]",
+  PUBLISHED: "bg-[var(--primary)] text-[color:var(--on-primary)]",
+  HIDDEN: "border border-solid border-[color:var(--control-border)] bg-[var(--surface)] text-[color:var(--text)]",
+  ARCHIVED: "bg-[var(--background)] text-[color:var(--text-muted)]",
 };
 
-export function StatusBadge({ status }: { status: string }) {
-  const entry = statuses[status];
+export function StatusBadge({ status }: { status: AdminTest["status"] }) {
   return (
     <span className={[
       "inline-flex w-fit items-center gap-[5px] rounded-[7px] px-[9px] py-[3px] text-[11px] font-[500] leading-[19px] whitespace-nowrap",
       "[@media(max-width:639px)]:px-[7px] [@media(max-width:639px)]:text-[10px]",
-      entry?.colors ?? statuses.DRAFT.colors,
+      statusColors[status] ?? statusColors.DRAFT,
       themeTransition,
     ].join(" ")}>
       <span aria-hidden="true" className="size-[6px] shrink-0 rounded-full bg-current" />
-      {entry?.label ?? status}
+      {testStatusLabels[status] ?? status}
     </span>
   );
 }
@@ -112,10 +112,9 @@ type ModalProps = {
   children: ReactNode;
   onClose: () => void;
   busy?: boolean;
-  wide?: boolean;
 };
 
-export function Modal({ title, description, children, onClose, busy = false, wide = false }: ModalProps) {
+export function Modal({ title, description, children, onClose, busy = false }: ModalProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -139,11 +138,10 @@ export function Modal({ title, description, children, onClose, busy = false, wid
           aria-busy={busy}
           className={[
             dialogSurface,
-            "m-auto max-h-[calc(100dvh_-_40px)] w-[calc(100vw_-_32px)] rounded-[14px] border border-solid border-[color:var(--border)]",
+            "m-auto max-h-[calc(100dvh_-_40px)] w-[calc(100vw_-_32px)] max-w-[592px] rounded-[14px] border border-solid border-[color:var(--border)]",
             "p-0 font-sans text-[14px] leading-[1.6] shadow-[0_24px_70px_color-mix(in_srgb,var(--text)_18%,transparent)] backdrop:backdrop-blur-[3px]",
             "[@media(max-width:560px)]:max-h-[calc(100dvh_-_24px)] [@media(max-width:560px)]:w-[calc(100vw_-_24px)] [@media(max-width:560px)]:rounded-[12px]",
             adminControls,
-            wide ? "max-w-[940px]" : "max-w-[592px]",
             themeTransition,
           ].join(" ")}
           onCancel={(event) => {

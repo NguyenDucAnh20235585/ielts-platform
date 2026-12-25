@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { VersionEditor } from "./client-types";
 
 const messages: Record<string, string> = {
   UNAUTHORIZED: "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
@@ -82,6 +83,13 @@ export function body(value: unknown): RequestInit {
   return { body: JSON.stringify(value) };
 }
 
+export const testApiUrl = (id: string) => "/api/admin/tests/" + encodeURIComponent(id);
+export const versionApiUrl = (id: string) => "/api/admin/test-versions/" + encodeURIComponent(id);
+
+export function useAdminVersion(id: string | null | undefined) {
+  return useAdminResource<VersionEditor>(id ? versionApiUrl(id) : null);
+}
+
 /** Giữ request mới nhất khi người dùng đổi bộ lọc hoặc chuyển tài nguyên. */
 export function useAdminResource<T>(url: string | null) {
   const [state, setState] = useState<{
@@ -98,90 +106,44 @@ export function useAdminResource<T>(url: string | null) {
 
   const request = useRef<AbortController | null>(null);
 
-  const load = useCallback(
-    async (controller: AbortController): Promise<T | null> => {
-      if (!url) return null;
-
-      try {
-        const data = await adminApi<T>(url, {
-          signal: controller.signal,
-        });
-
-        if (!controller.signal.aborted) {
-          setState({
-            url,
-            data,
-            error: null,
-            loading: false,
-          });
-        }
-
-        return data;
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          setState({
-            url,
-            data: null,
-            error: adminError(error),
-            loading: false,
-          });
-        }
-
-        return null;
-      }
-    },
-    [url],
-  );
-
-  const refresh = useCallback(async (): Promise<T | null> => {
+  const load = useCallback(async (): Promise<T | null> => {
     request.current?.abort();
+    if (!url) return null;
 
     const controller = new AbortController();
     request.current = controller;
+    return adminApi<T>(url, { signal: controller.signal }).then(
+      (data) => {
+        if (controller.signal.aborted) return null;
+        setState({ url, data, error: null, loading: false });
+        return data;
+      },
+      (error: unknown) => {
+        if (!controller.signal.aborted) {
+          setState({ url, data: null, error: adminError(error), loading: false });
+        }
+        return null;
+      },
+    );
+  }, [url]);
 
+  const refresh = useCallback(() => {
     setState((current) => ({
       url,
       data: current.url === url ? current.data : null,
       error: null,
       loading: Boolean(url),
     }));
-
-    if (!url) return null;
-
-    return load(controller);
+    return load();
   }, [url, load]);
 
   useEffect(() => {
-    request.current?.abort();
+    void load();
+    return () => request.current?.abort();
+  }, [load]);
 
-    const controller = new AbortController();
-    request.current = controller;
-
-    if (url) {
-      void adminApi<T>(url, { signal: controller.signal })
-        .then((data) => {
-          if (!controller.signal.aborted) {
-            setState({
-              url,
-              data,
-              error: null,
-              loading: false,
-            });
-          }
-        })
-        .catch((error) => {
-          if (!controller.signal.aborted) {
-            setState({
-              url,
-              data: null,
-              error: adminError(error),
-              loading: false,
-            });
-          }
-        });
-    }
-
-    return () => controller.abort();
+  const setData = useCallback((data: T) => {
+    setState((current) => current.url === url ? { ...current, data } : current);
   }, [url]);
 
   const stale = state.url !== url;
@@ -191,5 +153,6 @@ export function useAdminResource<T>(url: string | null) {
     error: stale ? null : state.error,
     loading: stale ? Boolean(url) : state.loading,
     refresh,
+    setData,
   };
 }
