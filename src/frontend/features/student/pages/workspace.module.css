@@ -79,6 +79,7 @@
   }
 }
 
+/* Compact chrome: width or height may reduce density. */
 @media (max-width: 899px), (max-height: 600px) {
   .workspace[data-adaptive-layout] > header {
     grid-template-columns: minmax(0, 1fr) auto auto;
@@ -119,6 +120,10 @@
     display: block;
   }
 
+}
+
+/* Navigation placement follows available width. */
+@media (max-width: 899px) {
   .workspace[data-adaptive-layout] [data-reading-navigation] {
     display: contents;
   }
@@ -153,12 +158,48 @@
     padding-block: 5px;
   }
 
+}
+
+/* Compact density without reducing exam typography. */
+@media (max-width: 899px), (max-height: 600px) {
+  .workspace[data-adaptive-layout] [data-reading-navigation] > div:first-child {
+    min-height: 38px;
+  }
+
+  .workspace[data-adaptive-layout] [data-reading-navigation] > div:first-child button {
+    min-height: 38px;
+    padding-block: 4px;
+  }
+
+  .workspace[data-adaptive-layout] [data-reading-navigator] > div {
+    min-height: 44px;
+  }
+
+  .workspace[data-adaptive-layout] [data-reading-navigator] nav {
+    padding-block: 5px;
+  }
+
   .workspace[data-adaptive-layout] [data-adaptive-main] > :is(section, div[role="region"]) {
     padding: 12px 16px 24px;
   }
 
-  .workspace[data-adaptive-layout] [data-adaptive-main] > section h2 {
-    font-size: 19px;
+  .workspace[data-adaptive-layout] [data-adaptive-main] > section h2[data-workspace-local-spacing] {
     margin-bottom: 12px;
+  }
+}
+
+/* Short landscape: preserve content and reduce chrome. */
+@media (orientation: landscape) and (max-height: 480px) {
+  .workspace[data-adaptive-layout] > header {
+    min-height: 40px;
+    padding-block: 2px;
+  }
+
+  .workspace[data-adaptive-layout] [data-adaptive-main] > :is(section, div[role="region"]) {
+    padding: 8px 12px 16px;
+  }
+
+  .workspace[data-adaptive-layout] [data-adaptive-main] > section h2[data-workspace-local-spacing] {
+    margin-bottom: 8px;
   }
 }

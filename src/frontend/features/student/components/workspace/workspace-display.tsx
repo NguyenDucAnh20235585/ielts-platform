@@ -74,7 +74,7 @@ export function useWorkspaceDisplay(adaptive = false) {
   useEffect(() => {
     if (!adaptive) return;
 
-    const media = window.matchMedia("(max-width: 899px)");
+    const media = window.matchMedia("(max-width: 599px), (max-width: 899px) and (orientation: portrait)");
 
     function sync() {
       setAutoLayout(media.matches ? "vertical" : "horizontal");
@@ -258,7 +258,7 @@ export function WorkspaceSettings({
         </svg>
       </summary>
 
-      <div className="absolute top-[calc(100%_+_10px)] right-0 z-30 grid max-h-[min(70dvh,460px)] overflow-y-auto w-[min(300px,calc(100vw_-_24px))] gap-5 rounded-lg border border-solid border-[color:var(--control-border)] bg-[var(--surface)] p-[18px] text-[color:var(--text)] [@media(max-width:767px)]:top-[calc(100%_+_6px)] [@media(max-width:767px)]:right-3">
+      <div className="absolute top-[calc(100%_+_10px)] right-0 z-30 grid content-start max-h-[min(70dvh,460px,calc(100dvh_-_72px))] overflow-y-auto overscroll-contain w-[min(300px,calc(100vw_-_24px))] gap-5 rounded-lg border border-solid border-[color:var(--control-border)] bg-[var(--surface)] p-[18px] text-[color:var(--text)] [@media(max-width:767px)]:top-[calc(100%_+_6px)] [@media(max-width:767px)]:right-3">
         <h2 className="text-[17px] font-semibold leading-[1.4]">Cài đặt hiển thị</h2>
 
         <div className="flex items-center justify-between gap-3 border-b border-solid border-[color:var(--border)] pb-3">
