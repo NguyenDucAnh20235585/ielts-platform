@@ -97,12 +97,20 @@ async function loadOrCreateProfile(userId: string): Promise<ProfileRow> {
   }
   // The on_auth_user_created trigger normally creates the profile; this covers
   // users created before the migration ran.
-  const created = await sql<ProfileRow[]>`
+  await sql`
     insert into public.profiles (user_id) values (${userId})
-    on conflict (user_id) do update set user_id = excluded.user_id
-    returning role, display_name, disabled_at, created_at
+    on conflict (user_id) do nothing
   `;
-  const profile = created[0];
+
+  // Read again after insertion, including when another request
+  // created the profile concurrently.
+  const profiles = await sql<ProfileRow[]>`
+    select role, display_name, disabled_at, created_at
+    from public.profiles
+    where user_id = ${userId}
+  `;
+
+  const profile = profiles[0];
   if (!profile) {
     throw new Error("Profile could not be created.");
   }
