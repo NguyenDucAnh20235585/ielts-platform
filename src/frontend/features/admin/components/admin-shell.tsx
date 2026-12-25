@@ -9,12 +9,6 @@ import { useAdmin } from "../state/admin-context";
 import { AdminIcon } from "./admin-icons";
 import { sideDrawer, themeTransition } from "./admin-styles";
 
-const testLinks = [
-  { skill: "", label: "Tất cả đề thi", icon: "library" },
-  { skill: "READING", label: "Đề Reading", icon: "book" },
-  { skill: "LISTENING", label: "Đề Listening", icon: "headphones" },
-] as const;
-
 const menuButton = [
   "grid size-[40px] shrink-0 place-items-center rounded-[6px] border border-solid border-[color:var(--control-border)]",
   "bg-[var(--surface)] text-[color:var(--text)] hover:border-[color:var(--brand-accent)] hover:bg-[var(--surface-hover)]",
@@ -30,7 +24,7 @@ function SidebarContent({ skill, onClose }: { skill: string; onClose?: () => voi
   const { logout } = useAdmin();
 
   return (
-    <div className="flex min-h-full flex-col px-[20px] py-[24px]">
+    <div className="flex min-h-full flex-col px-[16px] py-[20px]">
       <div className="flex items-center justify-between gap-[10px]">
         <Link href="/" className={foundationClasses.brand} aria-label="Ms Chau’s IELTS — Trang chủ" onNavigate={onClose}>
           Ms Chau’s IELTS
@@ -41,33 +35,42 @@ function SidebarContent({ skill, onClose }: { skill: string; onClose?: () => voi
           </button>
         )}
       </div>
-      <span className={`mt-[14px] self-start rounded-full bg-[var(--secondary)] px-[10px] py-[4px] text-[11px] font-[600] text-[color:var(--on-secondary)] ${themeTransition}`}>
+      <span className="mt-2 pl-3 text-[11px] font-semibold uppercase tracking-[1px] text-[color:var(--text-muted)]">
         Quản trị
       </span>
 
-      <nav aria-label="Học thuật" className="mt-[32px]">
-        <span className="block px-[12px] pb-[12px] text-[11px] font-[600] tracking-[0.8px] text-[color:var(--text-muted)] uppercase">
+      <nav aria-label="Học thuật" className="mt-7">
+        <span className="block px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.8px] text-[color:var(--text-muted)]">
           Học thuật
         </span>
-        <Link href="/admin/tests" onNavigate={onClose} className={`${menuItem} font-[600] hover:bg-[var(--surface-hover)]`}>
-          <AdminIcon name="library" />Quản lý đề
-        </Link>
-        <div className="mt-[6px] ml-[12px] grid gap-[6px]">
-          {testLinks.map((item) => (
-            <Link
-              key={item.skill}
-              href={item.skill ? `/admin/tests?type=${item.skill}` : "/admin/tests"}
-              onNavigate={onClose}
-              aria-current={pathname === "/admin/tests" && skill === item.skill ? "page" : undefined}
-              className={[
-                menuItem,
-                "font-[500] text-[color:var(--text-muted)]! hover:bg-[var(--surface-hover)] hover:text-[color:var(--text)]!",
-                "aria-[current=page]:bg-[var(--secondary)] aria-[current=page]:font-[600] aria-[current=page]:text-[color:var(--on-secondary)]!",
-              ].join(" ")}
-            >
-              <AdminIcon name={item.icon} />{item.label}
-            </Link>
-          ))}
+
+        <div className="grid gap-1">
+          {([
+            { value: "", label: "Tất cả đề thi", icon: "library" },
+            { value: "READING", label: "Đề Reading", icon: "book" },
+            { value: "LISTENING", label: "Đề Listening", icon: "headphones" },
+          ] as const).map((item) => {
+            const active = skill === item.value;
+
+            return (
+              <Link
+                key={item.value}
+                href={item.value ? `/admin/tests?type=${item.value}` : "/admin/tests"}
+                onNavigate={onClose}
+                aria-current={active ? (pathname === "/admin/tests" ? "page" : "location") : undefined}
+                className={[
+                  menuItem,
+                  "font-medium",
+                  active
+                    ? "bg-[var(--secondary)] text-[color:var(--on-secondary)]!"
+                    : "text-[color:var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[color:var(--text)]!",
+                ].join(" ")}
+              >
+                <AdminIcon name={item.icon} />
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </nav>
 
@@ -90,7 +93,7 @@ function SidebarContent({ skill, onClose }: { skill: string; onClose?: () => voi
   );
 }
 
-export function AdminShell({ children, skill = "", title = "Quản lý đề" }: {
+export function AdminShell({ children, skill = "", title = "Quản lý đề thi" }: {
   children: ReactNode;
   skill?: string;
   title?: string;
@@ -135,7 +138,7 @@ export function AdminShell({ children, skill = "", title = "Quản lý đề" }:
         </dialog>
 
         <header className={[
-          "flex min-h-[72px] items-center gap-[16px] border-b border-solid border-[color:var(--border)] bg-[var(--surface)] px-[28px] py-[12px]",
+          "flex min-h-[64px] items-center gap-[12px] border-b border-solid border-[color:var(--border)] bg-[var(--surface)] px-[24px] py-[10px]",
           "[@media(max-width:820px)_and_(width>560px)]:px-[20px]",
           "[@media(max-width:560px)]:min-h-[64px] [@media(max-width:560px)]:gap-[10px] [@media(max-width:560px)]:px-[14px]",
           themeTransition,
@@ -175,7 +178,7 @@ export function AdminShell({ children, skill = "", title = "Quản lý đề" }:
       <main
         id="noi-dung-quan-tri"
         tabIndex={-1}
-        className="mx-auto grid max-w-[1600px] min-w-0 gap-[24px] p-[28px] [@media(max-width:820px)]:gap-[20px] [@media(max-width:820px)_and_(width>560px)]:p-[20px] [@media(max-width:560px)]:p-[14px]"
+        className="mx-auto grid max-w-[1600px] min-w-0 gap-[20px] p-[24px] [@media(max-width:820px)]:gap-[20px] [@media(max-width:820px)_and_(width>560px)]:p-[20px] [@media(max-width:560px)]:p-[14px]"
       >
         {children}
       </main>

@@ -2,24 +2,23 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent } from "react";
-import { Pagination, SkillBadge } from "@/frontend/features/student/components/ui";
+import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { Pagination } from "@/frontend/features/student/components/ui";
 import { adminApi, adminError, body, useAdminResource } from "../client-api";
-import { dateLabel, testUrl, versionUrl, type AdminTest, type TestList, type VersionBrief } from "../client-types";
+import { testUrl, versionUrl, type AdminTest, type TestList, type VersionBrief } from "../client-types";
 import { AdminIcon } from "../components/admin-icons";
 import { AdminShell } from "../components/admin-shell";
 import {
   control,
   filterSelect,
   modalFooter,
-  pageHeading,
+
   panel,
   primaryButton,
   secondaryButton,
-  smallSecondary,
   themeTransition,
 } from "../components/admin-styles";
-import { Alert, Empty, Modal, ModeBadges, StatusBadge } from "../components/admin-ui";
+import { Alert, Empty, Modal, StatusBadge } from "../components/admin-ui";
 import { TestActions } from "../components/test-actions";
 import { useAdmin, useDraftGuard } from "../state/admin-context";
 
@@ -35,6 +34,27 @@ const statuses = [
 ];
 const pageSizes = [5, 10, 20, 50];
 type Filter = (changes: Record<string, string>) => void;
+
+function catalogueDate(value: string) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  const day = new Intl.DateTimeFormat("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(date);
+
+  const time = new Intl.DateTimeFormat("vi-VN", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "Asia/Ho_Chi_Minh",
+  }).format(date);
+
+  return `${day} ${time}`;
+}
 
 export function AdminCataloguePage() {
   const router = useRouter();
@@ -64,14 +84,14 @@ export function AdminCataloguePage() {
   }
 
   return (
-    <AdminShell skill={type}>
+    <AdminShell skill={type} title={type === "READING" ? "Đề Reading" : type === "LISTENING" ? "Đề Listening" : "Tất cả đề thi"}>
       <section
         aria-labelledby="catalogue-heading"
-        className={`${panel} flex items-center justify-between gap-[24px] p-[26px] [@media(max-width:600px)]:flex-col [@media(max-width:600px)]:items-stretch [@media(max-width:600px)]:gap-[18px] [@media(max-width:600px)]:p-[20px]`}
+        className="flex min-w-0 flex-wrap items-center justify-between gap-4 py-1"
       >
         <div className="grid min-w-0 gap-[6px]">
-          <span className="text-[11px] font-[600] tracking-[1px] text-[color:var(--primary)] uppercase">Không gian quản trị</span>
-          <h1 id="catalogue-heading" className={pageHeading}>
+
+          <h1 id="catalogue-heading" className="text-[28px] font-bold leading-[1.4] tracking-[-0.5px] [overflow-wrap:anywhere] [@media(max-width:600px)]:text-[24px]">
             Quản lý đề thi
           </h1>
           <p className="text-[13px] leading-[1.8] text-[color:var(--text-muted)]">Biên soạn và xuất bản đề IELTS Reading &amp; Listening.</p>
@@ -81,6 +101,7 @@ export function AdminCataloguePage() {
         </button>
       </section>
 
+      <section className={`${panel} overflow-hidden`}>
       <CatalogueFilters
         key={search}
         search={search}
@@ -100,9 +121,12 @@ export function AdminCataloguePage() {
           filtered={Boolean(search || type || status)}
           onFilter={filter}
           onCreate={() => setCreate(true)}
+          onReset={() => router.replace("/admin/tests", { scroll: false })}
           onRefresh={resource.refresh}
         />
       )}
+
+      </section>
 
       {create && <CreateTest onClose={() => setCreate(false)} onCreated={(id) => router.push(versionUrl(id))} />}
     </AdminShell>
@@ -119,30 +143,38 @@ function CatalogueFilters({ search, type, status, onFilter, onReset }: {
   const [input, setInput] = useState(search);
 
   return (
-    <section className={`${panel} @container p-[16px] [@media(max-width:560px)]:p-[12px]`} aria-label="Lọc danh sách đề">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[12px] @min-[550px]:grid-cols-[auto_minmax(0,1fr)_auto] @min-[800px]:grid-cols-[minmax(0,1fr)_auto_auto_auto]">
+    <section className="@container border-b border-solid border-[color:var(--border)] p-3" aria-label="Lọc danh sách đề">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[12px] @min-[550px]:grid-cols-[auto_minmax(0,1fr)_auto] @min-[800px]:grid-cols-[minmax(0,480px)_auto_auto_auto] @min-[800px]:justify-start">
         <form
           role="search"
-          className={`col-span-full flex min-w-0 items-center gap-[10px] rounded-[8px] border border-solid border-[color:var(--control-border)] bg-[var(--background)] pr-[4px] pl-[12px] text-[color:var(--text-muted)] focus-within:border-[color:var(--brand-accent)] @min-[800px]:col-span-1 ${themeTransition}`}
+          className={`col-span-full flex h-[40px] min-w-0 items-center gap-[6px] rounded-[8px] border border-solid border-[color:var(--control-border)] bg-[var(--background)] pr-[3px] pl-[12px] text-[color:var(--text-muted)] focus-within:border-[color:var(--brand-accent)] focus-within:ring-2 focus-within:ring-[var(--brand-accent)] @min-[800px]:col-span-1 ${themeTransition}`}
           onSubmit={(event) => {
             event.preventDefault();
             onFilter({ search: input.trim() });
           }}
         >
-          <AdminIcon name="search" />
+
           <input
             type="search"
+            data-workspace-local-focus
             aria-label="Tìm theo tên đề"
             placeholder="Tìm theo tên đề…"
-            className="min-h-[42px] min-w-0 flex-1 rounded-[4px] bg-transparent text-[13px]! text-[color:var(--text)] placeholder:text-[color:var(--text-muted)]"
+            className="h-[36px] min-w-0 flex-1 rounded-[4px] border-0 bg-transparent p-0 text-[13px]! text-[color:var(--text)] outline-none! focus:outline-none! focus-visible:outline-none! placeholder:text-[color:var(--text-muted)]"
             value={input}
             maxLength={100}
             onChange={(event) => setInput(event.target.value)}
           />
-          <button type="submit" className={`min-h-[34px] rounded-[6px] px-[10px] text-[12px]! font-[600]! text-[color:var(--primary)] hover:bg-[var(--secondary)] ${themeTransition}`}>Tìm</button>
+          <button
+            type="submit"
+            aria-label="Tìm kiếm"
+            title="Tìm kiếm"
+            className={`grid size-[32px] shrink-0 place-items-center rounded-[6px] bg-[var(--secondary)] text-[color:var(--on-secondary)] hover:bg-[var(--surface-hover)] ${themeTransition}`}
+          >
+            <AdminIcon name="search" width="18" height="18" />
+          </button>
         </form>
 
-        <div role="group" aria-label="Kỹ năng" className={`col-span-full flex gap-[3px] rounded-[8px] bg-[var(--surface-hover)] p-[4px] @min-[550px]:col-span-1 ${themeTransition}`}>
+        <div role="group" aria-label="Kỹ năng" className={`col-span-full flex h-[40px] items-center gap-[3px] rounded-[8px] bg-[var(--surface-hover)] p-[4px] @min-[550px]:col-span-1 ${themeTransition}`}>
           {[{ value: "", label: "Tất cả" }, ...skills].map(({ value, label }) => (
             <button
               key={value}
@@ -150,8 +182,8 @@ function CatalogueFilters({ search, type, status, onFilter, onReset }: {
               aria-pressed={type === value}
               onClick={() => onFilter({ type: value })}
               className={[
-                "min-h-[36px] grow rounded-[6px] px-[8px] py-[8px] text-[12px]! font-[600]! leading-[1.6]! whitespace-nowrap @min-[550px]:px-[12px]",
-                "text-[color:var(--text-muted)] hover:text-[color:var(--text)] aria-pressed:bg-[var(--secondary)] aria-pressed:text-[color:var(--on-secondary)]",
+                "h-[32px] grow rounded-[6px] px-[8px] py-0 text-[12px]! font-[600]! leading-[1.6]! whitespace-nowrap @min-[550px]:px-[12px]",
+                "text-[color:var(--text-muted)] hover:text-[color:var(--text)] aria-pressed:bg-[var(--primary)] aria-pressed:text-[color:var(--on-primary)]",
                 themeTransition,
               ].join(" ")}
             >
@@ -160,30 +192,32 @@ function CatalogueFilters({ search, type, status, onFilter, onReset }: {
           ))}
         </div>
 
-        <select className={filterSelect} aria-label="Trạng thái đề" value={status} onChange={(event) => onFilter({ status: event.target.value })}>
+        <select className={`${filterSelect} h-[40px] min-h-[40px]! py-0!`} aria-label="Trạng thái đề" value={status} onChange={(event) => onFilter({ status: event.target.value })}>
           <option value="">Tất cả trạng thái</option>
           {statuses.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
         <button
           type="button"
-          className={secondaryButton}
+          className="h-[40px] rounded-[8px] px-3 text-[12px] font-semibold text-[color:var(--text-muted)] enabled:hover:bg-[var(--surface-hover)]"
+          disabled={!search && !type && !status && !input}
           onClick={() => {
             setInput("");
             onReset();
           }}
         >
-          <AdminIcon name="replay" />Đặt lại
+          Đặt lại
         </button>
       </div>
     </section>
   );
 }
 
-function CatalogueResults({ list, filtered, onFilter, onCreate, onRefresh }: {
+function CatalogueResults({ list, filtered, onFilter, onCreate, onReset, onRefresh }: {
   list: TestList;
   filtered: boolean;
   onFilter: Filter;
   onCreate: () => void;
+  onReset: () => void;
   onRefresh: () => Promise<unknown>;
 }) {
   const { items, pagination } = list;
@@ -202,8 +236,9 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onRefresh }: {
         title={filtered ? "Không tìm thấy đề phù hợp" : "Chưa có đề thi"}
         description={filtered ? "Thay đổi bộ lọc hoặc tìm kiếm để xem các đề khác." : "Tạo đề đầu tiên để bắt đầu biên soạn nội dung."}
       >
-        <button className={primaryButton} type="button" onClick={onCreate}>
-          Tạo đề mới<AdminIcon name="plus" />
+        <button className={primaryButton} type="button" onClick={filtered ? onReset : onCreate}>
+          {filtered ? "Đặt lại bộ lọc" : "Tạo đề mới"}
+          <AdminIcon name={filtered ? "replay" : "plus"} />
         </button>
       </Empty>
     );
@@ -215,54 +250,60 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onRefresh }: {
         role="region"
         aria-label="Danh sách đề thi"
         tabIndex={0}
-        className={`${panel} w-full overflow-x-auto [scrollbar-width:thin]`}
+        className="w-full overflow-x-auto [scrollbar-width:thin]"
       >
-        <table className="w-full min-w-[900px] border-collapse text-left text-[13px]">
+        <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
           <caption className="sr-only">Danh sách đề thi</caption>
           <thead className={`bg-[var(--surface-hover)] text-[11px] tracking-[0.3px] text-[color:var(--text-muted)] uppercase ${themeTransition}`}>
             <tr>
-              {["Tên đề thi", "Kỹ năng", "Trạng thái", "Phiên bản / Chế độ", "Cập nhật", "Thao tác"].map((label) => (
-                <th key={label} scope="col" className="px-[16px] py-[15px] font-[600] whitespace-nowrap">{label}</th>
+              {["Tên đề thi", "Trạng thái", "Phiên bản", "Cập nhật", "Thao tác"].map((label) => (
+                <th key={label} scope="col" className="px-[14px] py-[12px] font-[600] whitespace-nowrap">{label}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="[&_td]:px-[16px] [&_td]:py-[18px] [&_td]:align-middle">
+          <tbody className="[&_td]:px-[14px] [&_td]:py-[10px] [&_td]:align-middle">
             {items.map((test) => (
               <tr key={test.id} className={`border-t border-solid border-[color:var(--border)] hover:bg-[var(--background)] focus-within:bg-[var(--background)] ${themeTransition}`}>
                 <td className="min-w-[160px]">
                   <Link
                     href={testUrl(test.id)}
-                    className="block max-w-[340px] rounded-[4px] font-[600] [overflow-wrap:anywhere] hover:text-[color:var(--primary)]! hover:underline! hover:underline-offset-4"
+                    title={test.title}
+                    className="line-clamp-2 max-w-[340px] rounded-[4px] font-[600] [overflow-wrap:anywhere] hover:text-[color:var(--primary)]! hover:underline! hover:underline-offset-4"
                   >
                     {test.title}
                   </Link>
-                  {test.description && (
-                    <p className="mt-[5px]! line-clamp-2 max-w-[290px] text-[11px] leading-[1.8] text-[color:var(--text-muted)] [overflow-wrap:anywhere]">
-                      {test.description}
-                    </p>
+                  <p className="mt-1 text-[12px] text-[color:var(--text-muted)]">
+                    {test.type === "READING" ? "Reading" : "Listening"}
+                    {(test.current_version ?? test.draft_version)?.modes.length
+                      ? ` · ${(test.current_version ?? test.draft_version)?.modes.map((mode) => mode === "MOCK" ? "Thi thử" : "Luyện tập").join(" · ")}`
+                      : " · Chưa bật chế độ"}
+                  </p>
+                </td>
+
+                <td>
+                  {test.status === "DRAFT" ? (
+                    <span className="inline-flex w-fit items-center gap-[5px] whitespace-nowrap rounded-[7px] bg-[var(--warning-surface)] px-[9px] py-[3px] text-[11px] font-medium leading-[19px] text-[color:var(--warning)]">
+                      <span aria-hidden="true" className="size-[6px] shrink-0 rounded-full bg-current" />
+                      Bản nháp
+                    </span>
+                  ) : (
+                    <StatusBadge status={test.status} />
                   )}
                 </td>
-                <td><SkillBadge type={test.type} /></td>
-                <td><StatusBadge status={test.status} /></td>
                 <td><CatalogueVersions test={test} /></td>
-                <td className="w-[140px] min-w-[120px] text-[11px] text-[color:var(--text-muted)]">{dateLabel(test.updated_at)}</td>
+                <td className="w-[140px] min-w-[120px] whitespace-nowrap text-[12px] tabular-nums text-[color:var(--text-muted)]">{catalogueDate(test.updated_at)}</td>
                 <td>
-                  <div className="flex min-w-[176px] flex-wrap items-center gap-x-[12px] gap-y-[6px]">
+                  <div className="flex min-w-[100px] items-center gap-2 whitespace-nowrap">
                     <Link
                       href={testUrl(test.id)}
-                      className={smallSecondary}
+                      className="inline-flex min-h-[36px] items-center rounded-md px-1 text-[12px] font-semibold text-[color:var(--primary)]! hover:underline!"
                     >
-                      Chi tiết<AdminIcon name="chevron" width="14" height="14" />
+                      Chi tiết
                     </Link>
-                    {test.draft_version && test.visibility !== "ARCHIVED" && (
-                      <Link
-                        href={versionUrl(test.draft_version.id)}
-                        className="inline-flex min-h-[36px] items-center gap-[6px] rounded-[4px] text-[12px] font-[600] text-[color:var(--primary)]! hover:underline! hover:underline-offset-4"
-                      >
-                        <AdminIcon name="edit" />Soạn nháp
-                      </Link>
+
+                    {test.visibility !== "ARCHIVED" && (
+                      <CatalogueActionMenu test={test} onRefresh={onRefresh} />
                     )}
-                    <TestActions test={test} compact onComplete={onRefresh} />
                   </div>
                 </td>
               </tr>
@@ -271,7 +312,7 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onRefresh }: {
         </table>
       </div>
 
-      <div className="flex min-w-0 flex-wrap items-center gap-[18px] [&>div]:mt-0 [&>div]:flex-1 [@media(max-width:640px)]:[&>div]:basis-full">
+      <div className="flex min-w-0 flex-wrap items-center gap-[12px] border-t border-solid border-[color:var(--border)] px-3 py-3 [&>div]:mt-0 [&>div]:flex-1 [@media(max-width:640px)]:[&>div]:basis-full">
         <label className="inline-flex items-center gap-[8px] text-[12px] text-[color:var(--text-muted)]">
           Số dòng
           <select className={filterSelect} value={pagination.limit} onChange={(event) => onFilter({ limit: event.target.value })}>
@@ -284,21 +325,224 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onRefresh }: {
   );
 }
 
-function CatalogueVersions({ test }: { test: AdminTest }) {
-  const versions = [test.current_version, test.draft_version].filter((version): version is VersionBrief => Boolean(version));
+function CatalogueActionMenu({
+  test,
+  onRefresh,
+}: {
+  test: AdminTest;
+  onRefresh: () => Promise<unknown>;
+}) {
+  const id = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const popover = popoverRef.current;
+    const trigger = triggerRef.current;
+
+    if (!popover || !trigger) return;
+
+    function position() {
+      if (!popover || !trigger) return;
+      if (!popover.matches(":popover-open")) return;
+
+      const anchor = trigger.getBoundingClientRect();
+      const width = popover.offsetWidth;
+      const height = popover.offsetHeight;
+      const gap = 6;
+      const edge = 8;
+
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = document.documentElement.clientHeight;
+
+      const left = Math.max(
+        edge,
+        Math.min(anchor.right - width, viewportWidth - width - edge),
+      );
+
+      const below = anchor.bottom + gap;
+      const above = anchor.top - height - gap;
+
+      const top =
+        below + height <= viewportHeight - edge
+          ? below
+          : above >= edge
+            ? above
+            : Math.max(edge, viewportHeight - height - edge);
+
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    }
+
+    function syncOpen() {
+      if (!popover) return;
+
+      const visible = popover.matches(":popover-open");
+      setOpen(visible);
+
+      if (visible) position();
+    }
+
+    function closeOnScroll(event: Event) {
+      if (!popover) return;
+      if (!popover.matches(":popover-open")) return;
+
+      if (event.target instanceof Node && popover.contains(event.target)) {
+        return;
+      }
+
+      popover.hidePopover();
+    }
+
+    popover.addEventListener("toggle", syncOpen);
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", closeOnScroll, true);
+
+    return () => {
+      popover.removeEventListener("toggle", syncOpen);
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", closeOnScroll, true);
+    };
+  }, []);
+
+  function closePopover() {
+    const popover = popoverRef.current;
+
+    if (popover?.matches(":popover-open")) {
+      popover.hidePopover();
+    }
+  }
 
   return (
-    <div className="grid min-w-[170px] gap-[12px] text-[11px]">
-      {versions.map((version) => (
-        <div key={version.id} className="grid gap-[5px]">
-          <span>
-            Phiên bản {version.version_number}{" "}
-            <small className="text-[11px] text-[color:var(--text-muted)]">{version.status === "DRAFT" ? "· Bản nháp" : "· Hiện hành"}</small>
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        popoverTarget={id}
+        aria-expanded={open}
+        aria-controls={id}
+        aria-label={`Thao tác khác: ${test.title}`}
+        title="Thao tác khác"
+        className={[
+          "grid size-[36px] shrink-0 place-items-center rounded-[6px] text-[20px]",
+          "hover:bg-[var(--surface-hover)]",
+          open ? "bg-[var(--secondary)]" : "",
+          themeTransition,
+        ].join(" ")}
+      >
+        <span aria-hidden="true">⋯</span>
+      </button>
+
+      <div
+        ref={popoverRef}
+        id={id}
+        popover="auto"
+        role="group"
+        aria-label={`Thao tác: ${test.title}`}
+        className={[
+          "fixed inset-auto m-0 w-[190px] max-w-[calc(100vw-16px)]",
+          "max-h-[calc(100dvh-16px)] overflow-y-auto",
+          "rounded-[8px] border border-solid border-[color:var(--control-border)]",
+          "bg-[var(--surface)] p-[6px] text-[color:var(--text)]",
+          "shadow-[0_8px_24px_rgba(0,0,0,0.18)]",
+        ].join(" ")}
+        onClick={(event) => {
+          if (!(event.target instanceof Element)) return;
+
+          const action = event.target.closest("button, a");
+
+          if (action && event.currentTarget.contains(action)) {
+            closePopover();
+          }
+        }}
+      >
+        <div className="grid gap-1">
+          {test.draft_version && (
+            <Link
+              href={versionUrl(test.draft_version.id)}
+              className="flex min-h-[36px] items-center gap-2 rounded-[6px] px-2 text-[12px] font-semibold hover:bg-[var(--surface-hover)]"
+            >
+              <AdminIcon name="edit" />Soạn nháp
+            </Link>
+          )}
+
+          <div
+            className={[
+              "[&>div]:flex-col [&>div]:items-stretch [&>div]:gap-1",
+              "[&>div>button]:w-full [&>div>button]:justify-start",
+              "[&>div>button]:min-h-[36px] [&>div>button]:rounded-[6px]",
+              "[&>div>button]:px-2",
+              "[&>div>button]:hover:bg-[var(--surface-hover)]",
+              "[&>div>button]:hover:no-underline!",
+            ].join(" ")}
+          >
+            <TestActions test={test} compact onComplete={onRefresh} />
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function CatalogueVersions({ test }: { test: AdminTest }) {
+  const versions = [test.current_version, test.draft_version].filter(
+    (version): version is VersionBrief => Boolean(version),
+  );
+
+  if (!versions.length) {
+    return (
+      <span className="text-[12px] text-[color:var(--text-muted)]">
+        Chưa có phiên bản
+      </span>
+    );
+  }
+
+  if (versions.length === 1) {
+    const version = versions[0];
+
+    // A hidden or archived test can still have a draft version.
+    // Preserve the version state when the test badge does not express it.
+    const redundantState =
+      (test.status === "DRAFT" && version.status === "DRAFT") ||
+      (test.status === "PUBLISHED" && version.status === "PUBLISHED");
+
+    return (
+      <div className="grid gap-1 text-[12px]">
+        <span className="font-medium">
+          Phiên bản {version.version_number}
+        </span>
+        {!redundantState && (
+          <span className="text-[11px] text-[color:var(--text-muted)]">
+            {version.status === "DRAFT" ? "Bản nháp" : "Hiện hành"}
           </span>
-          <ModeBadges modes={version.modes} />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid min-w-[130px] gap-2 text-[12px]">
+      {versions.map((version) => (
+        <div key={version.id} className="grid gap-1">
+          <span className="font-medium">
+            v{version.version_number}{" "}
+            <small className="text-[11px] font-normal text-[color:var(--text-muted)]">
+              {version.status === "DRAFT" ? "· Bản nháp" : "· Hiện hành"}
+            </small>
+          </span>
+
+          {version.id !== test.current_version?.id && (
+            <span className="text-[11px] text-[color:var(--text-muted)]">
+              {version.modes.length
+                ? version.modes.map((mode) =>
+                    mode === "MOCK" ? "Thi thử" : "Luyện tập",
+                  ).join(" · ")
+                : "Chưa bật chế độ"}
+            </span>
+          )}
         </div>
       ))}
-      {!versions.length && <span className="text-[12px] text-[color:var(--text-muted)]">Xem danh sách phiên bản</span>}
     </div>
   );
 }
