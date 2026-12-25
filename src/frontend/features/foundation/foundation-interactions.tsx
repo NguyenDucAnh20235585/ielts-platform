@@ -7,9 +7,8 @@ import { FoundationThemeToggle } from "./foundation-theme";
 import styles from "./foundation.module.css";
 import { foundationClasses } from "./foundation-primitives";
 
-export function FoundationHeader({ accountAction = "login", minimal = false }: { accountAction?: "login" | "register"; minimal?: boolean }) {
+export function FoundationHeader({ minimal = false }: { minimal?: boolean }) {
   const aboutDialog = useRef<HTMLDialogElement>(null);
-  const register = accountAction === "register";
 
   return (
     <header className="relative z-[1] shrink-0 [border-bottom:1px_solid_var(--border)] bg-[var(--surface)] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease,transform_180ms_ease]">
@@ -31,9 +30,9 @@ export function FoundationHeader({ accountAction = "login", minimal = false }: {
             <span>Giới thiệu</span>
           </button>)}
           <FoundationThemeToggle />
-          {!minimal && (          <Link href={register ? "/register" : "/login?next=%2Fstudent%2Ftests"} className={`${styles.loginButton} inline-flex min-h-[40px] items-center justify-center gap-[8px] text-[13px] leading-[1.5] whitespace-nowrap [@media(max-width:600px)]:gap-[5px] [@media(max-width:600px)]:text-[11px] px-[19px] py-[8px] border border-solid border-[color:var(--primary)] rounded-[6px] bg-[var(--primary)] [&:hover]:bg-[var(--primary-hover)] [&:hover]:border-[color:var(--primary-hover)] [@media(max-width:600px)]:px-[10px] [@media(max-width:600px)]:py-[7px]`}>
-            <FoundationIcon name={register ? "user-plus" : "user"} width="18" height="18" />
-            <span>{register ? "Đăng ký" : "Đăng nhập"}</span>
+          {!minimal && (          <Link href="/login" className={`${styles.loginButton} inline-flex min-h-[40px] items-center justify-center gap-[8px] text-[13px] leading-[1.5] whitespace-nowrap [@media(max-width:600px)]:gap-[5px] [@media(max-width:600px)]:text-[11px] px-[19px] py-[8px] border border-solid border-[color:var(--primary)] rounded-[6px] bg-[var(--primary)] [&:hover]:bg-[var(--primary-hover)] [&:hover]:border-[color:var(--primary-hover)] [@media(max-width:600px)]:px-[10px] [@media(max-width:600px)]:py-[7px]`}>
+            <FoundationIcon name="user" width="18" height="18" />
+            <span>Đăng nhập</span>
           </Link>)}
         </nav>
       </div>

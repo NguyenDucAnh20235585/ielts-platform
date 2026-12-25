@@ -20,7 +20,7 @@ export function ResetPasswordForm() {
     return (
       <>
         <AuthNotice>Mật khẩu đã được cập nhật.</AuthNotice>
-        <AuthAccountLink href="/student" label="Vào khu vực học viên" />
+        <AuthAccountLink href="/login" label="Tiếp tục" />
       </>
     );
   }

@@ -205,6 +205,18 @@ export function StudentThemeShell({ children, user, onLogout, centered = false }
                     })}
                   </nav>
 
+                  {user.role === "ADMIN" && (
+                    <div className="border-t border-solid border-[color:var(--border)] py-2">
+                      <Link
+                        href="/admin"
+                        onClick={closeAccountMenu}
+                        className="flex min-h-[44px] items-center rounded-md px-3 text-[14px] hover:bg-[var(--surface-hover)]"
+                      >
+                        Quản trị
+                      </Link>
+                    </div>
+                  )}
+
                   {onLogout && (
                     <div className="border-t border-solid border-[color:var(--border)] pt-2">
                       <button

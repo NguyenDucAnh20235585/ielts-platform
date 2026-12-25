@@ -45,7 +45,7 @@ export function StudentProvider({ children }: { children: ReactNode }) {
     try {
       const { error: authError } = await supabaseBrowser().auth.signOut();
       if (authError) throw new Error("Chưa thể đăng xuất. Vui lòng thử lại.");
-      router.replace("/");
+      router.replace("/login");
       router.refresh();
     } catch (err) { setError(errorText(err)); }
   }

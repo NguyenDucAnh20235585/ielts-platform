@@ -8,7 +8,6 @@ export default function Page() {
     <AuthScreen
       headingId="login-heading"
       title="Đăng nhập"
-      accountLink={{ prompt: "Chưa có tài khoản?", href: "/register", label: "Đăng ký" }}
     >
       <LoginForm />
     </AuthScreen>

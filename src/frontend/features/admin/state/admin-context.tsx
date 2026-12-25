@@ -113,7 +113,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
           setError("Chưa thể đăng xuất. Vui lòng thử lại.");
           return;
         }
-        router.replace("/");
+        router.replace("/login");
         router.refresh();
       } catch (err) {
         setError(adminError(err));
