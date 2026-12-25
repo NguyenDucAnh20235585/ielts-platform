@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Badge, SkillBadge } from "@/frontend/features/student/components/ui";
+import { SkillBadge } from "@/frontend/features/student/components/ui";
 import { adminApi, adminError, body, useAdminResource } from "../client-api";
 import { dateLabel, versionUrl, type AdminTest, type TestDetail, type VersionEditor } from "../client-types";
 import { AdminIcon } from "../components/admin-icons";
@@ -14,7 +14,6 @@ import {
   panel,
   primaryButton,
   secondaryButton,
-  sectionHeading,
   smallPrimary,
   smallSecondary,
   themeTransition,
@@ -23,7 +22,6 @@ import { Alert, Empty, ModeBadges, StatusBadge } from "../components/admin-ui";
 import { TestActions } from "../components/test-actions";
 import { useAdmin, useDraftGuard } from "../state/admin-context";
 
-const accessLabels = { PUBLIC: "Công khai", PRIVATE: "Riêng tư", ASSIGNED: "Được giao" };
 const card = `${panel} @container grid grid-cols-1 gap-[22px] p-[24px] [&_[data-admin-alert]]:my-0 [@media(max-width:600px)]:gap-[18px] [@media(max-width:600px)]:p-[18px]`;
 const textLink = "inline-flex min-h-[36px] w-fit items-center gap-[6px] rounded-[4px] font-[600] text-[color:var(--primary)]! hover:underline! hover:underline-offset-4";
 
@@ -36,34 +34,37 @@ export function AdminTestDetailPage({ testId }: { testId: string }) {
 
   return (
     <AdminShell title="Chi tiết đề">
-      <Link className={`${textLink} text-[13px]`} href="/admin/tests">
-        <AdminIcon name="back" />Danh sách đề
-      </Link>
+      <div className="mx-auto grid w-full max-w-[max(80%,960px)] min-w-0 grid-cols-1 gap-5">
+        <Link className={`${textLink} text-[15px]`} href="/admin/tests">
+          <AdminIcon name="back" />Danh sách đề
+        </Link>
 
-      {resource.loading ? (
-        <Empty loading title="Đang tải thông tin đề…" />
-      ) : resource.error ? (
-        <Empty title="Chưa thể tải đề" description={resource.error} onRetry={() => void resource.refresh()} />
-      ) : detail && (
-        <>
-          <TestHeader detail={detail} onRefresh={resource.refresh} />
-          <MetadataForm
-            key={detail.test.updated_at}
-            test={detail.test}
-            canChangeType={canChangeType}
-            onSaved={resource.refresh}
-          />
-          {draft.error && (
-            <Alert danger>
-              Chưa kiểm tra được điều kiện đổi kỹ năng.{" "}
-              <button className="rounded-[4px] font-[600]! underline underline-offset-4" type="button" onClick={() => void draft.refresh()}>
-                Thử lại
-              </button>
-            </Alert>
-          )}
-          <VersionList detail={detail} />
-        </>
-      )}
+        {resource.loading ? (
+          <Empty loading title="Đang tải thông tin đề…" />
+        ) : resource.error ? (
+          <Empty title="Chưa thể tải đề" description={resource.error} onRetry={() => void resource.refresh()} />
+        ) : detail && (
+          <article className={card}>
+            <TestHeader detail={detail} onRefresh={resource.refresh} />
+            {draft.error && (
+              <Alert danger>
+                Chưa kiểm tra được điều kiện đổi kỹ năng.{" "}
+                <button className="rounded-[4px] font-[600]! underline underline-offset-4" type="button" onClick={() => void draft.refresh()}>
+                  Thử lại
+                </button>
+              </Alert>
+            )}
+            <MetadataForm
+              key={detail.test.updated_at}
+              test={detail.test}
+              canChangeType={canChangeType}
+              onSaved={resource.refresh}
+            >
+              <VersionList detail={detail} />
+            </MetadataForm>
+          </article>
+        )}
+      </div>
     </AdminShell>
   );
 }
@@ -73,7 +74,7 @@ function TestHeader({ detail, onRefresh }: { detail: TestDetail; onRefresh: () =
   const preview = test.current_version ?? test.draft_version ?? versions[0];
 
   return (
-    <section aria-labelledby="test-title" className={`${panel} @container p-[26px] [@media(max-width:600px)]:p-[20px]`}>
+    <header aria-labelledby="test-title" className="border-b border-solid border-[color:var(--border)] pb-5">
       <div className="flex flex-col gap-[22px] @min-[800px]:flex-row @min-[800px]:items-start @min-[800px]:justify-between">
         <div className="grid min-w-0 gap-[10px] [overflow-wrap:anywhere]">
           <div className="flex flex-wrap items-center gap-[6px]">
@@ -83,27 +84,24 @@ function TestHeader({ detail, onRefresh }: { detail: TestDetail; onRefresh: () =
           <h1 id="test-title" className={pageHeading}>
             {test.title}
           </h1>
-          <p className="text-[13px] leading-[1.8] text-[color:var(--text-muted)]">{test.description || "Chưa có mô tả đề thi."}</p>
-          <small className="text-[12px] text-[color:var(--text-muted)]">Cập nhật {dateLabel(test.updated_at)}</small>
+          <small className="text-[14px] text-[color:var(--text-muted)]">Cập nhật {dateLabel(test.updated_at)}</small>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-[10px] @min-[800px]:flex-col @min-[800px]:items-end">
+        <div className="grid shrink-0 auto-cols-fr grid-flow-col gap-2 @min-[800px]:auto-cols-[136px] [&>div]:contents [&_button]:px-2 [&>a]:px-2 @max-[410px]:[&_svg]:hidden @max-[340px]:grid-flow-row">
           {preview && (
-            <Link className={`${secondaryButton} @max-[410px]:w-full`} href={versionUrl(preview.id) + "/preview"}>
+            <Link className={secondaryButton} href={versionUrl(preview.id) + "/preview"}>
               <AdminIcon name="eye" />Xem trước
             </Link>
           )}
           <TestActions test={test} onComplete={onRefresh} />
         </div>
       </div>
-    </section>
+    </header>
   );
 }
 
-function SectionHeading({ icon, title, description, children }: {
+function SectionHeading({ icon, title }: {
   icon: "settings" | "history";
   title: string;
-  description: string;
-  children?: ReactNode;
 }) {
   return (
     <div className="flex flex-wrap items-center gap-[12px]">
@@ -111,15 +109,14 @@ function SectionHeading({ icon, title, description, children }: {
         <AdminIcon name={icon} width="20" height="20" />
       </span>
       <div className="min-w-0 flex-[1_1_180px]">
-        <h2 className={sectionHeading}>{title}</h2>
-        <p className="mt-[4px]! text-[13px] leading-[1.8] text-[color:var(--text-muted)]">{description}</p>
+        <h2 className="text-[22px] font-semibold leading-[1.5] max-sm:text-[20px]">{title}</h2>
       </div>
-      {children}
     </div>
   );
 }
 
-function MetadataForm({ test, canChangeType, onSaved }: {
+function MetadataForm({ test, canChangeType, onSaved, children }: {
+  children: ReactNode;
   test: AdminTest;
   canChangeType: boolean;
   onSaved: () => Promise<unknown>;
@@ -173,15 +170,15 @@ function MetadataForm({ test, canChangeType, onSaved }: {
   }
 
   return (
-    <form className={card} onSubmit={submit} aria-busy={busy}>
-      <SectionHeading icon="settings" title="Thông tin chung" description="Tên và mô tả hiển thị trong danh sách đề dành cho học viên." />
+    <form className="grid min-w-0 grid-cols-1 gap-5" onSubmit={submit} aria-busy={busy}>
+      <SectionHeading icon="settings" title="Thông tin chung" />
       {error && <Alert danger>{error}</Alert>}
-      <fieldset disabled={busy} className="grid gap-[20px] text-[13px]">
+      <fieldset disabled={busy} className="grid min-w-0 gap-5 text-[15px] [&_input]:text-[15px]! [&_select]:text-[15px]! [&_textarea]:text-[15px]!">
         <div className="grid items-start gap-[18px] @min-[640px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <label className="grid min-w-0 gap-[8px]">
             <span className="flex items-center gap-[5px] font-[500]">
               Tên đề thi <b className="text-[color:var(--danger)]">*</b>
-              <small className="ml-auto text-[11px] font-[400] text-[color:var(--text-muted)]">{title.length}/200</small>
+              <small className="ml-auto text-[13px] font-[400] text-[color:var(--text-muted)]">{title.length}/200</small>
             </span>
             <input
               className={control}
@@ -208,7 +205,6 @@ function MetadataForm({ test, canChangeType, onSaved }: {
               <option value="READING">Reading</option>
               <option value="LISTENING">Listening</option>
             </select>
-            <small className="text-[11px] leading-[1.7] text-[color:var(--text-muted)]">Chỉ đổi khi đề chưa từng xuất bản và chưa có section.</small>
           </label>
         </div>
         <label className="grid min-w-0 gap-[8px]">
@@ -226,27 +222,10 @@ function MetadataForm({ test, canChangeType, onSaved }: {
         </label>
       </fieldset>
 
-      <dl className={[
-        "grid gap-[14px] rounded-[10px] bg-[var(--surface-hover)] p-[18px] @min-[520px]:grid-cols-3",
-        "[&_dt]:text-[11px] [&_dt]:text-[color:var(--text-muted)] [&_dd]:mt-[4px] [&_dd]:text-[12px] [&_dd]:font-[600] [&_dd]:[overflow-wrap:anywhere]",
-        themeTransition,
-      ].join(" ")}>
-        <div>
-          <dt>Quyền truy cập</dt>
-          <dd>{accessLabels[test.access_type]}</dd>
-        </div>
-        <div>
-          <dt>Ngày tạo</dt>
-          <dd>{dateLabel(test.created_at)}</dd>
-        </div>
-        <div>
-          <dt>Phiên bản hiện hành</dt>
-          <dd>{test.current_version ? "Phiên bản " + test.current_version.version_number : "Chưa xuất bản"}</dd>
-        </div>
-      </dl>
+      {children}
 
-      <div className="flex flex-wrap items-center justify-end gap-[12px] @max-[520px]:[&>button]:w-full">
-        <span role="status" className="mr-auto text-[12px] text-[color:var(--text-muted)] @max-[520px]:w-full">
+      <div className="flex flex-wrap items-center justify-end gap-[12px] border-t border-solid border-[color:var(--border)] pt-5 @max-[520px]:[&>button]:w-full">
+        <span role="status" className="mr-auto text-[14px] text-[color:var(--text-muted)] @max-[520px]:w-full">
           {dirty ? "Có thay đổi chưa lưu" : "Thông tin đã lưu"}
         </span>
         <button className={secondaryButton} type="button" disabled={busy || !dirty} onClick={cancelChanges}>
@@ -263,10 +242,8 @@ function MetadataForm({ test, canChangeType, onSaved }: {
 function VersionList({ detail }: { detail: TestDetail }) {
   const { test, versions } = detail;
   return (
-    <section className={card}>
-      <SectionHeading icon="history" title="Danh sách phiên bản" description="Nội dung và kết quả được giữ theo từng phiên bản của đề.">
-        <Badge>{versions.length} phiên bản</Badge>
-      </SectionHeading>
+    <section className="grid min-w-0 grid-cols-1 gap-5 border-t border-solid border-[color:var(--border)] pt-5">
+      <SectionHeading icon="history" title="Danh sách phiên bản" />
 
       {versions.length === 0 ? (
         <Empty title="Chưa có phiên bản" />
@@ -277,9 +254,9 @@ function VersionList({ detail }: { detail: TestDetail }) {
           tabIndex={0}
           className="min-w-0 overflow-x-auto rounded-[12px] border border-solid border-[color:var(--border)] [scrollbar-width:thin]"
         >
-          <table className="w-full min-w-[900px] border-collapse text-left text-[13px]">
+          <table className="w-full min-w-[900px] border-collapse text-left text-[15px]">
             <caption className="sr-only">Danh sách phiên bản của {test.title}</caption>
-            <thead className={`bg-[var(--surface-hover)] text-[11px] tracking-[0.3px] text-[color:var(--text-muted)] uppercase ${themeTransition}`}>
+            <thead className={`bg-[var(--surface-hover)] text-[13px] tracking-[0.3px] text-[color:var(--text-muted)] uppercase ${themeTransition}`}>
               <tr>
                 {["Phiên bản", "Trạng thái", "Chế độ", "Lượt làm", "Ngày tạo / Xuất bản", "Thao tác"].map((label) => (
                   <th key={label} scope="col" className="px-[16px] py-[15px] font-[600] whitespace-nowrap">{label}</th>
@@ -298,24 +275,24 @@ function VersionList({ detail }: { detail: TestDetail }) {
                     <th scope="row" className="font-[600] whitespace-nowrap">
                       Phiên bản {version.version_number}
                       {version.id === test.current_version?.id && (
-                        <small className="mt-[6px] block text-[11px] font-[500] text-[color:var(--primary)]">Hiện hành</small>
+                        <small className="mt-[6px] block text-[13px] font-[500] text-[color:var(--primary)]">Hiện hành</small>
                       )}
                     </th>
                     <td><StatusBadge status={version.status} /></td>
                     <td><ModeBadges modes={version.modes} /></td>
                     <td className="whitespace-nowrap tabular-nums">{version.attempt_count.toLocaleString("vi-VN")} lượt</td>
-                    <td className="text-[12px]">
+                    <td className="text-[14px]">
                       {dateLabel(version.created_at)}
-                      <small className="mt-[6px] block text-[11px] text-[color:var(--text-muted)]">
+                      <small className="mt-[6px] block text-[13px] text-[color:var(--text-muted)]">
                         {version.published_at ? "Xuất bản: " + dateLabel(version.published_at) : "Chưa xuất bản"}
                       </small>
                     </td>
                     <td>
-                      <div className="flex min-w-[150px] flex-wrap items-center gap-x-[14px] gap-y-[6px]">
+                      <div className="flex min-w-[150px] [&>a]:text-[14px]! flex-wrap items-center gap-x-[14px] gap-y-[6px]">
                         <Link className={editable ? smallPrimary : smallSecondary} href={href}>
                           <AdminIcon name={editable ? "edit" : "book"} />{editable ? "Soạn nội dung" : "Xem nội dung"}
                         </Link>
-                        <Link className={`${textLink} text-[12px]`} href={href + "/preview"}>
+                        <Link className={`${textLink} text-[14px]`} href={href + "/preview"}>
                           <AdminIcon name="eye" />Xem trước
                         </Link>
                       </div>
@@ -327,7 +304,6 @@ function VersionList({ detail }: { detail: TestDetail }) {
           </table>
         </div>
       )}
-      <Alert>Xuất bản một phiên bản mới không thay đổi lượt làm và kết quả đã lưu của phiên bản cũ.</Alert>
     </section>
   );
 }
