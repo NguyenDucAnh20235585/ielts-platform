@@ -2,7 +2,7 @@
   border-color: var(--primary);
 }
 .questionPrompt :global([data-workspace-markdown]) p {
-  line-height: 1.6;
+  line-height: var(--reading-question-line-height, 1.6);
 }
 .flagButton:hover:not(:disabled) {
   border-color: var(--brand-accent);

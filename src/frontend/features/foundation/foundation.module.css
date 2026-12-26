@@ -1,17 +1,19 @@
 .page {
-  --background: #fbfbfe;
-  --surface: #ffffff;
-  --surface-hover: #f1f0ff;
-  --text: #050315;
-  --text-muted: #6b6980;
-  --primary: #2f27ce;
+  --background: #f3f5f2;
+  --surface: #fcfdfb;
+  --surface-hover: #eaf0eb;
+  --text: #26332f;
+  --text-muted: #5e6d66;
+  --primary: #376c5c;
   --on-primary: #ffffff;
-  --primary-hover: #2420a8;
-  --secondary: #dedcff;
-  --on-secondary: #2f27ce;
-  --brand-accent: #433bff;
-  --border: #e8e7f2;
-  --control-border: #8c899f;
+  --primary-hover: #2b584b;
+  --secondary: #e1eae4;
+  --on-secondary: #315b4e;
+  --brand-accent: #376c5c;
+  --border: #d7dfd9;
+  --control-border: #778780;
+  --warning: #805715;
+  --warning-surface: #f8eedb;
   --danger: #b42318;
   --danger-surface: #fff1f0;
   --theme-sun-display: none;
@@ -24,19 +26,21 @@
 
 .page[data-theme="dark"],
 :global(html[data-foundation-theme="dark"]) .page[data-theme="system"] {
-  --background: #100f18;
-  --surface: #191824;
-  --surface-hover: #242233;
-  --text: #f5f4ff;
-  --text-muted: #b6b3cc;
-  --primary: #a59fff;
-  --on-primary: #151132;
-  --primary-hover: #bab5ff;
-  --secondary: #302b50;
-  --on-secondary: #e0ddff;
-  --brand-accent: #b8b2ff;
-  --border: #343147;
-  --control-border: #716c89;
+  --background: #293234;
+  --surface: #394548;
+  --surface-hover: #435154;
+  --text: #e3e9e6;
+  --text-muted: #cbd5d0;
+  --primary: #a9c8bb;
+  --on-primary: #24312e;
+  --primary-hover: #bbd5ca;
+  --secondary: #495d58;
+  --on-secondary: #d5e5de;
+  --brand-accent: #a9c8bb;
+  --border: #60716d;
+  --control-border: #879d96;
+  --warning: #dfc28b;
+  --warning-surface: #514535;
   --danger: #fda29b;
   --danger-surface: #321d24;
   --theme-sun-display: block;
@@ -63,19 +67,21 @@
 
   :global(html:not([data-foundation-theme="light"]))
     .page[data-theme="system"] {
-    --background: #100f18;
-    --surface: #191824;
-    --surface-hover: #242233;
-    --text: #f5f4ff;
-    --text-muted: #b6b3cc;
-    --primary: #a59fff;
-    --on-primary: #151132;
-    --primary-hover: #bab5ff;
-    --secondary: #302b50;
-    --on-secondary: #e0ddff;
-    --brand-accent: #b8b2ff;
-    --border: #343147;
-    --control-border: #716c89;
+    --background: #293234;
+    --surface: #394548;
+    --surface-hover: #435154;
+    --text: #e3e9e6;
+    --text-muted: #cbd5d0;
+    --primary: #a9c8bb;
+    --on-primary: #24312e;
+    --primary-hover: #bbd5ca;
+    --secondary: #495d58;
+    --on-secondary: #d5e5de;
+    --brand-accent: #a9c8bb;
+    --border: #60716d;
+    --control-border: #879d96;
+    --warning: #dfc28b;
+    --warning-surface: #514535;
     --danger: #fda29b;
     --danger-surface: #321d24;
     --theme-sun-display: block;
@@ -119,15 +125,15 @@
   width: min(1080px, 100%);
 }
 .heading {
-  margin-bottom: 56px;
+  margin-bottom: 48px;
   text-align: center;
 }
 .heading h1 {
   margin: 0;
   font-family: var(--serif);
-  font-size: clamp(42px, 5.4vw, 76px);
+  font-size: clamp(42px, 5.4vw, 64px);
   font-weight: 700;
-  letter-spacing: -2.8px;
+  letter-spacing: normal;
   line-height: 1.15;
 }
 .underline {
@@ -140,19 +146,20 @@
 .heading p {
   margin: 0;
   color: var(--text-muted);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 5px;
-  line-height: 1.8;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
 }
 .skillsGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 32px;
+  gap: 28px;
 }
 .skillCard {
   display: flex;
-  min-height: 250px;
+  min-height: 220px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
@@ -171,17 +178,17 @@
   border-color: var(--brand-accent);
 }
 .skillIcon {
-  width: 76px;
-  height: 64px;
+  width: 66px;
+  height: 56px;
   color: var(--primary);
 }
 .skillCard h2 {
   margin: 0;
-  font-family: var(--serif);
-  font-size: 38px;
-  font-weight: 700;
-  letter-spacing: -1px;
-  line-height: 1.1;
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.5;
 }
 .skillArrow {
   display: grid;
@@ -214,7 +221,7 @@
     width: min(1200px, 100%);
   }
   .skillCard {
-    min-height: 280px;
+    min-height: 240px;
   }
 }
 
@@ -256,9 +263,12 @@
     margin-bottom: 14px;
   }
   .heading p {
-    font-size: 8px;
-    letter-spacing: 2.5px;
-  }
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
   .skillsGrid {
     gap: 14px;
   }
@@ -286,7 +296,7 @@
     padding-inline: 18px;
   }
   .skillCard h2 {
-    font-size: 25px;
+    font-size: 17px;
   }
 }
 
@@ -303,41 +313,14 @@
   }
 }
 
-/* Quiet Reading v0.2 — Soft Slate prototype */
-
-@supports (color: light-dark(#fff, #000)) {
-  .page:has(
-    [data-quiet-catalogue="true"],
-    [data-quiet-detail="true"],
-    [data-quiet-workspace="true"]
-  ) {
-    --background: light-dark(#f3f5f2, #293234);
-    --surface: light-dark(#fcfdfb, #394548);
-    --surface-hover: light-dark(#eaf0eb, #435154);
-
-    --text: light-dark(#26332f, #e3e9e6);
-    --text-muted: light-dark(#5e6d66, #cbd5d0);
-
-    --primary: light-dark(#376c5c, #a9c8bb);
-    --on-primary: light-dark(#ffffff, #24312e);
-    --primary-hover: light-dark(#2b584b, #bbd5ca);
-
-    --secondary: light-dark(#e1eae4, #495d58);
-    --on-secondary: light-dark(#315b4e, #d5e5de);
-
-    --brand-accent: light-dark(#376c5c, #a9c8bb);
-
-    --border: light-dark(#d7dfd9, #60716d);
-    --control-border: light-dark(#778780, #879d96);
-    --warning: light-dark(#805715, #dfc28b);
-    --warning-surface: light-dark(#f8eedb, #514535);
-  }
-}
-
 /* Soft Slate typography scope */
 
 .page:has(
   [data-quiet-catalogue="true"],
+  [data-quiet-overview="true"],
+  [data-quiet-history="true"],
+  [data-quiet-result="true"],
+  [data-quiet-loading="true"],
   [data-quiet-detail="true"],
   [data-quiet-workspace="true"]
 ) {
@@ -346,9 +329,113 @@
 
 .page:has(
     [data-quiet-catalogue="true"],
+    [data-quiet-overview="true"],
+    [data-quiet-history="true"],
+    [data-quiet-result="true"],
+    [data-quiet-loading="true"],
     [data-quiet-detail="true"],
     [data-quiet-workspace="true"]
   )
   main {
   font-family: inherit;
+}
+
+/* Homepage: compact landscape layout */
+@media (orientation: landscape) and (max-height: 500px) {
+  .heading {
+    margin-bottom: 16px;
+  }
+
+  .heading h1 {
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1.1;
+  }
+
+  .heading p {
+    margin-top: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+  .skillsGrid {
+    gap: 16px;
+  }
+
+  .skillCard {
+    min-height: 140px;
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  .skillIcon {
+    width: 40px;
+    height: 36px;
+  }
+
+  .skillCard h2 {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+}
+
+/* Homepage typography baseline - Display v1.1 */
+
+.heading h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(48px, 4.5vw, 56px);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: normal;
+}
+
+.heading p {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.skillCard h2 {
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+/* Mobile portrait */
+@media (max-width: 600px) and (orientation: portrait) {
+  .heading h1 {
+    font-size: clamp(32px, 7vw, 40px);
+    line-height: 1.2;
+  }
+
+  .heading p {
+    font-size: 14px;
+  }
+
+  .skillCard h2 {
+    font-size: 22px;
+  }
+}
+
+/* Compact landscape */
+@media (orientation: landscape) and (max-height: 500px) {
+  .heading h1 {
+    font-size: clamp(28px, 4vw, 36px);
+    line-height: 1.2;
+  }
+
+  .heading p {
+    font-size: 14px;
+  }
+
+  .skillCard h2 {
+    font-size: 20px;
+  }
 }

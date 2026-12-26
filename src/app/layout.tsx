@@ -1,15 +1,7 @@
 import type { Metadata } from "next";
-import { Be_Vietnam_Pro } from "next/font/google";
 import Script from "next/script";
 import { foundationThemeInitScript } from "@/frontend/features/foundation/foundation-theme-config";
 import "./globals.css";
-
-const beVietnamPro = Be_Vietnam_Pro({
-  subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-  variable: "--font-be-vietnam-pro",
-});
 
 export const metadata: Metadata = {
   title: "IELTS Reading & Listening",
@@ -19,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className={`${beVietnamPro.variable} h-full`} suppressHydrationWarning>
+    <html lang="vi" className="h-full" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <Script
           id="foundation-theme-init"

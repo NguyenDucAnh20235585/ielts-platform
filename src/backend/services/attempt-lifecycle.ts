@@ -129,7 +129,7 @@ export async function startAttempt(sql: Sql, user: CurrentUser, testId: string, 
 
   return {
     attempt: toAttemptView(created.attempt, now),
-    preload: toPreload(created.audio),
+    preload: await toPreload(created.audio),
   };
 }
 

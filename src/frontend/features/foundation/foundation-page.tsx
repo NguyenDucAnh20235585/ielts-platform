@@ -17,7 +17,7 @@ export default function FoundationPage() {
       <a className={foundationClasses.skipLink} href="#noi-dung-chinh">
         Chuyển đến nội dung chính
       </a>
-      <FoundationHeader />
+      <FoundationHeader minimal />
 
       <main id="noi-dung-chinh" className={styles.main}>
         <span className={`${foundationClasses.corner} ${foundationClasses.cornerTop}`} aria-hidden="true" />
@@ -30,7 +30,7 @@ export default function FoundationPage() {
               <path d="M3 12C65 1 165 1 237 11" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
               <path d="M22 14C84 5 162 5 215 12" stroke="currentColor" strokeOpacity=".3" strokeLinecap="round" />
             </svg>
-            <p>READING &amp; LISTENING PRACTICE</p>
+            <p>Reading &amp; Listening Practice</p>
           </div>
 
           <nav className={styles.skillsGrid} aria-label="Chọn kỹ năng luyện tập">
