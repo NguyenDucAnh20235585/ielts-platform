@@ -65,12 +65,13 @@ export function InlineTextAnswer({
   return (
     <span
       id={"question-" + question.id}
-      className={["inline-flex max-w-full items-center gap-[4px] align-middle mx-[2px] my-[2px]", limitOk ? "flex-nowrap" : "flex-wrap"].join(" ")}
+      className="inline-flex max-w-full flex-wrap items-center gap-[4px] align-middle mx-[2px] my-[2px]"
       onFocus={onFocus}
     >
-      <span
-        className={[
-          "shrink-0 rounded-[3px] px-[3px] py-[2px] font-[600]",
+      <span className="inline-flex max-w-full flex-nowrap items-center gap-[4px] whitespace-nowrap align-baseline">
+        <span
+          className={[
+            "shrink-0 rounded-[3px] px-[3px] py-[2px] font-[600]",
           current
             ? "bg-[var(--secondary)] text-[color:var(--primary)]"
             : "text-[color:var(--text)]",
@@ -83,7 +84,7 @@ export function InlineTextAnswer({
         aria-label={"Câu " + number}
         aria-invalid={!limitOk}
         aria-describedby={!limitOk ? errorId : undefined}
-        value={text} style={{ width: Math.min(320, Math.max(120, text.length * 9 + 24)) }}
+        value={text} style={{ width: 150 }}
         maxLength={200}
         disabled={disabled}
         autoComplete="off"
@@ -109,6 +110,7 @@ export function InlineTextAnswer({
           )
         }
       />
+      </span>
 
       <button
         type="button"
@@ -143,7 +145,7 @@ export function InlineTextAnswer({
         <span
           id={errorId}
           role="status"
-          className="basis-full text-[12px] font-[500] text-[color:var(--danger)]"
+          className="block w-full text-[12px] font-[500] text-[color:var(--danger)]"
         >
           Vượt giới hạn từ
         </span>

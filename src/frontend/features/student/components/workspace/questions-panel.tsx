@@ -66,9 +66,9 @@ export function QuestionsPanel({
   review?: ReviewContext;
 }) {
   const paneClass = [
-    "min-w-0 min-h-0 overflow-y-auto [overscroll-behavior-y:contain] [scrollbar-width:thin] [scroll-padding-block:12px] focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:-4px]",
+    "@container min-w-0 min-h-0 overflow-y-auto [overscroll-behavior-y:contain] [scrollbar-width:thin] [scroll-padding-block:12px] focus-visible:[outline:3px_solid_var(--brand-accent)] focus-visible:[outline-offset:-4px]",
     listening
-      ? "w-[min(980px,100%)] px-[8px] pt-0 pb-[20px] [scrollbar-color:var(--control-border)_var(--background)] text-[length:var(--question-font-size)] leading-[1.6] font-[400] [@media(min-width:1600px)]:px-[12px] [@media(max-width:1200px)_and_(width>767px)]:px-[5px] [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[6px] [@media(max-width:767px)]:pb-[16px]"
+      ? "w-[min(980px,100%)] px-[clamp(18px,4%,40px)] pt-[20px] pb-[32px] [scrollbar-color:var(--control-border)_var(--background)] text-[length:var(--question-font-size,15px)] leading-[var(--reading-question-line-height,1.6)] font-[400] [@media(min-width:1600px)]:px-[12px] [@media(max-width:1200px)_and_(width>767px)]:px-[5px] [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[6px] [@media(max-width:767px)]:pb-[16px]"
       : "w-auto border-0 rounded-none bg-[var(--background)] px-[clamp(24px,4%,40px)] pt-[32px] pb-[48px] [scrollbar-color:color-mix(in_srgb,var(--control-border)_92%,var(--background))_transparent] [@media(max-width:767px)]:w-full [@media(max-width:767px)]:flex-1 [@media(max-width:767px)]:px-[18px] [@media(max-width:767px)]:pt-[16px] [@media(max-width:767px)]:pb-[32px] text-[length:var(--question-font-size,15px)] leading-[var(--reading-question-line-height,1.6)] font-[400]",
     !adaptive && !listening && mobilePane !== "questions"
       ? "[@media(max-width:767px)]:hidden"
@@ -78,9 +78,7 @@ export function QuestionsPanel({
   const groupInstructionClass = [
     markdownStyles.groupInstruction,
     "text-[color:var(--text)] leading-[var(--reading-question-line-height,1.6)] font-[400] empty:hidden",
-    listening
-      ? "mb-[16px] p-[18px] border border-solid border-[color:var(--border)] rounded-[12px] bg-[var(--secondary)] text-[length:var(--question-font-size)]"
-      : "mb-[8px] pt-0 px-0 pb-[12px] border-0 border-b border-solid border-[color:var(--border)] rounded-none bg-transparent text-[length:var(--question-font-size,15px)]",
+    "mb-[8px] pt-0 px-0 pb-[12px] border-0 border-b border-solid border-[color:var(--border)] rounded-none bg-transparent text-[length:var(--question-font-size,15px)]",
   ].join(" ");
 
   return (
@@ -95,9 +93,7 @@ export function QuestionsPanel({
         <div
           className={[
             "flex items-center justify-between gap-[14px]",
-            listening
-              ? "mb-[20px] py-[4px] [@media(max-width:767px)]:mb-[16px] [@media(max-width:767px)]:pt-[2px]"
-              : "absolute w-px h-px overflow-hidden m-0 p-0 [clip-path:inset(50%)]",
+            "absolute w-px h-px overflow-hidden m-0 p-0 [clip-path:inset(50%)]",
           ].join(" ")}
         >
           <div>
@@ -126,11 +122,9 @@ export function QuestionsPanel({
         {section.question_groups.map((group) => {
           const inlineQuestions = getInlineTextQuestions(group);
           const wordBankQuestions = getInlineWordBankQuestions(group);
-          const matchingQuestions = !listening
-            ? getMatchingBankQuestions(group)
-            : null;
+          const matchingQuestions = getMatchingBankQuestions(group);
           const bankQuestions = wordBankQuestions ?? matchingQuestions;
-          const readingNotes = !listening &&
+          const structuredNotes =
             Boolean(inlineQuestions) &&
             group.questions.every(
               (question) => question.type === "NOTE_COMPLETION",
@@ -150,7 +144,7 @@ export function QuestionsPanel({
             : group;
 
           if (inlineQuestions && inlineContent) {
-            if (readingNotes) {
+            if (structuredNotes) {
               inlineContent = formatReadingNotes(inlineContent);
             } else if (
               group.questions.every(
@@ -202,7 +196,7 @@ export function QuestionsPanel({
 
           return (
           <section
-            className={listening ? "mb-[26px]" : "mb-7"}
+            className="mb-7"
             key={group.id}
             data-renderer-revision="df-20261222-desktop"
             data-question-group-id={group.id}
@@ -229,9 +223,10 @@ export function QuestionsPanel({
             <div
               className={[
                 groupInstructionClass,
-                !listening && group.instruction
+                group.instruction
                   ? "[&>div:first-child]:font-medium"
                   : "",
+                matchingQuestions ? "border-b-0 pb-0" : "",
               ].join(" ")}
             >
               <Markdown
@@ -269,7 +264,7 @@ export function QuestionsPanel({
               )}
 
               {group.content && !bankQuestions && (
-                readingNotes && inlineContent ? (
+                structuredNotes && inlineContent ? (
                   <div className="grid gap-[5px] mt-[8px]">
                     {inlineContent.split("\n").map((line, index) => {
                       if (!line.trim()) {

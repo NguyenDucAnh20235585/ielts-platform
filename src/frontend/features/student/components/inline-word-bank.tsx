@@ -291,9 +291,16 @@ export function InlineWordBank({
   };
 
   return (
-    <div className="mt-[12px] font-[400]">
+    <div
+      className={[
+        "mt-[12px] font-[400] min-w-0",
+        matching
+          ? "grid grid-cols-1 gap-[16px] @[720px]:grid-cols-[minmax(0,11fr)_minmax(0,9fr)] @[720px]:items-start"
+          : "",
+      ].join(" ")}
+    >
       {matching ? (
-        <div className="grid gap-[4px]">
+        <div className="grid min-w-0 content-start gap-[4px]">
           {Array.from(questions.entries()).map(
             ([number, question]) => (
               <div
@@ -331,10 +338,17 @@ export function InlineWordBank({
       <div
         role="group"
         aria-label={matching ? "Danh s\u00e1ch l\u1ef1a ch\u1ecdn" : "Danh s\u00e1ch t\u1eeb cho s\u1eb5n"}
-        className="mt-[16px] p-[12px] border border-solid border-[color:var(--border)] rounded-[6px]"
+        className={[
+          "min-w-0 p-[12px] border border-solid border-[color:var(--border)] rounded-[6px]",
+          matching ? "mt-0" : "mt-[16px]",
+        ].join(" ")}
       >
         <p className="mb-[10px] text-[12px] text-[color:var(--text-muted)]">
-          {review ? "Từ cho sẵn" : "Kéo từ vào ô trống hoặc chọn từ và ô cần điền."}
+          {matching
+            ? "Important aspects · A–H"
+            : review
+              ? "Từ cho sẵn"
+              : "Kéo từ vào ô trống hoặc chọn từ và ô cần điền."}
         </p>
 
         <div className="flex flex-wrap gap-[8px]">
