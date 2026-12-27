@@ -129,7 +129,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
 
           <div className={s.questionPrompt}>
             <Markdown
-              text={question.content}
+              text={question.content?.replace(/\{\{gap\}\}/gi, "")}
               classNames={s}
               workspace={Boolean(workspaceVariant)}
             />
@@ -240,7 +240,7 @@ export function QuestionCard({ question, value, flagged, current, disabled, onCh
     <legend className={s.srOnly}>Câu {question.numbers.join("–")}</legend>
     <div className={s.questionHeading}>
       <span className={current ? s.currentQuestionNumber : s.questionNumber}>{question.numbers.join("–")}</span>
-      <div id={"question-label-" + question.id} className={s.questionPrompt}><Markdown text={question.content} classNames={s} workspace={Boolean(workspaceVariant)} /></div>
+      <div id={"question-label-" + question.id} className={s.questionPrompt}><Markdown text={question.content?.replace(/\{\{gap\}\}/gi, "")} classNames={s} workspace={Boolean(workspaceVariant)} /></div>
       <button type="button" className={[s.flagButton, flagged ? s.flaggedButton : ""].join(" ")}
         disabled={disabled} aria-label={flagged ? "Bỏ đánh dấu câu " + question.numbers.join("–") : "Đánh dấu xem lại câu " + question.numbers.join("–")}
         aria-pressed={flagged} title={flagged ? "Bỏ đánh dấu xem lại" : "Đánh dấu xem lại"} onClick={onFlag}>

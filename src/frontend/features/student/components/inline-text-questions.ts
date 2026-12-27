@@ -210,6 +210,29 @@ function matchesDuplicatedNotePrompt(
   return normalize(lines[0]) === expected;
 }
 
+function matchesDuplicatedCompletionPrompt(
+  content: string,
+  number: number,
+  prompt: string,
+): boolean {
+  if ((prompt.match(/_{3,}/g) ?? []).length !== 1) {
+    return false;
+  }
+
+  const marker = "{{gap:" + number + "}}";
+  if (!content.includes(marker)) return false;
+
+  const rendered = content.replace(
+    /\{\{gap:([1-9]\d*)\}\}/g,
+    (_, n: string) =>
+      Number(n) === number ? "______" : "…",
+  );
+
+  const normalize = (value: string) =>
+    value.trim().replace(/\s+/g, " ").toLowerCase();
+
+  return normalize(rendered).includes(normalize(prompt));
+}
 function matchInlineQuestions<T extends GapQuestion>(
   group: InlineGroup<T>,
   accepts: (question: T) => boolean,
@@ -231,7 +254,7 @@ function matchInlineQuestions<T extends GapQuestion>(
           question.type === "TABLE_COMPLETION" &&
           question.answer_format === "TEXT",
       )
-        ? !isSafeInlineTable(content)
+        ? (/^\s*\|?\s*:?-{3,}/m.test(content) ? !isSafeInlineTable(content) : !/^\s*#{1,6}\s+\S/m.test(content))
         : /^\s*\|?\s*:?-{3,}/m.test(content)
     )
   ) {
@@ -303,7 +326,12 @@ function matchInlineQuestions<T extends GapQuestion>(
     if (
       prompt &&
       !syntheticPrompts.includes(prompt) &&
-      !duplicatedNotePrompt
+      !duplicatedNotePrompt &&
+       !matchesDuplicatedCompletionPrompt(
+         content,
+         number,
+         question.content ?? "",
+       )
     ) {
       return null;
     }
