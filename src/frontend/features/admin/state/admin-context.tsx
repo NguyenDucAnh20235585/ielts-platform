@@ -7,6 +7,7 @@ import { adminApi, adminError } from "../client-api";
 import type { AdminUser } from "../client-types";
 import { AdminStatusPage } from "../components/admin-status-page";
 import { Alert, ConfirmModal } from "../components/admin-ui";
+import { useDraftHistoryGuard } from "./use-draft-history-guard";
 
 type AdminContextValue = {
   user: AdminUser;
@@ -42,7 +43,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
   const [pending, setPending] = useState<(() => void) | null>(null);
 
   const confirmLeave = useCallback((action: () => void) => {
-    if (dirtyRef.current) setPending(() => action);
+    if (dirtyRef.current) setPending((current: typeof pending) => current ?? action);
     else action();
   }, []);
 
@@ -72,6 +73,8 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("ielts:unauthorized", login);
     };
   }, [revision, router, updateDirty]);
+
+  useDraftHistoryGuard(dirty, confirmLeave);
 
   useEffect(() => {
     const unload = (event: BeforeUnloadEvent) => {

@@ -57,9 +57,9 @@ export function FoundationHeader({ minimal = false }: { minimal?: boolean }) {
             hoặc thi thử, lưu tiến trình và xem lại kết quả sau mỗi bài làm.
           </p>
           <p className="m-0 mb-[16px] text-[color:var(--text-muted)] text-[14px] leading-[1.9] motion-safe:[[data-theme-ready=true]_&]:[transition:background-color_180ms_ease,border-color_180ms_ease,color_180ms_ease,outline-color_180ms_ease,transform_180ms_ease]">Đăng nhập để bắt đầu buổi luyện tập và tiếp tục các bài đang làm của bạn.</p>
-          <a href="mailto:mschau.ielts@gmail.com" className={`${styles.contactLink} inline-flex items-center gap-[9px] text-[12px] leading-[1.6] [&>svg]:shrink-0 [@media(max-width:600px)]:gap-[6px] [@media(max-width:600px)]:text-[10px] [@media(max-width:600px)]:[&>svg]:size-[16px] mt-[8px]`}>
+          <a href="mailto:dalteam.hp@gmail.com" className={`${styles.contactLink} inline-flex items-center gap-[9px] text-[12px] leading-[1.6] [&>svg]:shrink-0 [@media(max-width:600px)]:gap-[6px] [@media(max-width:600px)]:text-[10px] [@media(max-width:600px)]:[&>svg]:size-[16px] mt-[8px]`}>
             <FoundationIcon name="mail" width="19" height="19" />
-            <span>mschau.ielts@gmail.com</span>
+            <span>dalteam.hp@gmail.com</span>
           </a>
         </div>
       </dialog>)}

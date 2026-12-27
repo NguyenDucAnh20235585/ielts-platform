@@ -87,21 +87,17 @@ export function AdminCataloguePage() {
     <AdminShell skill={type} title={type === "READING" ? "Đề Reading" : type === "LISTENING" ? "Đề Listening" : "Tất cả đề thi"}>
       <section
         aria-labelledby="catalogue-heading"
-        className="flex min-w-0 flex-wrap items-center justify-between gap-4 py-1"
+        className="mx-auto w-full max-w-[max(80%,960px)] flex min-w-0 flex-wrap items-center justify-between gap-4 py-1"
       >
-        <div className="grid min-w-0 gap-[6px]">
-
-          <h1 id="catalogue-heading" className="text-[28px] font-bold leading-[1.4] tracking-[-0.5px] [overflow-wrap:anywhere] [@media(max-width:600px)]:text-[24px]">
-            Quản lý đề thi
-          </h1>
-          <p className="text-[13px] leading-[1.8] text-[color:var(--text-muted)]">Biên soạn và xuất bản đề IELTS Reading &amp; Listening.</p>
-        </div>
-        <button className={`${primaryButton} shrink-0`} type="button" onClick={() => setCreate(true)}>
+        <h1 id="catalogue-heading" className="text-[28px] font-bold leading-[1.4] tracking-[-0.5px] [overflow-wrap:anywhere] [@media(max-width:600px)]:text-[24px]">
+          Quản lý đề thi
+        </h1>
+        <button className={`${primaryButton} shrink-0 text-[14px]!`} type="button" onClick={() => setCreate(true)}>
           <AdminIcon name="plus" />Tạo đề mới
         </button>
       </section>
 
-      <section className={`${panel} overflow-hidden`}>
+      <section className={`${panel} mx-auto w-full max-w-[max(80%,960px)] overflow-hidden`}>
       <CatalogueFilters
         key={search}
         search={search}
@@ -143,11 +139,11 @@ function CatalogueFilters({ search, type, status, onFilter, onReset }: {
   const [input, setInput] = useState(search);
 
   return (
-    <section className="@container border-b border-solid border-[color:var(--border)] p-3" aria-label="Lọc danh sách đề">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[12px] @min-[550px]:grid-cols-[auto_minmax(0,1fr)_auto] @min-[800px]:grid-cols-[minmax(0,480px)_auto_auto_auto] @min-[800px]:justify-start">
+    <section className="@container border-b border-solid border-[color:var(--border)] p-4 [&_select]:text-[14px]!" aria-label="Lọc danh sách đề">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-[12px] @min-[550px]:grid-cols-[minmax(0,480px)_auto_auto] @min-[550px]:justify-start">
         <form
           role="search"
-          className={`col-span-full flex h-[40px] min-w-0 items-center gap-[6px] rounded-[8px] border border-solid border-[color:var(--control-border)] bg-[var(--background)] pr-[3px] pl-[12px] text-[color:var(--text-muted)] focus-within:border-[color:var(--brand-accent)] focus-within:ring-2 focus-within:ring-[var(--brand-accent)] @min-[800px]:col-span-1 ${themeTransition}`}
+          className={`col-span-full flex h-[44px] min-w-0 items-center gap-[6px] rounded-[8px] border border-solid border-[color:var(--control-border)] bg-[var(--background)] pr-[3px] pl-[12px] text-[color:var(--text-muted)] focus-within:border-[color:var(--brand-accent)] focus-within:ring-2 focus-within:ring-[var(--brand-accent)] @min-[550px]:col-span-1 ${themeTransition}`}
           onSubmit={(event) => {
             event.preventDefault();
             onFilter({ search: input.trim() });
@@ -159,7 +155,7 @@ function CatalogueFilters({ search, type, status, onFilter, onReset }: {
             data-workspace-local-focus
             aria-label="Tìm theo tên đề"
             placeholder="Tìm theo tên đề…"
-            className="h-[36px] min-w-0 flex-1 rounded-[4px] border-0 bg-transparent p-0 text-[13px]! text-[color:var(--text)] outline-none! focus:outline-none! focus-visible:outline-none! placeholder:text-[color:var(--text-muted)]"
+            className="h-[36px] min-w-0 flex-1 rounded-[4px] border-0 bg-transparent p-0 text-[15px]! text-[color:var(--text)] outline-none! focus:outline-none! focus-visible:outline-none! placeholder:text-[color:var(--text-muted)]"
             value={input}
             maxLength={100}
             onChange={(event) => setInput(event.target.value)}
@@ -168,37 +164,19 @@ function CatalogueFilters({ search, type, status, onFilter, onReset }: {
             type="submit"
             aria-label="Tìm kiếm"
             title="Tìm kiếm"
-            className={`grid size-[32px] shrink-0 place-items-center rounded-[6px] bg-[var(--secondary)] text-[color:var(--on-secondary)] hover:bg-[var(--surface-hover)] ${themeTransition}`}
+            className={`grid size-[36px] shrink-0 place-items-center rounded-[6px] bg-[var(--secondary)] text-[color:var(--on-secondary)] hover:bg-[var(--surface-hover)] ${themeTransition}`}
           >
             <AdminIcon name="search" width="18" height="18" />
           </button>
         </form>
 
-        <div role="group" aria-label="Kỹ năng" className={`col-span-full flex h-[40px] items-center gap-[3px] rounded-[8px] bg-[var(--surface-hover)] p-[4px] @min-[550px]:col-span-1 ${themeTransition}`}>
-          {[{ value: "", label: "Tất cả" }, ...skills].map(({ value, label }) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={type === value}
-              onClick={() => onFilter({ type: value })}
-              className={[
-                "h-[32px] grow rounded-[6px] px-[8px] py-0 text-[12px]! font-[600]! leading-[1.6]! whitespace-nowrap @min-[550px]:px-[12px]",
-                "text-[color:var(--text-muted)] hover:text-[color:var(--text)] aria-pressed:bg-[var(--primary)] aria-pressed:text-[color:var(--on-primary)]",
-                themeTransition,
-              ].join(" ")}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-
-        <select className={`${filterSelect} h-[40px] min-h-[40px]! py-0!`} aria-label="Trạng thái đề" value={status} onChange={(event) => onFilter({ status: event.target.value })}>
+        <select className={`${filterSelect} h-[44px] min-h-[44px]! py-0!`} aria-label="Trạng thái đề" value={status} onChange={(event) => onFilter({ status: event.target.value })}>
           <option value="">Tất cả trạng thái</option>
           {statuses.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
         <button
           type="button"
-          className="h-[40px] rounded-[8px] px-3 text-[12px] font-semibold text-[color:var(--text-muted)] enabled:hover:bg-[var(--surface-hover)]"
+          className="h-[44px] rounded-[8px] px-3 text-[14px] font-semibold text-[color:var(--text-muted)] enabled:hover:bg-[var(--surface-hover)]"
           disabled={!search && !type && !status && !input}
           onClick={() => {
             setInput("");
@@ -252,27 +230,27 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onReset, onRefre
         tabIndex={0}
         className="w-full overflow-x-auto [scrollbar-width:thin]"
       >
-        <table className="w-full min-w-[760px] border-collapse text-left text-[13px]">
+        <table className="w-full min-w-[760px] border-collapse text-left text-[15px] leading-[1.65]">
           <caption className="sr-only">Danh sách đề thi</caption>
-          <thead className={`bg-[var(--surface-hover)] text-[11px] tracking-[0.3px] text-[color:var(--text-muted)] uppercase ${themeTransition}`}>
+          <thead className={`bg-[var(--surface-hover)] text-[13px] tracking-[0.3px] text-[color:var(--text-muted)] uppercase ${themeTransition}`}>
             <tr>
               {["Tên đề thi", "Trạng thái", "Phiên bản", "Cập nhật", "Thao tác"].map((label) => (
-                <th key={label} scope="col" className="px-[14px] py-[12px] font-[600] whitespace-nowrap">{label}</th>
+                <th key={label} scope="col" className="px-[14px] py-[14px] font-[600] whitespace-nowrap">{label}</th>
               ))}
             </tr>
           </thead>
-          <tbody className="[&_td]:px-[14px] [&_td]:py-[10px] [&_td]:align-middle">
+          <tbody className="[&_td]:px-[14px] [&_td]:py-[15px] [&_td]:align-middle">
             {items.map((test) => (
               <tr key={test.id} className={`border-t border-solid border-[color:var(--border)] hover:bg-[var(--background)] focus-within:bg-[var(--background)] ${themeTransition}`}>
                 <td className="min-w-[160px]">
                   <Link
                     href={testUrl(test.id)}
                     title={test.title}
-                    className="line-clamp-2 max-w-[340px] rounded-[4px] font-[600] [overflow-wrap:anywhere] hover:text-[color:var(--primary)]! hover:underline! hover:underline-offset-4"
+                    className="line-clamp-2 max-w-[400px] rounded-[4px] font-[600] [overflow-wrap:anywhere] hover:text-[color:var(--primary)]! hover:underline! hover:underline-offset-4"
                   >
                     {test.title}
                   </Link>
-                  <p className="mt-1 text-[12px] text-[color:var(--text-muted)]">
+                  <p className="mt-1 text-[14px] text-[color:var(--text-muted)]">
                     {test.type === "READING" ? "Reading" : "Listening"}
                     {(test.current_version ?? test.draft_version)?.modes.length
                       ? ` · ${(test.current_version ?? test.draft_version)?.modes.map((mode) => mode === "MOCK" ? "Thi thử" : "Luyện tập").join(" · ")}`
@@ -280,9 +258,9 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onReset, onRefre
                   </p>
                 </td>
 
-                <td>
+                <td className="[&>span]:text-[13px] [&>span]:leading-[22px]">
                   {test.status === "DRAFT" ? (
-                    <span className="inline-flex w-fit items-center gap-[5px] whitespace-nowrap rounded-[7px] bg-[var(--warning-surface)] px-[9px] py-[3px] text-[11px] font-medium leading-[19px] text-[color:var(--warning)]">
+                    <span className="inline-flex w-fit items-center gap-[5px] whitespace-nowrap rounded-[7px] bg-[var(--warning-surface)] px-[9px] py-[3px] text-[13px] font-medium leading-[22px] text-[color:var(--warning)]">
                       <span aria-hidden="true" className="size-[6px] shrink-0 rounded-full bg-current" />
                       Bản nháp
                     </span>
@@ -291,12 +269,12 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onReset, onRefre
                   )}
                 </td>
                 <td><CatalogueVersions test={test} /></td>
-                <td className="w-[140px] min-w-[120px] whitespace-nowrap text-[12px] tabular-nums text-[color:var(--text-muted)]">{catalogueDate(test.updated_at)}</td>
+                <td className="w-[140px] min-w-[120px] whitespace-nowrap text-[14px] tabular-nums text-[color:var(--text-muted)]">{catalogueDate(test.updated_at)}</td>
                 <td>
                   <div className="flex min-w-[100px] items-center gap-2 whitespace-nowrap">
                     <Link
                       href={testUrl(test.id)}
-                      className="inline-flex min-h-[36px] items-center rounded-md px-1 text-[12px] font-semibold text-[color:var(--primary)]! hover:underline!"
+                      className="inline-flex min-h-[40px] items-center rounded-md px-1 text-[14px] font-semibold text-[color:var(--primary)]! hover:underline!"
                     >
                       Chi tiết
                     </Link>
@@ -312,8 +290,8 @@ function CatalogueResults({ list, filtered, onFilter, onCreate, onReset, onRefre
         </table>
       </div>
 
-      <div className="flex min-w-0 flex-wrap items-center gap-[12px] border-t border-solid border-[color:var(--border)] px-3 py-3 [&>div]:mt-0 [&>div]:flex-1 [@media(max-width:640px)]:[&>div]:basis-full">
-        <label className="inline-flex items-center gap-[8px] text-[12px] text-[color:var(--text-muted)]">
+      <div className="flex min-w-0 flex-wrap items-center gap-[12px] border-t border-solid border-[color:var(--border)] p-4 [&_select]:text-[14px]! [&>div]:mt-0 [&>div]:flex-1 [&>div]:border-0 [&>div]:p-0 [&>div]:text-[14px] [&_nav_button]:size-10 [&_nav_button]:text-[14px]! [@media(max-width:640px)]:[&>div]:basis-full">
+        <label className="inline-flex items-center gap-[8px] text-[14px] text-[color:var(--text-muted)]">
           Số dòng
           <select className={filterSelect} value={pagination.limit} onChange={(event) => onFilter({ limit: event.target.value })}>
             {pageSizes.map((size) => <option key={size} value={size}>{size} / trang</option>)}
@@ -425,7 +403,7 @@ function CatalogueActionMenu({
         aria-label={`Thao tác khác: ${test.title}`}
         title="Thao tác khác"
         className={[
-          "grid size-[36px] shrink-0 place-items-center rounded-[6px] text-[20px]",
+          "grid size-[40px] shrink-0 place-items-center rounded-[6px] text-[22px]",
           "hover:bg-[var(--surface-hover)]",
           open ? "bg-[var(--secondary)]" : "",
           themeTransition,
@@ -461,7 +439,7 @@ function CatalogueActionMenu({
           {test.draft_version && (
             <Link
               href={versionUrl(test.draft_version.id)}
-              className="flex min-h-[36px] items-center gap-2 rounded-[6px] px-2 text-[12px] font-semibold hover:bg-[var(--surface-hover)]"
+              className="flex min-h-[40px] items-center gap-2 rounded-[6px] px-2 text-[14px] font-semibold hover:bg-[var(--surface-hover)]"
             >
               <AdminIcon name="edit" />Soạn nháp
             </Link>
@@ -471,7 +449,7 @@ function CatalogueActionMenu({
             className={[
               "[&>div]:flex-col [&>div]:items-stretch [&>div]:gap-1",
               "[&>div>button]:w-full [&>div>button]:justify-start",
-              "[&>div>button]:min-h-[36px] [&>div>button]:rounded-[6px]",
+              "[&>div>button]:min-h-[40px] [&>div>button]:rounded-[6px]",
               "[&>div>button]:px-2",
               "[&>div>button]:hover:bg-[var(--surface-hover)]",
               "[&>div>button]:hover:no-underline!",
@@ -492,7 +470,7 @@ function CatalogueVersions({ test }: { test: AdminTest }) {
 
   if (!versions.length) {
     return (
-      <span className="text-[12px] text-[color:var(--text-muted)]">
+      <span className="text-[14px] text-[color:var(--text-muted)]">
         Chưa có phiên bản
       </span>
     );
@@ -508,12 +486,12 @@ function CatalogueVersions({ test }: { test: AdminTest }) {
       (test.status === "PUBLISHED" && version.status === "PUBLISHED");
 
     return (
-      <div className="grid gap-1 text-[12px]">
+      <div className="grid gap-1 text-[14px]">
         <span className="font-medium">
           Phiên bản {version.version_number}
         </span>
         {!redundantState && (
-          <span className="text-[11px] text-[color:var(--text-muted)]">
+          <span className="text-[13px] text-[color:var(--text-muted)]">
             {version.status === "DRAFT" ? "Bản nháp" : "Hiện hành"}
           </span>
         )}
@@ -522,18 +500,18 @@ function CatalogueVersions({ test }: { test: AdminTest }) {
   }
 
   return (
-    <div className="grid min-w-[130px] gap-2 text-[12px]">
+    <div className="grid min-w-[130px] gap-2 text-[14px]">
       {versions.map((version) => (
         <div key={version.id} className="grid gap-1">
           <span className="font-medium">
             v{version.version_number}{" "}
-            <small className="text-[11px] font-normal text-[color:var(--text-muted)]">
+            <small className="text-[13px] font-normal text-[color:var(--text-muted)]">
               {version.status === "DRAFT" ? "· Bản nháp" : "· Hiện hành"}
             </small>
           </span>
 
           {version.id !== test.current_version?.id && (
-            <span className="text-[11px] text-[color:var(--text-muted)]">
+            <span className="text-[13px] text-[color:var(--text-muted)]">
               {version.modes.length
                 ? version.modes.map((mode) =>
                     mode === "MOCK" ? "Thi thử" : "Luyện tập",

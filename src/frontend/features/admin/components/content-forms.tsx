@@ -1,102 +1,44 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Option } from "@/shared/test/question-options";
 import { isValidObjectKey } from "@/shared/admin/object-key";
-import { ALLOWED_FORMATS, defaultAnswerFormat } from "@/shared/admin/question-rules";
-import { dbValueOf, QUESTION_TYPES, ANSWER_FORMATS_API, type DbQuestionType } from "@/shared/test/api-enums";
 import type { RulesInput } from "@/shared/grading/schemas";
 import { Markdown } from "@/frontend/features/student/components/markdown";
-import { useAdmin, useDraftGuard } from "../state/admin-context";
+import type { AdminSection, AdminGroup } from "../client-types";
+import { useEditorForm, type SaveNode } from "../state/use-editor-form";
 import { AdminIcon } from "./admin-icons";
 import { Alert } from "./admin-ui";
-import { adminError } from "../client-api";
-import { numberLabel, questionLabels, type AdminSection, type AdminGroup, type AdminQuestion } from "../client-types";
-import { control, primaryButton, smallSecondary, themeTransition } from "./admin-styles";
+import { control, smallSecondary } from "./admin-styles";
 import {
-  WorkspaceHeading,
-  checkbox,
-  field,
-  fields,
-  iconButton,
-  muted,
-  ruleBox,
-  scrollPane,
-  tabButton,
-  textButton,
+  checkbox, editorForm, field, fields, inlineHeading, muted, optionList,
+  removeButton, ruleBox, scrollPane, textButton,
 } from "./workspace-ui";
 
-const editorForm = [
-  "mx-auto flex min-h-full w-full min-w-0 flex-col gap-[20px] p-[22px] [&_[data-admin-alert]]:my-0",
-  "[@media(max-width:1160px)]:max-w-[780px] [@media(max-width:560px)]:p-[18px]",
-].join(" ");
-const inlineHeading =
-  "flex flex-wrap items-center justify-between gap-[8px] text-[13px] [&>small]:text-[11px] [&>small]:text-[color:var(--text-muted)]";
-const optionList = "grid min-w-0 gap-[10px]";
-const removeButton = `${iconButton} enabled:hover:bg-[var(--danger-surface)]! enabled:hover:text-[color:var(--danger)]!`;
 const markdownPreview = `${scrollPane} max-h-[540px] rounded-[8px] border border-solid border-[color:var(--border)] bg-[var(--surface)] p-[14px] font-[400] leading-[1.8]`;
 
-function focusQuestionTab(event: KeyboardEvent<HTMLDivElement>) {
-  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-  const tabs = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button[role="tab"]:enabled'));
-  const current = tabs.findIndex((tab) => tab === event.target);
-  if (current < 0) return;
-  event.preventDefault();
-  const offset = event.key === "ArrowRight" ? 1 : -1;
-  const next = (current + offset + tabs.length) % tabs.length;
-  tabs[event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : next].focus();
-}
-
-export type SaveNode = (payload: Record<string, unknown>) => Promise<void>;
 type Props = { readOnly: boolean; onSave: SaveNode; siblingCount: number };
 function validateKey(value: string) {
   if (value && !isValidObjectKey(value))
     throw new Error("Nhập đúng đường dẫn tệp trong storage, tối đa 500 ký tự. Cho phép dấu cách và tiếng Việt; không dùng URL hoặc đường dẫn không hợp lệ.");
 }
-function validateOptions(options: Option[]) {
+
+export function validateOptions(options: Option[]) {
   if (new Set(options.map((option) => option.key.trim())).size !== options.length)
-    throw new Error("Key của mỗi lựa chọn phải khác nhau.");
+    throw new Error("Mỗi lựa chọn cần có mã riêng.");
   if (options.some((option) => !option.key.trim() || !option.text.trim()))
-    throw new Error("Nhập key và nội dung cho mỗi lựa chọn, hoặc xóa dòng trống.");
+    throw new Error("Nhập mã và nội dung cho từng lựa chọn hoặc xóa dòng trống.");
 }
-function useFormState(value: unknown) {
-  const { setDirty } = useAdmin();
-  const [baseline] = useState(() => JSON.stringify(value));
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState<string | null>(null);
-  const dirty = JSON.stringify(value) !== baseline && JSON.stringify(value) !== saved;
-  useDraftGuard(dirty);
-  async function save(action: () => Promise<void>) {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await action();
-      setSaved(JSON.stringify(value));
-      setDirty(false);
-    } catch (err) {
-      setError(adminError(err));
-    } finally {
-      setBusy(false);
-    }
-  }
-  return { busy, error, dirty, save };
+
+export function EditorError({ message }: { message: string }) {
+  const notice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    notice.current?.scrollIntoView({ block: "nearest" });
+  }, [message]);
+  return <div ref={notice}><Alert danger>{message}</Alert></div>;
 }
-function FormFooter({ busy, readOnly, label = "Lưu thay đổi" }: { busy: boolean; readOnly: boolean; label?: string }) {
-  return (
-    <div className="mt-auto flex flex-wrap items-center justify-between gap-[12px] pt-[4px] [&>span]:text-[11px]">
-      <span className={muted}>{readOnly ? "Nội dung chỉ đọc" : "Lưu nội dung trước khi chuyển mục"}</span>
-      {!readOnly && (
-        <button className={primaryButton} type="submit" disabled={busy}>
-          <AdminIcon name="save" />
-          {busy ? "Đang lưu…" : label}
-        </button>
-      )}
-    </div>
-  );
-}
-function InsertPosition({ value, onChange, count }: { value: string; onChange: (value: string) => void; count: number }) {
+
+export function InsertPosition({ value, onChange, count }: { value: string; onChange: (value: string) => void; count: number }) {
   return (
     <label className={field}>
       <span>Vị trí chèn</span>
@@ -111,7 +53,9 @@ function InsertPosition({ value, onChange, count }: { value: string; onChange: (
     </label>
   );
 }
+
 export function OptionsEditor({ value, onChange }: { value: Option[]; onChange: (value: Option[]) => void }) {
+  const lastOption = useRef<HTMLTextAreaElement>(null);
   return (
     <div className={optionList}>
       <div className={inlineHeading}>
@@ -122,7 +66,7 @@ export function OptionsEditor({ value, onChange }: { value: Option[]; onChange: 
         <div className="grid min-w-0 grid-cols-[54px_minmax(0,1fr)_34px] items-start gap-[8px]" key={index}>
           <input
             className={`${control} px-[6px]! text-center`}
-            aria-label={"Key lựa chọn " + (index + 1)}
+            aria-label={"Mã lựa chọn " + (index + 1)}
             maxLength={10}
             placeholder="A"
             value={option.key}
@@ -132,7 +76,8 @@ export function OptionsEditor({ value, onChange }: { value: Option[]; onChange: 
           />
           <textarea
             className={control}
-            rows={2}
+            rows={1}
+            ref={index === value.length - 1 ? lastOption : null}
             aria-label={"Nội dung lựa chọn " + (index + 1)}
             maxLength={500}
             placeholder="Nội dung lựa chọn"
@@ -162,6 +107,7 @@ export function OptionsEditor({ value, onChange }: { value: Option[]; onChange: 
               (item) => !keys.has(item),
             ) ?? "";
           onChange([...value, { key, text: "" }]);
+          requestAnimationFrame(() => lastOption.current?.focus());
         }}
       >
         <AdminIcon name="plus" />
@@ -170,14 +116,13 @@ export function OptionsEditor({ value, onChange }: { value: Option[]; onChange: 
     </div>
   );
 }
+
 export function RulesEditor({
   value,
   onChange,
-  multi = false,
 }: {
   value: RulesInput;
   onChange: (value: RulesInput) => void;
-  multi?: boolean;
 }) {
   return (
     <div className="grid min-w-0 gap-[14px]">
@@ -195,7 +140,7 @@ export function RulesEditor({
           }
           placeholder="Chưa đặt"
         />
-        <small>0–10 từ. Câu trả lời text phải có giới hạn từ trước khi xuất bản.</small>
+        <small>Đặt giới hạn từ 0 đến 10 cho câu trả lời bằng văn bản.</small>
       </label>
       <label className={checkbox}>
         <input
@@ -213,21 +158,6 @@ export function RulesEditor({
         />
         Cho phép dùng lại lựa chọn
       </label>
-      {multi && (
-        <label className={field}>
-          <span>Số đáp án cần chọn</span>
-          <input
-            className={control}
-            required
-            type="number"
-            min={2}
-            max={5}
-            step={1}
-            value={value.select_count ?? 2}
-            onChange={(event) => onChange({ ...value, select_count: Number(event.target.value) })}
-          />
-        </label>
-      )}
     </div>
   );
 }
@@ -245,7 +175,7 @@ export function SectionForm({
   const [audioKey, setAudioKey] = useState(section?.audio_object_key ?? "");
   const [position, setPosition] = useState("");
   const [preview, setPreview] = useState(false);
-  const form = useFormState({ title, instruction, content, audioKey, position });
+  const form = useEditorForm({ title, instruction, content, audioKey, position });
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (readOnly) return;
@@ -262,18 +192,7 @@ export function SectionForm({
   }
   return (
     <form id="admin-editor-form" className={editorForm} onSubmit={submit}>
-      <WorkspaceHeading
-        icon={skill === "READING" ? "book" : "headphones"}
-        title={
-          section
-            ? (skill === "READING" ? "Passage " : "Section ") + section.order_no
-            : skill === "READING"
-              ? "Thêm passage"
-              : "Thêm section"
-        }
-        description={section ? "Nội dung và hướng dẫn của section" : "Tạo nội dung mới trong phiên bản nháp"}
-      />
-      {form.error && <Alert danger>{form.error}</Alert>}
+      {form.error && <EditorError message={form.error} />}
       <fieldset disabled={readOnly || form.busy} className={fields}>
         <label className={field}>
           <span>Tiêu đề</span>
@@ -289,7 +208,7 @@ export function SectionForm({
           <span>Hướng dẫn làm bài</span>
           <textarea
             className={control}
-            rows={3}
+            rows={2}
             maxLength={5000}
             value={instruction}
             onChange={(event) => setInstruction(event.target.value)}
@@ -320,12 +239,12 @@ export function SectionForm({
                 placeholder="Nhập nội dung Markdown. Dùng **A** ở đầu đoạn để đánh dấu đoạn A."
               />
             )}
-            <small>Markdown: **in đậm**, *in nghiêng*, heading và nhãn đoạn. Không bắt buộc độ dài tối thiểu.</small>
+            <small>Dùng **in đậm**, *in nghiêng* hoặc **A** để đánh dấu đoạn.</small>
           </div>
         ) : (
           <>
             <label className={field}>
-              <span>Audio object key</span>
+              <span>Đường dẫn tệp âm thanh</span>
               <input
                 className={control}
                 maxLength={500}
@@ -333,14 +252,14 @@ export function SectionForm({
                 onChange={(event) => setAudioKey(event.target.value)}
                 placeholder="listening/Cambridge 21 - Test 1.mp3"
               />
-              <small>Đường dẫn tệp đã có trong storage; không nhập URL đầy đủ.</small>
+              <small>Dùng đường dẫn tương đối của tệp trong kho lưu trữ.</small>
             </label>
             {section?.audio && audioKey === section.audio_object_key ? (
               <MediaAudio url={section.audio.url} />
             ) : (
               <Alert>
                 {audioKey
-                  ? "Lưu đường dẫn để tải bản xem trước audio. Tệp chưa được xác minh trong storage."
+                  ? "Lưu đường dẫn để nghe thử tệp âm thanh."
                   : "Section chưa có tệp âm thanh."}
               </Alert>
             )}
@@ -348,7 +267,6 @@ export function SectionForm({
         )}
         {!section && <InsertPosition value={position} onChange={setPosition} count={siblingCount} />}
       </fieldset>
-      <FormFooter busy={form.busy} readOnly={readOnly} label={section ? "Lưu section" : "Tạo section"} />
     </form>
   );
 }
@@ -363,7 +281,33 @@ export function GroupForm({ group, readOnly, onSave, siblingCount }: Props & { g
   );
   const [position, setPosition] = useState("");
   const [preview, setPreview] = useState(false);
-  const form = useFormState({ instruction, content, imageKey, options, rules, position });
+  const form = useEditorForm({ instruction, content, imageKey, options, rules, position });
+  const contentInput = useRef<HTMLTextAreaElement>(null);
+
+  function insertGap() {
+    const input = contentInput.current;
+    if (!input) return;
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    const numbers = group?.questions.flatMap((item) => item.numbers) ?? [];
+    const used = new Set(Array.from(content.matchAll(/\{\{gap:(\d+)\}\}/g), (match) => Number(match[1])));
+    let number = numbers.find((n) => !used.has(n)) ?? numbers[0] ?? 1;
+    while (used.has(number)) number++;
+    const token = `{{gap:${number}}}`;
+    const next = content.slice(0, start) + token + content.slice(end);
+    if (next.length > input.maxLength) {
+      input.setCustomValidity("Nội dung nhóm vượt quá giới hạn 100.000 ký tự.");
+      input.reportValidity();
+      input.setCustomValidity("");
+      return;
+    }
+    setContent(next);
+    requestAnimationFrame(() => {
+      input.focus();
+      input.setSelectionRange(start + 6, start + token.length - 2);
+    });
+  }
+
   return (
     <form
       id="admin-editor-form"
@@ -386,12 +330,7 @@ export function GroupForm({ group, readOnly, onSave, siblingCount }: Props & { g
         });
       }}
     >
-      <WorkspaceHeading
-        icon="questions"
-        title={group ? "Nhóm câu hỏi " + group.order_no : "Thêm nhóm câu hỏi"}
-        description="Hướng dẫn, lựa chọn và quy tắc dùng chung"
-      />
-      {form.error && <Alert danger>{form.error}</Alert>}
+      {form.error && <EditorError message={form.error} />}
       <fieldset disabled={readOnly || form.busy} className={fields}>
         <label className={field}>
           <span>
@@ -400,7 +339,7 @@ export function GroupForm({ group, readOnly, onSave, siblingCount }: Props & { g
           <textarea
             className={control}
             required
-            rows={4}
+            rows={2}
             maxLength={5000}
             value={instruction}
             onChange={(event) => setInstruction(event.target.value)}
@@ -421,6 +360,7 @@ export function GroupForm({ group, readOnly, onSave, siblingCount }: Props & { g
           ) : (
             <textarea
               className={control}
+              ref={contentInput}
               aria-label="Nội dung nhóm"
               rows={6}
               maxLength={100000}
@@ -429,16 +369,11 @@ export function GroupForm({ group, readOnly, onSave, siblingCount }: Props & { g
               placeholder="Markdown, bảng, nội dung completion…"
             />
           )}
-          <div className="flex flex-wrap items-center justify-between gap-[8px]">
-            <small>Chỗ trống: {"{{gap:14}}"}</small>
-            <button
-              className={textButton}
-              type="button"
-              onClick={() => setContent((value) => value + " {{gap:" + (group?.questions[0]?.numbers[0] ?? 1) + "}}")}
-            >
-              Chèn chỗ trống
+          {!preview && (
+            <button className={textButton} type="button" onClick={insertGap}>
+              <AdminIcon name="plus" width="16" height="16" />Chèn chỗ trống
             </button>
-          </div>
+          )}
         </div>
         <OptionsEditor value={options} onChange={setOptions} />
         <div className={ruleBox}>
@@ -447,7 +382,7 @@ export function GroupForm({ group, readOnly, onSave, siblingCount }: Props & { g
         </div>
         <label className={field}>
           <span>
-            Image object key <small>Tùy chọn</small>
+            Đường dẫn hình minh họa <small>Tùy chọn</small>
           </span>
           <input
             className={control}
@@ -460,476 +395,6 @@ export function GroupForm({ group, readOnly, onSave, siblingCount }: Props & { g
         {group?.image && imageKey === group.image_object_key && <MediaImage url={group.image.url} />}
         {!group && <InsertPosition value={position} onChange={setPosition} count={siblingCount} />}
       </fieldset>
-      <FormFooter busy={form.busy} readOnly={readOnly} label={group ? "Lưu nhóm câu hỏi" : "Tạo nhóm câu hỏi"} />
-    </form>
-  );
-}
-
-export function QuestionForm({
-  question,
-  group,
-  readOnly,
-  onSave,
-  onSaveKey,
-  siblingCount,
-}: Props & { question?: AdminQuestion; group: AdminGroup; onSaveKey: SaveNode }) {
-  const { confirmLeave } = useAdmin();
-  const [tab, setTab] = useState<"content" | "key" | "rules">("content");
-  const [type, setType] = useState(question?.type ?? "MCQ_SINGLE");
-  const [format, setFormat] = useState(question?.answer_format ?? "CHOICE");
-  const [content, setContent] = useState(question?.content ?? "");
-  const [displayNumber, setDisplayNumber] = useState(question?.display_number?.toString() ?? "");
-  const [position, setPosition] = useState("");
-  const [optionsMode, setOptionsMode] = useState<"keep" | "group" | "own">(
-    question ? "keep" : group.options?.length ? "group" : "own",
-  );
-  const [options, setOptions] = useState<Option[]>(
-    question?.options ?? [
-      { key: "A", text: "" },
-      { key: "B", text: "" },
-    ],
-  );
-  const [ruleMode, setRuleMode] = useState<"keep" | "group" | "custom">(question ? "keep" : "group");
-  const [rules, setRules] = useState<RulesInput>(question?.config ?? group.rules);
-  const [selectCount, setSelectCount] = useState(question?.config.select_count ?? 2);
-  const value = { type, format, content, displayNumber, position, optionsMode, options, ruleMode, rules, selectCount };
-  const initial = useRef(value);
-  const form = useFormState(value);
-  const dbType = dbValueOf(QUESTION_TYPES, type) as DbQuestionType;
-  const allowed = ALLOWED_FORMATS[dbType];
-  const ownOptions = type === "MCQ_SINGLE" || type === "MCQ_MULTI";
-  function changeType(next: string) {
-    const parsed = dbValueOf(QUESTION_TYPES, next) as DbQuestionType;
-    setType(QUESTION_TYPES[parsed]);
-    setFormat(ANSWER_FORMATS_API[defaultAnswerFormat(parsed, Boolean(group.options?.length))]);
-    setOptionsMode(group.options?.length ? "group" : "own");
-  }
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (readOnly) return;
-    void form.save(async () => {
-      if (!content.trim()) throw new Error("Nhập nội dung câu hỏi.");
-      if (ownOptions && optionsMode === "own") validateOptions(options);
-      if (type === "MCQ_MULTI" && (selectCount < 2 || selectCount > 5))
-        throw new Error("Số đáp án cần chọn phải từ 2 đến 5.");
-      const payload: Record<string, unknown> = {
-        type,
-        answer_format: format,
-        content: content.trim(),
-        display_number: displayNumber ? Number(displayNumber) : null,
-      };
-      if (!question && position) payload.order_no = Number(position);
-      if (ownOptions && optionsMode !== "keep")
-        payload.options =
-          optionsMode === "own" && options.length
-            ? options.map((option) => ({ key: option.key.trim(), text: option.text.trim() }))
-            : null;
-      if (!ownOptions && type !== question?.type) payload.options = null;
-      if (ruleMode !== "keep")
-        payload.config =
-          ruleMode === "group"
-            ? type === "MCQ_MULTI"
-              ? { select_count: selectCount }
-              : {}
-            : { ...rules, ...(type === "MCQ_MULTI" ? { select_count: selectCount } : {}) };
-      else if (type === "MCQ_MULTI" && (selectCount !== question?.config.select_count || question?.type !== "MCQ_MULTI"))
-        payload.config = { ...rules, select_count: selectCount };
-      await onSave(payload);
-    });
-  }
-  // Chuyển sang đáp án sẽ bỏ bản soạn chưa lưu sau khi người dùng xác nhận.
-  if (tab === "key" && question)
-    return <AnswerKeyForm question={question} readOnly={readOnly} onSave={onSaveKey} onBack={() => setTab("content")} />;
-  return (
-    <form id="admin-editor-form" className={editorForm} onSubmit={submit}>
-      <WorkspaceHeading
-        number={question ? numberLabel(question.numbers) : "+"}
-        title={question ? "Câu hỏi " + numberLabel(question.numbers) : "Thêm câu hỏi"}
-        description={question ? questionLabels[type] : "Chọn dạng câu hỏi và soạn nội dung"}
-      />
-      <div
-        className="flex min-w-0 gap-[4px] overflow-x-auto rounded-[10px] bg-[var(--surface-hover)] p-[6px] [scrollbar-width:thin]"
-        role="tablist"
-        aria-label="Thông tin câu hỏi"
-        onKeyDown={focusQuestionTab}
-      >
-        {[
-          ["content", "Nội dung"],
-          ["key", "Đáp án & lời giải"],
-          ["rules", "Quy tắc"],
-        ].map(([value, label]) => (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === value}
-            tabIndex={tab === value ? 0 : -1}
-            key={value}
-            disabled={(value === "key" && !question) || form.busy}
-            className={`${tabButton} grow px-[8px]! text-[11px]! focus-visible:outline-offset-0!`}
-            onClick={() => {
-              if (value === "key")
-                confirmLeave(() => {
-                  const baseline = initial.current;
-                  setType(baseline.type);
-                  setFormat(baseline.format);
-                  setContent(baseline.content);
-                  setDisplayNumber(baseline.displayNumber);
-                  setPosition(baseline.position);
-                  setOptionsMode(baseline.optionsMode);
-                  setOptions(baseline.options);
-                  setRuleMode(baseline.ruleMode);
-                  setRules(baseline.rules);
-                  setSelectCount(baseline.selectCount);
-                  setTab("key");
-                });
-              else setTab(value as typeof tab);
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {form.error && <Alert danger>{form.error}</Alert>}
-      <fieldset disabled={readOnly || form.busy} className={fields}>
-        {tab === "content" ? (
-          <>
-            <label className={field}>
-              <span>Dạng câu hỏi</span>
-              <select className={control} value={type} onChange={(event) => changeType(event.target.value)}>
-                {Object.entries(questionLabels).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {allowed.length > 1 && (
-              <label className={field}>
-                <span>Định dạng trả lời</span>
-                <select
-                  className={control}
-                  value={format}
-                  onChange={(event) => setFormat(event.target.value as typeof format)}
-                >
-                  {allowed.map((value) => (
-                    <option key={value} value={ANSWER_FORMATS_API[value]}>
-                      {value === "text" ? "Nhập text" : value === "choice" ? "Chọn một đáp án" : "Chọn nhiều đáp án"}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
-            <label className={field}>
-              <span>
-                Nội dung câu hỏi <b>*</b>
-              </span>
-              <textarea
-                className={control}
-                required
-                rows={5}
-                maxLength={5000}
-                value={content}
-                onChange={(event) => setContent(event.target.value)}
-              />
-            </label>
-            <label className={field}>
-              <span>Số hiển thị bắt đầu</span>
-              <input
-                className={control}
-                type="number"
-                min={1}
-                max={200}
-                value={displayNumber}
-                onChange={(event) => setDisplayNumber(event.target.value)}
-                placeholder="Tự động theo thứ tự đề"
-              />
-              <small>Để trống để đánh số tự động. Một mục nhiều đáp án chiếm nhiều số liên tiếp.</small>
-            </label>
-            {type === "MCQ_MULTI" && (
-              <label className={field}>
-                <span>Số đáp án cần chọn</span>
-                <input
-                  className={control}
-                  type="number"
-                  required
-                  min={2}
-                  max={5}
-                  step={1}
-                  value={selectCount}
-                  onChange={(event) => setSelectCount(Number(event.target.value))}
-                />
-              </label>
-            )}
-            {ownOptions ? (
-              <>
-                <label className={field}>
-                  <span>Nguồn lựa chọn</span>
-                  <select
-                    className={control}
-                    value={optionsMode}
-                    onChange={(event) => setOptionsMode(event.target.value as typeof optionsMode)}
-                  >
-                    {question && <option value="keep">Giữ lựa chọn hiện tại</option>}
-                    <option value="group">Dùng lựa chọn của nhóm</option>
-                    <option value="own">Tùy chỉnh cho câu này</option>
-                  </select>
-                </label>
-                {optionsMode === "own" ? (
-                  <OptionsEditor value={options} onChange={setOptions} />
-                ) : (
-                  <div className="grid gap-[6px] rounded-[8px] bg-[var(--surface-hover)] p-[12px] text-[12px] text-[color:var(--text-muted)] [overflow-wrap:anywhere] [&_strong]:mr-[5px] [&_strong]:text-[color:var(--text)]">
-                    {(optionsMode === "keep" ? question?.options : group.options)?.map((option) => (
-                      <p key={option.key}>
-                        <strong>{option.key}</strong> {option.text}
-                      </p>
-                    )) ?? <p>Nhóm chưa có lựa chọn. Bạn có thể bổ sung trong phần soạn nhóm.</p>}
-                  </div>
-                )}
-              </>
-            ) : (
-              format === "CHOICE" && (
-                <Alert>
-                  {type === "TRUE_FALSE_NOT_GIVEN" || type === "YES_NO_NOT_GIVEN"
-                    ? "Dạng này sử dụng bộ lựa chọn cố định."
-                    : "Lựa chọn được lấy từ nhóm câu hỏi."}
-                </Alert>
-              )
-            )}
-            {!question && <InsertPosition value={position} onChange={setPosition} count={siblingCount} />}
-            {!question && <Alert>Tạo câu hỏi trước, sau đó mở tab Đáp án & lời giải để nhập answer key.</Alert>}
-          </>
-        ) : (
-          <>
-            <label className={field}>
-              <span>Quy tắc câu hỏi</span>
-              <select
-                className={control}
-                value={ruleMode}
-                onChange={(event) => setRuleMode(event.target.value as typeof ruleMode)}
-              >
-                {question && <option value="keep">Giữ quy tắc hiện tại</option>}
-                <option value="group">Dùng quy tắc nhóm</option>
-                <option value="custom">Tùy chỉnh câu này</option>
-              </select>
-            </label>
-            {ruleMode === "custom" ? (
-              <RulesEditor value={rules} onChange={setRules} />
-            ) : (
-              <div className={ruleBox}>
-                <h3>Quy tắc đang áp dụng</h3>
-                <p>Giới hạn từ: {(ruleMode === "keep" ? question?.config : group.rules)?.max_words ?? "Chưa đặt"}</p>
-                <p>Cho phép số: {(ruleMode === "keep" ? question?.config : group.rules)?.allow_number ? "Có" : "Không"}</p>
-                <p>
-                  Dùng lại lựa chọn:{" "}
-                  {(ruleMode === "keep" ? question?.config : group.rules)?.allow_option_reuse ? "Có" : "Không"}
-                </p>
-              </div>
-            )}
-            {type === "MCQ_MULTI" && (
-              <label className={field}>
-                <span>Số đáp án cần chọn</span>
-                <input
-                  className={control}
-                  type="number"
-                  required
-                  min={2}
-                  max={5}
-                  value={selectCount}
-                  onChange={(event) => setSelectCount(Number(event.target.value))}
-                />
-              </label>
-            )}
-            <Alert>
-              Câu trả lời text cần giới hạn từ trước khi xuất bản. Chọn “Tùy chỉnh câu này” hoặc đặt giới hạn ở nhóm.
-            </Alert>
-          </>
-        )}
-        <div className="flex flex-wrap items-center justify-between gap-[10px] rounded-[8px] border border-solid border-[color:var(--border)] bg-[var(--surface-hover)] p-[14px] text-[12px] [&_strong]:text-[16px] [&_strong]:text-[color:var(--primary)]">
-          <span>Điểm tối đa (chỉ đọc)</span>
-          <strong>{format === "MULTI_CHOICE" ? selectCount : 1} điểm</strong>
-        </div>
-      </fieldset>
-      <FormFooter busy={form.busy} readOnly={readOnly} label={question ? "Lưu câu hỏi" : "Tạo câu hỏi"} />
-    </form>
-  );
-}
-
-function AnswerKeyForm({
-  question,
-  readOnly,
-  onSave,
-  onBack,
-}: {
-  question: AdminQuestion;
-  readOnly: boolean;
-  onSave: SaveNode;
-  onBack: () => void;
-}) {
-  const { confirmLeave } = useAdmin();
-  const key = question.answer_key?.correct_answer as
-    | { choice?: string; choices?: string[]; accepted?: string[] }
-    | undefined;
-  const config = question.answer_key?.grading_config as
-    | { case_sensitive?: boolean; strip_punctuation?: boolean }
-    | undefined;
-  const [choices, setChoices] = useState<string[]>(key?.choices ?? (key?.choice ? [key.choice] : []));
-  const [accepted, setAccepted] = useState<string[]>(key?.accepted ?? [""]);
-  const [explanation, setExplanation] = useState(question.answer_key?.explanation ?? "");
-  const [caseSensitive, setCaseSensitive] = useState(config?.case_sensitive ?? false);
-  const [stripPunctuation, setStripPunctuation] = useState(config?.strip_punctuation ?? true);
-  const form = useFormState({ choices, accepted, explanation, caseSensitive, stripPunctuation });
-  return (
-    <form
-      id="admin-editor-form"
-      className={editorForm}
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (readOnly) return;
-        void form.save(async () => {
-          let correct: Record<string, unknown>;
-          if (question.answer_format === "TEXT") {
-            const variants = accepted.map((answer) => answer.trim()).filter(Boolean);
-            if (variants.length === 0) throw new Error("Nhập ít nhất một đáp án được chấp nhận.");
-            correct = { accepted: [...new Set(variants)] };
-          } else {
-            const count = question.answer_format === "MULTI_CHOICE" ? question.marks : 1;
-            if (choices.length !== count) throw new Error("Chọn đúng " + count + " đáp án.");
-            correct = question.answer_format === "MULTI_CHOICE" ? { choices } : { choice: choices[0] };
-          }
-          await onSave({
-            correct_answer: correct,
-            explanation: explanation || null,
-            grading_config:
-              question.answer_format === "TEXT"
-                ? { case_sensitive: caseSensitive, strip_punctuation: stripPunctuation }
-                : null,
-          });
-        });
-      }}
-    >
-      <WorkspaceHeading
-        number={numberLabel(question.numbers)}
-        title="Đáp án & lời giải"
-        description={"Câu " + numberLabel(question.numbers)}
-      />
-      <button className={textButton} type="button" onClick={() => confirmLeave(onBack)}>
-        <AdminIcon name="back" />
-        Nội dung & quy tắc
-      </button>
-      {!question.answer_key && <Alert>Câu hỏi chưa có đáp án. Bạn có thể lưu answer key ở đây.</Alert>}
-      {form.error && <Alert danger>{form.error}</Alert>}
-      <fieldset disabled={readOnly || form.busy} className={fields}>
-        <div className={ruleBox}>
-          <Markdown workspace text={question.content} />
-        </div>
-        {question.answer_format === "TEXT" ? (
-          <>
-            <div className={optionList}>
-              <div className={inlineHeading}>
-                <strong>Đáp án được chấp nhận</strong>
-                <small>{accepted.length}/20</small>
-              </div>
-              {accepted.map((answer, index) => (
-                <div className="flex min-w-0 items-center gap-[8px]" key={index}>
-                  <input
-                    className={control}
-                    aria-label={"Đáp án được chấp nhận " + (index + 1)}
-                    maxLength={200}
-                    value={answer}
-                    onChange={(event) => setAccepted(accepted.map((item, i) => (i === index ? event.target.value : item)))}
-                  />
-                  <button
-                    className={removeButton}
-                    type="button"
-                    aria-label={"Xóa đáp án " + (index + 1)}
-                    disabled={accepted.length <= 1}
-                    onClick={() => setAccepted(accepted.filter((_, i) => i !== index))}
-                  >
-                    <AdminIcon name="trash" />
-                  </button>
-                </div>
-              ))}
-              <button
-                className={smallSecondary}
-                type="button"
-                disabled={accepted.length >= 20}
-                onClick={() => setAccepted([...accepted, ""])}
-              >
-                <AdminIcon name="plus" />
-                Thêm biến thể
-              </button>
-            </div>
-            <small className={muted}>
-              Giới hạn đang áp dụng: {question.config.max_words ?? "Chưa đặt"} từ
-              {question.config.allow_number ? " và một số" : ""}.
-            </small>
-            <label className={checkbox}>
-              <input type="checkbox" checked={caseSensitive} onChange={(event) => setCaseSensitive(event.target.checked)} />
-              Phân biệt hoa/thường
-            </label>
-            <label className={checkbox}>
-              <input
-                type="checkbox"
-                checked={stripPunctuation}
-                onChange={(event) => setStripPunctuation(event.target.checked)}
-              />
-              Bỏ qua dấu câu khi chấm
-            </label>
-          </>
-        ) : (
-          <div className="grid min-w-0 gap-[10px] text-[13px]">
-            <strong>
-              {question.answer_format === "MULTI_CHOICE" ? "Chọn " + question.marks + " đáp án đúng" : "Chọn đáp án đúng"}
-            </strong>
-            {question.options?.map((option) => (
-              <label
-                key={option.key}
-                className={[
-                  "flex min-w-0 cursor-pointer items-start gap-[9px] rounded-[8px] border border-solid p-[13px] text-[12px] [overflow-wrap:anywhere]",
-                  "has-[:disabled]:cursor-not-allowed [&>input]:mt-[3px] [&>input]:size-[16px] [&>input]:shrink-0 [&>input]:accent-[var(--primary)]",
-                  choices.includes(option.key)
-                    ? "border-[color:var(--primary)] bg-[var(--surface-hover)]"
-                    : "border-[color:var(--border)] bg-[var(--surface)]",
-                  themeTransition,
-                ].join(" ")}
-              >
-                <input
-                  type={question.answer_format === "MULTI_CHOICE" ? "checkbox" : "radio"}
-                  name="answer-key"
-                  value={option.key}
-                  checked={choices.includes(option.key)}
-                  onChange={() =>
-                    setChoices(
-                      question.answer_format === "CHOICE"
-                        ? [option.key]
-                        : choices.includes(option.key)
-                          ? choices.filter((value) => value !== option.key)
-                          : [...choices, option.key],
-                    )
-                  }
-                />
-                <strong>{option.key}</strong>
-                <span>{option.text}</span>
-              </label>
-            ))}
-            {!question.options?.length && <Alert danger>Bổ sung lựa chọn cho câu hoặc nhóm trước khi nhập đáp án.</Alert>}
-          </div>
-        )}
-        <label className={field}>
-          <span>
-            Lời giải <small>Markdown · Tùy chọn</small>
-          </span>
-          <textarea
-            className={control}
-            rows={8}
-            maxLength={5000}
-            value={explanation}
-            onChange={(event) => setExplanation(event.target.value)}
-            placeholder="Giải thích đáp án và dẫn chứng từ passage…"
-          />
-        </label>
-      </fieldset>
-      <FormFooter busy={form.busy} readOnly={readOnly} label="Lưu đáp án" />
     </form>
   );
 }
@@ -949,6 +414,7 @@ export function MediaAudio({ url }: { url: string }) {
     </div>
   );
 }
+
 export function MediaImage({ url }: { url: string }) {
   const [failed, setFailed] = useState(false);
   return failed ? (

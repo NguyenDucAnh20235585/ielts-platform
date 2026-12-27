@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="vi" className="h-full" suppressHydrationWarning>
+    <html lang="vi" className="h-full" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <Script
           id="foundation-theme-init"

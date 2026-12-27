@@ -1,96 +1,64 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useAdmin, useDraftGuard } from "../state/admin-context";
-import { AdminIcon } from "./admin-icons";
-import { Alert } from "./admin-ui";
-import { adminError } from "../client-api";
 import type { ModeSettings, ModeSettingsMap, VersionEditor } from "../client-types";
-import type { SaveNode } from "./content-forms";
-import { Badge } from "@/frontend/features/student/components/ui";
-import { control, headingIcon, primaryButton, themeTransition } from "./admin-styles";
-import { WorkspaceHeading, checkbox, field, fields, formFooter, muted, panel, ruleBox } from "./workspace-ui";
+import { useEditorForm, type SaveNode } from "../state/use-editor-form";
+import { control, themeTransition } from "./admin-styles";
+import { EditorError } from "./content-forms";
+import { checkbox, field, fields, muted, ruleBox } from "./workspace-ui";
 
-export function SettingsForm({
-  version,
-  readOnly,
-  onSave,
-}: {
+function validateSettings(settings: ModeSettingsMap) {
+  if (!settings.practice.enabled && !settings.mock.enabled) throw new Error("Phải bật ít nhất một chế độ.");
+  for (const mode of ["practice", "mock"] as const) {
+    const value = settings[mode];
+    if (
+      (mode === "mock" && value.duration_seconds === null) ||
+      (value.duration_seconds !== null && (value.duration_seconds < 60 || value.duration_seconds > 14400))
+    ) {
+      throw new Error("Thi thử cần giới hạn thời gian. Thời lượng hợp lệ từ 1 đến 240 phút.");
+    }
+    if (mode === "mock" && value.answer_visibility === "IMMEDIATELY_IN_PRACTICE") {
+      throw new Error("Thi thử không cho phép xem đáp án ngay khi làm bài.");
+    }
+    if (
+      (value.max_attempts !== null && (!Number.isInteger(value.max_attempts) || value.max_attempts < 1)) ||
+      (value.max_plays !== null && (!Number.isInteger(value.max_plays) || value.max_plays < 1))
+    ) {
+      throw new Error("Số lượt làm và số lần phát phải là số nguyên từ 1 trở lên.");
+    }
+  }
+}
+
+export function SettingsForm({ version, readOnly, onSave, totalMarks }: {
   version: VersionEditor;
   readOnly: boolean;
   onSave: SaveNode;
+  totalMarks: number;
 }) {
-  const { setDirty } = useAdmin();
   const [settings, setSettings] = useState<ModeSettingsMap>(version.settings);
-  const [baseline] = useState(() => JSON.stringify(version.settings));
-  const [saved, setSaved] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const dirty = JSON.stringify(settings) !== baseline && JSON.stringify(settings) !== saved;
-  useDraftGuard(dirty);
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  const form = useEditorForm(settings);
+
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || readOnly) return;
-    if (!settings.practice.enabled && !settings.mock.enabled) {
-      setError("Phải bật ít nhất một chế độ.");
-      return;
-    }
-    for (const mode of ["practice", "mock"] as const) {
-      const value = settings[mode];
-      if (
-        (mode === "mock" && value.duration_seconds === null) ||
-        (value.duration_seconds !== null && (value.duration_seconds < 60 || value.duration_seconds > 14400))
-      ) {
-        setError("Thi thử cần có thời gian. Giới hạn thời gian nếu đặt phải từ 1 đến 240 phút.");
-        return;
-      }
-      if (mode === "mock" && value.answer_visibility === "IMMEDIATELY_IN_PRACTICE") {
-        setError("Thi thử không cho phép hiển thị đáp án ngay trong Practice.");
-        return;
-      }
-      if (
-        (value.max_attempts !== null && (!Number.isInteger(value.max_attempts) || value.max_attempts < 1)) ||
-        (value.max_plays !== null && (!Number.isInteger(value.max_plays) || value.max_plays < 1))
-      ) {
-        setError("Số lượt làm và số lần phát phải là số nguyên từ 1 trở lên.");
-        return;
-      }
-    }
-    setBusy(true);
-    setError(null);
-    try {
+    if (readOnly || !form.dirty) return;
+    void form.save(async () => {
+      validateSettings(settings);
       await onSave(settings);
-      setSaved(JSON.stringify(settings));
-      setDirty(false);
-    } catch (err) {
-      setError(adminError(err));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
-  const totalMarks = version.sections
-    .flatMap((section) => section.question_groups.flatMap((group) => group.questions))
-    .reduce((sum, question) => sum + question.marks, 0);
+
   return (
     <form
       id="admin-editor-form"
-      className="mx-auto grid max-w-[1200px] grid-cols-1 gap-[22px] [&_[data-admin-alert]]:my-0"
+      className="mx-auto grid max-w-[1040px] grid-cols-1 gap-6 [&_[data-admin-alert]]:my-0"
       onSubmit={submit}
-      aria-busy={busy}
+      aria-busy={form.busy}
     >
-      <WorkspaceHeading
-        icon="settings"
-        title="Cấu hình Practice / Mock"
-        description="Thiết lập điều kiện làm bài riêng cho từng chế độ."
-      />
-      {readOnly && <Alert>Phiên bản này chỉ đọc. Nội dung và cấu hình đã được khóa.</Alert>}
-      {error && <Alert danger>{error}</Alert>}
-      <fieldset
-        disabled={readOnly || busy}
-        className="grid grid-cols-1 items-start gap-[22px] [@media(width>900px)]:grid-cols-2"
-      >
+      <h2 className="sr-only">Cấu hình chế độ làm bài</h2>
+      {form.error && <EditorError message={form.error} />}
+      <fieldset disabled={readOnly || form.busy} className="grid min-w-0 grid-cols-1 items-start gap-8 md:grid-cols-2 md:gap-12">
         {(["practice", "mock"] as const).map((mode) => (
-          <ModeCard
+          <ModeFields
             key={mode}
             mode={mode}
             value={settings[mode]}
@@ -99,47 +67,28 @@ export function SettingsForm({
           />
         ))}
       </fieldset>
-      <section className={`${panel} grid grid-cols-1 gap-[18px]`}>
-        <WorkspaceHeading
-          icon="questions"
-          title="Bảng quy đổi band"
-          description={`Dữ liệu chỉ đọc từ hệ thống · ${version.band_conversion.source === "CUSTOM" ? "Bảng tùy chỉnh" : "Bảng mặc định"}.`}
-        >
-          <Badge>{totalMarks} điểm tối đa</Badge>
-        </WorkspaceHeading>
-        {totalMarks !== 40 && (
-          <Alert>Tổng điểm khác 40: hệ thống chấm raw score và không có band score. Cảnh báo này không chặn xuất bản.</Alert>
-        )}
-        <dl className="grid grid-cols-[repeat(auto-fit,minmax(100px,1fr))] gap-[9px]">
+      <details className="border-t border-solid border-[color:var(--border)] pt-3">
+        <summary className="min-h-10 cursor-pointer py-2 font-semibold">
+          Bảng quy đổi band · {totalMarks} điểm tối đa
+        </summary>
+        <p className={muted}>
+          {version.band_conversion.source === "CUSTOM" ? "Bảng tùy chỉnh" : "Bảng mặc định"}
+          {totalMarks !== 40 && " · Đề khác 40 điểm chỉ tính điểm thô."}
+        </p>
+        <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-x-4 gap-y-2">
           {version.band_conversion.ranges.map((range) => (
-            <div
-              key={range.min_raw}
-              className={`grid justify-items-center gap-[4px] rounded-[8px] bg-[var(--surface-hover)] p-[13px] ${themeTransition}`}
-            >
-              <dt className="text-[11px] text-[color:var(--text-muted)]">
-                {range.min_raw === range.max_raw ? range.min_raw : range.min_raw + "–" + range.max_raw} điểm
-              </dt>
-              <dd className="text-[21px] font-[600] text-[color:var(--primary)] tabular-nums">{range.band.toFixed(1)}</dd>
+            <div key={range.min_raw} className="flex items-baseline justify-between border-b border-solid border-[color:var(--border)] py-2 tabular-nums">
+              <dt className={muted}>{range.min_raw === range.max_raw ? range.min_raw : `${range.min_raw}–${range.max_raw}`} điểm</dt>
+              <dd className="font-semibold text-[color:var(--primary)]">{range.band.toFixed(1)}</dd>
             </div>
           ))}
         </dl>
-      </section>
-      {!readOnly && (
-        <div className={formFooter}>
-          <span className={muted} role="status">
-            {dirty ? "Có thay đổi chưa lưu" : "Cấu hình đã lưu"}
-          </span>
-          <button className={primaryButton} type="submit" disabled={busy || !dirty}>
-            <AdminIcon name="save" />
-            {busy ? "Đang lưu…" : "Lưu cấu hình"}
-          </button>
-        </div>
-      )}
+      </details>
     </form>
   );
 }
 
-function ModeCard({
+function ModeFields({
   mode,
   value,
   onChange,
@@ -153,17 +102,9 @@ function ModeCard({
   const patch = (changes: Partial<ModeSettings>) => onChange({ ...value, ...changes });
   const mock = mode === "mock";
   return (
-    <section className={`${panel} ${!value.enabled ? "bg-[var(--surface-hover)]!" : ""}`}>
-      <header className="flex items-center gap-[12px] border-b border-solid border-[color:var(--border)] pb-[18px]">
-        <span className={headingIcon}>
-          <AdminIcon name={mock ? "clock" : "book"} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[20px] font-[600]">{mock ? "Thi thử" : "Luyện tập"}</h3>
-          <p className="[font-family:var(--serif)] text-[14px] text-[color:var(--text-muted)]">
-            {mock ? "Mock Test" : "Practice"}
-          </p>
-        </div>
+    <section className="min-w-0">
+      <header className="mb-4 flex items-center justify-between gap-3 border-b border-solid border-[color:var(--border)] pb-3">
+        <h3 className="text-lg font-semibold">{mock ? "Thi thử" : "Luyện tập"}</h3>
         <label className="relative inline-flex min-h-[40px] cursor-pointer items-center has-[:disabled]:cursor-not-allowed">
           <input
             type="checkbox"
@@ -184,12 +125,8 @@ function ModeCard({
           />
         </label>
       </header>
-      <p className="my-[18px]! text-[13px] leading-[1.8] text-[color:var(--text-muted)]">
-        {mock ? "Có giới hạn thời gian và chính sách đáp án riêng." : "Luyện tập theo cấu hình thời gian và số lượt của đề."}
-      </p>
       <div className={fields}>
-        <div className={ruleBox}>
-          <h4>Thời gian làm bài</h4>
+        <div className="grid gap-3">
           {!mock && (
             <label className={checkbox}>
               <input
@@ -209,7 +146,7 @@ function ModeCard({
               max={240}
               step="any"
               required={mock}
-              disabled={value.duration_seconds === null}
+              disabled={!mock && value.duration_seconds === null}
               value={value.duration_seconds === null ? "" : Number((value.duration_seconds / 60).toFixed(3))}
               onChange={(event) =>
                 patch({ duration_seconds: event.target.value ? Math.round(Number(event.target.value) * 60) : null })
@@ -219,7 +156,6 @@ function ModeCard({
           </label>
         </div>
         <div className={ruleBox}>
-          <h4>Số lượt làm tối đa</h4>
           <label className={checkbox}>
             <input
               type="checkbox"
@@ -251,17 +187,16 @@ function ModeCard({
           >
             <option value="NEVER">Không hiển thị</option>
             <option value="AFTER_SUBMIT">Sau khi nộp bài</option>
-            {!mock && <option value="IMMEDIATELY_IN_PRACTICE">Ngay trong Practice</option>}
+            {!mock && <option value="IMMEDIATELY_IN_PRACTICE">Ngay khi luyện tập</option>}
           </select>
-          <small>Quyền xem đáp án và lời giải do hệ thống quyết định theo cấu hình.</small>
         </label>
         {listening && (
           <div className={ruleBox}>
-            <h4>Chính sách audio</h4>
+            <h4>Âm thanh</h4>
             {[
-              ["allow_pause", "Cho phép pause"],
+              ["allow_pause", "Cho phép tạm dừng"],
               ["allow_replay", "Cho phép phát lại"],
-              ["allow_seek", "Cho phép tua audio"],
+              ["allow_seek", "Cho phép tua"],
             ].map(([key, label]) => (
               <label className={checkbox} key={key}>
                 <input
