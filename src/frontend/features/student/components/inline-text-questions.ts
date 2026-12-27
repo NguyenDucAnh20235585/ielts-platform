@@ -169,6 +169,47 @@ function isSafeInlineTable(content: string): boolean {
     allMarkers.length === bodyMarkers.length;
 }
 
+/**
+ * Accept a duplicated note prompt only when it matches
+ * the exact line containing its corresponding GAP.
+ *
+ * Preserve meaningful standalone question instructions.
+ * Presentation only: never modify stored content.
+ */
+function matchesDuplicatedNotePrompt(
+  content: string,
+  number: number,
+  prompt: string,
+): boolean {
+  const marker = "{{gap:" + number + "}}";
+
+  const normalize = (value: string) =>
+    value
+      .trim()
+      .replace(/^(?:[-*]|\u2022)\s+/, "")
+      .replace(/\s+/g, " ")
+      .replace(/\.$/, "")
+      .toLowerCase();
+
+  if ((prompt.match(/_{3,}/g) ?? []).length !== 1) {
+    return false;
+  }
+
+  const expected = normalize(
+    prompt.replace(/_{3,}/g, marker),
+  );
+
+  const lines = content.split(/\r?\n/).filter(
+    (line) => line.includes(marker),
+  );
+
+  if (lines.length !== 1) {
+    return false;
+  }
+
+  return normalize(lines[0]) === expected;
+}
+
 function matchInlineQuestions<T extends GapQuestion>(
   group: InlineGroup<T>,
   accepts: (question: T) => boolean,
@@ -250,7 +291,20 @@ function matchInlineQuestions<T extends GapQuestion>(
       `choose the answer for blank ${number}`,
     ];
 
-    if (prompt && !syntheticPrompts.includes(prompt)) {
+    const duplicatedNotePrompt =
+      question.type === "NOTE_COMPLETION" &&
+      question.answer_format === "TEXT" &&
+      matchesDuplicatedNotePrompt(
+        content,
+        number,
+        question.content ?? "",
+      );
+
+    if (
+      prompt &&
+      !syntheticPrompts.includes(prompt) &&
+      !duplicatedNotePrompt
+    ) {
       return null;
     }
 

@@ -196,12 +196,19 @@ export function WorkspaceSettings({
   preferences,
   onChange,
   adaptive = false,
-  layout = "horizontal"
+  layout = "horizontal",
+  showPassage = true,
+  audio
 }: {
   preferences: DisplayPreferences;
   onChange: (patch: Partial<DisplayPreferences>) => void;
   adaptive?: boolean;
   layout?: ResolvedLayout;
+  showPassage?: boolean;
+  audio?: {
+    volume: number;
+    onChange: (volume: number) => void;
+  };
 }) {
   const details = useRef<HTMLDetailsElement>(null);
 
@@ -269,7 +276,7 @@ export function WorkspaceSettings({
           <FoundationThemeToggle />
         </div>
 
-        {adaptive && (
+        {showPassage && adaptive && (
           <div className="grid gap-3 border-b border-solid border-[color:var(--border)] pb-4">
             <span className="text-[13px] font-medium">
               Bố cục làm bài
@@ -331,6 +338,7 @@ export function WorkspaceSettings({
           </div>
         )}
 
+        {showPassage && (
         <label className="grid gap-[10px]">
           <span className="flex justify-between gap-3 text-[13px]">
             Cỡ chữ bài đọc
@@ -350,6 +358,7 @@ export function WorkspaceSettings({
             }
           />
         </label>
+        )}
 
         <label className="grid gap-[10px]">
           <span className="flex justify-between gap-3 text-[13px]">
@@ -404,15 +413,56 @@ export function WorkspaceSettings({
           </div>
         </div>
 
+        {audio && (
+          <div className="grid gap-3 border-t border-solid border-[color:var(--border)] pt-4">
+            <span className="text-[13px] font-semibold">
+              Âm thanh
+            </span>
+
+            <label className="grid gap-[10px]">
+              <span className="flex justify-between gap-3 text-[13px]">
+                Âm lượng
+                <strong className="font-semibold tabular-nums">
+                  {Math.round(audio.volume * 100)}%
+                </strong>
+              </span>
+
+              <input
+                type="range"
+                aria-label="Âm lượng"
+                min={0}
+                max={1}
+                step={0.05}
+                value={audio.volume}
+                className="m-0 w-full cursor-pointer accent-[var(--primary)]"
+                onChange={(event) =>
+                  audio.onChange(Number(event.target.value))
+                }
+              />
+            </label>
+          </div>
+        )}
+
         <button
           type="button"
           className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-solid border-[color:var(--control-border)] bg-[var(--surface)] px-4 py-[10px] text-sm font-semibold leading-[1.5] text-[color:var(--text)] enabled:hover:border-[color:var(--brand-accent)] enabled:hover:bg-[var(--surface-hover)]"
-          onClick={() => onChange(adaptive ? DEFAULT_DISPLAY : {
-            passageSize: DEFAULT_DISPLAY.passageSize,
-            questionSize: DEFAULT_DISPLAY.questionSize,
-            ratio: DEFAULT_DISPLAY.ratio,
-            spacing: DEFAULT_DISPLAY.spacing
-          })}
+          onClick={() => {
+            if (!showPassage) {
+              onChange({
+                questionSize: DEFAULT_DISPLAY.questionSize,
+                spacing: DEFAULT_DISPLAY.spacing
+              });
+            } else {
+              onChange(adaptive ? DEFAULT_DISPLAY : {
+                passageSize: DEFAULT_DISPLAY.passageSize,
+                questionSize: DEFAULT_DISPLAY.questionSize,
+                ratio: DEFAULT_DISPLAY.ratio,
+                spacing: DEFAULT_DISPLAY.spacing
+              });
+            }
+
+            audio?.onChange(1);
+          }}
         >
           Khôi phục mặc định
         </button>

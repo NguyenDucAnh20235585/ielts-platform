@@ -49,11 +49,8 @@ export function PreviewNavigation({ preview, section }: { preview: AdminPreview;
             listening={listening}
             sections={sections}
             section={section}
-            answers={trial.answers}
-            sectionAnswered={preview.sectionAnswered}
-            sectionMarks={preview.sectionMarks}
-            mobilePane={preview.mobilePane}
-            setMobilePane={preview.setMobilePane}
+            answered={preview.answered}
+            total={total}
             goTo={goTo}
           />
         </div>

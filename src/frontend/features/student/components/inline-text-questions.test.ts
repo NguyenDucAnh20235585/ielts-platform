@@ -927,3 +927,111 @@ describe("reading note line repair", () => {
     expect(formatReadingNotes(source)).toBe(source);
   });
 });
+
+describe("duplicated note prompt compatibility", () => {
+  const notes = {
+    content:
+      "### Holiday advice\n\n" +
+      "- Choose {{gap:1}} holidays in summer\n" +
+      "- Need to be quite {{gap:2}}",
+    image: null,
+    options: null,
+    questions: [
+      question(1, {
+        content: "Choose ______ holidays in summer",
+      }),
+      question(2, {
+        content: "Need to be quite ______",
+      }),
+    ],
+  };
+
+  it("accepts exact duplicated note prompts", () => {
+    const result = getInlineTextQuestions(notes);
+
+    expect(Array.from(result?.keys() ?? []))
+      .toEqual([1, 2]);
+
+    expect(result?.get(1)).toBe(notes.questions[0]);
+    expect(result?.get(2)).toBe(notes.questions[1]);
+  });
+
+  it("preserves the original question content", () => {
+    getInlineTextQuestions(notes);
+
+    expect(notes.questions[0].content)
+      .toBe("Choose ______ holidays in summer");
+  });
+
+  it("rejects prompts belonging to another GAP", () => {
+    expect(
+      getInlineTextQuestions({
+        ...notes,
+        questions: [
+          question(1, {
+            content: "Need to be quite ______",
+          }),
+          notes.questions[1],
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it("rejects additional meaningful instructions", () => {
+    expect(
+      getInlineTextQuestions({
+        ...notes,
+        questions: [
+          question(1, {
+            content:
+              "Choose ______ holidays in summer. Explain why.",
+          }),
+          notes.questions[1],
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it("rejects prompts with multiple blank placeholders", () => {
+    expect(
+      getInlineTextQuestions({
+        ...notes,
+        questions: [
+          question(1, {
+            content: "Choose ______ holidays in ______",
+          }),
+          notes.questions[1],
+        ],
+      }),
+    ).toBeNull();
+  });
+
+  it("supports punctuation and whitespace normalization", () => {
+    expect(
+      getInlineTextQuestions({
+        ...notes,
+        questions: [
+          question(1, {
+            content: "  CHOOSE   ______ holidays in summer. ",
+          }),
+          notes.questions[1],
+        ],
+      })?.size,
+    ).toBe(2);
+  });
+
+  it("keeps unsupported question types unchanged", () => {
+    expect(
+      getInlineTextQuestions({
+        ...notes,
+        questions: [
+          question(1, {
+            type: "SHORT_ANSWER",
+            content: "Choose ______ holidays in summer",
+          }),
+          notes.questions[1],
+        ],
+      }),
+    ).toBeNull();
+  });
+});

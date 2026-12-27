@@ -77,7 +77,31 @@ export function NavigatorDialog({
   return <>
     <dialog className={dialogClass} ref={navigatorDialog} aria-labelledby="navigator-title" onCancel={() => setNavigatorOpen(false)} onClose={() => setNavigatorOpen(false)}>
       <div className={headerClass}><h2 className={titleClass} id="navigator-title">Bảng câu hỏi</h2><button type="button" className={closeButtonClass(listening)} aria-label="Đóng bảng câu hỏi" onClick={() => setNavigatorOpen(false)}><AppIcon name="close" /></button></div>
-      {sections.map((item) => <div key={item.id}><h3 data-workspace-local-spacing="" className="mt-[22px] mb-3 text-[17px] font-semibold leading-[1.5] text-[color:var(--text)]">{listening ? "Section" : "Passage"} {item.order_no}</h3><div className="flex flex-wrap gap-[10px] p-[6px]"><QuestionButtons variant={listening ? "listening" : "reading-dialog"} questions={item.question_groups.flatMap((group) => group.questions)} answers={attempt.answers} flags={attempt.flags} current={activeQuestion} onGo={(question) => goTo(item, question)} /></div></div>)}
+      <div
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-solid border-[color:var(--border)] pb-4 text-xs text-[color:var(--text-muted)]"
+        aria-label="Chú giải trạng thái câu hỏi"
+      >
+        <span className="inline-flex items-center gap-2">
+          <i aria-hidden="true" className="size-3 rounded-[3px] border border-solid border-[color:var(--primary)] bg-[var(--secondary)]" />
+          Đã trả lời
+        </span>
+
+        <span className="inline-flex items-center gap-2">
+          <i aria-hidden="true" className="size-3 rounded-[3px] border border-solid border-[color:var(--control-border)] bg-[var(--surface)]" />
+          Chưa trả lời
+        </span>
+
+        <span className="inline-flex items-center gap-2">
+          <AppIcon name="flag" width="13" height="13" />
+          Đánh dấu xem lại
+        </span>
+
+        <span className="inline-flex items-center gap-2">
+          <i aria-hidden="true" className="size-3 rounded-[3px] border border-solid border-[color:var(--primary)] outline-solid outline-2 outline-offset-1 outline-[color:var(--primary)]" />
+          Câu hiện tại
+        </span>
+      </div>
+      {sections.map((item) => <div key={item.id}><h3 data-workspace-local-spacing="" className="mt-[22px] mb-3 text-[17px] font-semibold leading-[1.5] text-[color:var(--text)]">{listening ? "Part" : "Passage"} {item.order_no}</h3><div className="flex flex-wrap gap-[10px] p-[6px]"><QuestionButtons variant="reading-dialog" questions={item.question_groups.flatMap((group) => group.questions)} answers={attempt.answers} flags={attempt.flags} current={activeQuestion} onGo={(question) => goTo(item, question)} /></div></div>)}
     </dialog>
   </>;
 }
