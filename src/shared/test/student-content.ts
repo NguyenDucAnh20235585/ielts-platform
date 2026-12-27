@@ -13,7 +13,11 @@ import {
   TEST_TYPES,
 } from "./api-enums";
 import { assignNumbers } from "./numbering";
-import { effectiveOptions, parseOptions, type Option } from "./question-options";
+import {
+  effectiveOptions,
+  parseOptions,
+  type Option,
+} from "./question-options";
 
 // --- Rows loaded from the database (never includes answer_keys) -------------
 
@@ -45,6 +49,7 @@ export type GroupRow = {
   id: string;
   section_id: string;
   position: number;
+  title: string | null;
   instructions: string | null;
   content: string | null;
   options: unknown;
@@ -92,6 +97,7 @@ export type StudentQuestion = {
 export type StudentGroup = {
   id: string;
   order_no: number;
+  title: string | null;
   instruction: string | null;
   content: string | null;
   image: MediaUrl | null;
@@ -129,7 +135,10 @@ export type StudentTestVersion = {
   };
 };
 
-export type StudentContent = { test_version: StudentTestVersion; sections: StudentSection[] };
+export type StudentContent = {
+  test_version: StudentTestVersion;
+  sections: StudentSection[];
+};
 
 /** Question data in test order, with numbers and effective rules/options — shared with grading. */
 export type OrderedQuestion = {
@@ -158,14 +167,20 @@ export function orderQuestions(
     const gb = groupById.get(b.question_group_id);
     if (!ga || !gb) throw new Error("Question without a group.");
     return (
-      (sectionPosition.get(ga.section_id) ?? 0) - (sectionPosition.get(gb.section_id) ?? 0) ||
+      (sectionPosition.get(ga.section_id) ?? 0) -
+        (sectionPosition.get(gb.section_id) ?? 0) ||
       ga.position - gb.position ||
       a.position - b.position
     );
   });
 
   const marks = sorted.map((q) => Number(q.max_score));
-  const numbers = assignNumbers(sorted.map((q, i) => ({ marks: marks[i] ?? 1, displayNumber: q.display_number })));
+  const numbers = assignNumbers(
+    sorted.map((q, i) => ({
+      marks: marks[i] ?? 1,
+      displayNumber: q.display_number,
+    })),
+  );
 
   return sorted.map((row, i) => {
     const group = groupById.get(row.question_group_id);
@@ -176,7 +191,12 @@ export function orderQuestions(
       marks: marks[i] ?? 1,
       numbers: numbers[i] ?? [],
       rules: resolveRules(group.rules, row.config),
-      options: effectiveOptions(row.question_type, row.answer_format, row.options, group.options),
+      options: effectiveOptions(
+        row.question_type,
+        row.answer_format,
+        row.options,
+        group.options,
+      ),
     };
   });
 }
@@ -222,17 +242,24 @@ export function buildStudentContent(
       const sectionGroups = groups
         .filter((g) => g.section_id === section.id)
         .sort((a, b) => a.position - b.position)
-        .map((group): StudentGroup => ({
-          id: group.id,
-          order_no: group.position,
-          instruction: group.instructions,
-          content: group.content,
-          image: group.image_object_key ? media(group.image_object_key) : null,
-          options: parseOptions(group.options),
-          rules: toApiRules(resolveRules(group.rules, {})),
-          questions: questionsByGroup.get(group.id) ?? [],
-        }));
-      const allNumbers = sectionGroups.flatMap((g) => g.questions.flatMap((q) => q.numbers));
+        .map(
+          (group): StudentGroup => ({
+            id: group.id,
+            order_no: group.position,
+            title: group.title,
+            instruction: group.instructions,
+            content: group.content,
+            image: group.image_object_key
+              ? media(group.image_object_key)
+              : null,
+            options: parseOptions(group.options),
+            rules: toApiRules(resolveRules(group.rules, {})),
+            questions: questionsByGroup.get(group.id) ?? [],
+          }),
+        );
+      const allNumbers = sectionGroups.flatMap((g) =>
+        g.questions.flatMap((q) => q.numbers),
+      );
       return {
         id: section.id,
         order_no: section.position,
@@ -240,8 +267,13 @@ export function buildStudentContent(
         instruction: section.instructions,
         // Listening transcripts are not shown in Prototype 1.
         content: version.type === "reading" ? section.content : null,
-        audio: section.audio_object_key ? media(section.audio_object_key) : null,
-        numbers: allNumbers.length > 0 ? [Math.min(...allNumbers), Math.max(...allNumbers)] : null,
+        audio: section.audio_object_key
+          ? media(section.audio_object_key)
+          : null,
+        numbers:
+          allNumbers.length > 0
+            ? [Math.min(...allNumbers), Math.max(...allNumbers)]
+            : null,
         question_groups: sectionGroups,
       };
     });

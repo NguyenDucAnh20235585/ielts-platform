@@ -1,6 +1,20 @@
 "use client";
-import { StatusPanel } from "@/frontend/features/student/components/ui";
-import s from "@/frontend/features/student/student.module.css";
-export default function Error({ reset }: { reset: () => void }) {
-  return <div className={s.root}><div className={s.gate}><StatusPanel title="Chưa thể hiển thị trang" description="Thử tải lại trang để tiếp tục." onRetry={reset} /></div></div>;
+
+import { StudentThemeShell, StudentThemeStatus } from "@/frontend/features/student/components/student-theme-shell";
+import { useStudent } from "@/frontend/features/student/state/student-context";
+
+export default function StudentError({ reset }: { reset: () => void }) {
+  const { user, logout } = useStudent();
+
+  return (
+    <StudentThemeShell user={user} onLogout={logout} centered>
+      <StudentThemeStatus
+        error
+        headingAs="h1"
+        title="Chưa thể hiển thị trang"
+        description="Thử tải lại trang để tiếp tục."
+        onRetry={reset}
+      />
+    </StudentThemeShell>
+  );
 }

@@ -48,6 +48,7 @@ export function useAttempt(attemptId: string) {
   const [error, setError] = useState<string | null>(null);
   const [cacheWarning, setCacheWarning] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [unstarted, setUnstarted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [revision, setRevision] = useState(0);
   const mounted = useRef(false);
@@ -267,9 +268,13 @@ export function useAttempt(attemptId: string) {
           return;
         }
         if (data.attempt.status === "CREATED") {
-          router.replace("/student/attempts/" + attemptId + "/prepare");
+          setUnstarted(true);
+          setLoading(false);
+          setError(null);
           return;
         }
+
+        setUnstarted(false);
         dataRef.current = data;
         const loaded: Answers = {};
         data.answers.forEach((row) => {
@@ -511,6 +516,7 @@ export function useAttempt(attemptId: string) {
     error,
     cacheWarning,
     loading,
+    unstarted,
     submitting,
     expired: remaining === 0,
     changeAnswer,

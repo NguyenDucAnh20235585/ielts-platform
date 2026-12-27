@@ -1,3 +1,5 @@
+import { modeLabel, skillLabel } from "@/frontend/features/student/format";
+import { TEST_TYPES } from "@/shared/test/api-enums";
 import type { toAdminTest, toVersionBrief } from "@/shared/admin/admin-views";
 import type { getVersionEditor } from "@/backend/services/admin-versions";
 import type { MeResponse } from "@/shared/auth/me-response";
@@ -22,8 +24,27 @@ export type {
 } from "@/shared/admin/publish-validation";
 export type { StudentContent } from "@/shared/test/student-content";
 
-export const versionUrl = (id: string) =>
-  "/admin/versions/" + encodeURIComponent(id);
+export const testSkills = Object.values(TEST_TYPES).map((value) => ({ value, label: skillLabel(value) }));
+export const testStatusLabels = {
+  DRAFT: "Bản nháp",
+  PUBLISHED: "Đã xuất bản",
+  HIDDEN: "Đang ẩn",
+  ARCHIVED: "Đã lưu trữ",
+} satisfies Record<AdminTest["status"], string>;
+
+export const versionModesLabel = (modes: VersionBrief["modes"]) =>
+  modes.map(modeLabel).join(", ") || "Chưa bật chế độ";
+
+export const isVersionReadOnly = (version: VersionEditor) =>
+  version.status !== "DRAFT" || version.test.status === "ARCHIVED";
+
+const questionQuery = (questionId?: string | null) =>
+  questionId ? "?questionId=" + encodeURIComponent(questionId) : "";
+
+export const versionUrl = (id: string, questionId?: string | null) =>
+  "/admin/versions/" + encodeURIComponent(id) + questionQuery(questionId);
+export const previewUrl = (id: string, questionId?: string | null) =>
+  versionUrl(id) + "/preview" + questionQuery(questionId);
 export const testUrl = (id: string) => "/admin/tests/" + encodeURIComponent(id);
 export const dateLabel = (value: string | null) =>
   value

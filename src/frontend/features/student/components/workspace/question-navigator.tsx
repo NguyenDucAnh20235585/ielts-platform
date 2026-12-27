@@ -5,133 +5,97 @@ import type { useAttempt } from "../../state/use-attempt";
 
 type AttemptState = ReturnType<typeof useAttempt>;
 
-
 export function QuestionNavigator({
-  answered, data, sectionQuestions, attempt,
-  activeQuestion, goTo, section, sections,
-  listening, setNavigatorOpen
+  sectionQuestions,
+  attempt,
+  activeQuestion,
+  goTo,
+  section,
+  sections,
+  disabled,
+  setNavigatorOpen,
+  setSubmitOpen
 }: {
-  answered: number;
-  data: Pick<NonNullable<AttemptState["payload"]>, "test_version">;
   sectionQuestions: StudentQuestion[];
   attempt: Pick<AttemptState, "answers" | "flags">;
   activeQuestion: string | null;
   goTo: (target: StudentSection, question?: StudentQuestion) => void;
   section: StudentSection;
   sections: StudentSection[];
-  listening: boolean;
+  disabled: boolean;
   setNavigatorOpen: (open: boolean) => void;
+  setSubmitOpen: (open: boolean) => void;
 }) {
-  const NavigatorContainer = listening ? "footer" : "div";
+  const currentIndex = sections.findIndex(
+    (item) => item.id === section.id
+  );
 
-  const containerClass = listening
-    ? "flex min-h-[96px] shrink-0 items-center gap-[22px] border-t border-solid border-[color:var(--border)] bg-[var(--surface)] px-7 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] max-[1201px]:gap-4 max-[1201px]:px-5 max-[768px]:min-h-[76px] max-[768px]:justify-between max-[768px]:gap-[10px] max-[768px]:px-4 max-[381px]:gap-2 max-[381px]:px-3 [@media(max-height:600px)]:min-h-[68px] [@media(max-height:600px)]:pt-2 [@media(max-height:600px)]:pb-[max(8px,env(safe-area-inset-bottom))]"
-    : "flex min-h-[48px] min-w-0 shrink-0 flex-nowrap items-center justify-end gap-4 max-[1101px]:justify-between max-[1101px]:gap-2";
-
-  const summaryClass = listening
-    ? "flex shrink-0 flex-col gap-[2px] border-r border-solid border-[color:var(--border)] pr-[22px] max-[1201px]:pr-4 max-[768px]:border-0 max-[768px]:pr-0"
-    : "order-1 flex shrink-0 items-center gap-[6px] whitespace-nowrap border-l border-solid border-[color:var(--border)] pl-[14px] max-[1101px]:pl-[10px]";
-
-  const centerClass = listening
-    ? "min-w-0 flex-1 max-[768px]:hidden"
-    : "order-0 min-w-0 flex-[0_1_auto] overflow-hidden max-[1101px]:flex-1";
-
-  const numbersClass = [
-    "flex min-w-0 items-center overflow-x-auto",
-    "[scrollbar-width:thin]",
-    "[scrollbar-color:var(--control-border)_var(--surface)]",
-    listening ? "gap-[7px] p-[7px]" : "gap-[6px] px-[5px] py-[7px]"
-  ].join(" ");
+  const nextSection =
+    currentIndex >= 0
+      ? sections[currentIndex + 1]
+      : undefined;
 
   const actionClass =
-    "inline-flex min-h-10 shrink-0 items-center justify-center gap-[7px] whitespace-nowrap rounded-[7px] border border-solid border-[color:var(--control-border)] bg-[var(--surface)] px-3 py-[9px] text-[13px] font-medium leading-[1.5] text-[color:var(--text)] enabled:hover:border-[color:var(--brand-accent)] enabled:hover:bg-[var(--surface-hover)] enabled:hover:text-[color:var(--brand-accent)]";
+    "inline-flex min-h-[38px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[5px] border border-solid px-3 py-[6px] text-[13px] font-medium leading-[1.5]";
 
   return (
-    <NavigatorContainer className={containerClass}>
-      <div className={summaryClass}>
-        <strong className={[
-          "whitespace-nowrap font-semibold leading-[1.4] tabular-nums",
-          listening
-            ? "text-[23px] text-[color:var(--primary)] max-[768px]:text-xl"
-            : "text-sm text-[color:var(--text)]"
-        ].join(" ")}>
-          {answered}
-          <span className="text-[13px] font-normal leading-[1.5] text-[color:var(--text-muted)]">
-            {" / "}{data.test_version.question_count}
-          </span>
-        </strong>
+    <footer
+      data-workspace-footer=""
+      className="flex min-w-0 shrink-0 items-center border-t border-solid border-[color:var(--border)] bg-[var(--background)]"
+    >
+      <nav
+        data-workspace-question-strip=""
+        className="flex min-w-0 flex-1 items-center gap-[7px] overflow-x-auto p-[7px] [scrollbar-width:thin] [scrollbar-color:var(--control-border)_transparent]"
+        aria-label="Điều hướng câu hỏi"
+      >
+        <QuestionButtons
+          questions={sectionQuestions}
+          answers={attempt.answers}
+          flags={attempt.flags}
+          current={activeQuestion ?? sectionQuestions[0]?.id ?? null}
+          onGo={(question) => goTo(section, question)}
+          variant="reading-dialog"
+        />
+      </nav>
 
-        <span className={[
-          "font-medium leading-[1.5] text-[color:var(--text-muted)]",
-          listening ? "text-[11px]" : "text-xs"
-        ].join(" ")}>
-          Đã trả lời
-        </span>
-      </div>
-
-      <div className={centerClass}>
-        {listening && (
-          <div className="flex items-center gap-4 px-[5px] pb-1 text-[11px] font-normal leading-[1.5] text-[color:var(--text-muted)] max-[901px]:gap-[10px] [@media(max-height:600px)]:hidden">
-            <span className="inline-flex items-center gap-[5px] whitespace-nowrap">
-              <i className="size-[9px] rounded-[3px] border border-solid border-[color:var(--primary)] bg-[var(--secondary)]" />
-              Đã trả lời
-            </span>
-
-            <span className="inline-flex items-center gap-[5px] whitespace-nowrap">
-              <i className="size-[9px] rounded-[3px] border border-solid border-[color:var(--control-border)] bg-[var(--surface)]" />
-              Chưa trả lời
-            </span>
-
-            <span className="inline-flex items-center gap-[5px] whitespace-nowrap [&>svg]:text-[color:var(--warning)]">
-              <AppIcon name="flag" width="12" height="12" />
-              Xem lại
-            </span>
-
-            <span className="inline-flex items-center gap-[5px] whitespace-nowrap max-[901px]:hidden">
-              <i className="size-[9px] rounded-[3px] border border-solid border-[color:var(--primary)] bg-[var(--primary)]" />
-              Câu hiện tại
-            </span>
-          </div>
-        )}
-
-        <nav
-          className={numbersClass}
-          aria-label="Điều hướng câu hỏi"
+      <div
+        data-workspace-footer-actions=""
+        className="flex shrink-0 items-center gap-2"
+      >
+        <button
+          type="button"
+          className={actionClass + " border-[color:var(--control-border)] bg-[var(--surface)] text-[color:var(--text)] enabled:hover:border-[color:var(--brand-accent)] enabled:hover:bg-[var(--surface-hover)]"}
+          onClick={() => setNavigatorOpen(true)}
+          aria-label="Mở bảng câu hỏi"
+          title="Bảng câu hỏi"
         >
-          <QuestionButtons
-            questions={sectionQuestions}
-            answers={attempt.answers}
-            flags={attempt.flags}
-            current={activeQuestion ?? sectionQuestions[0]?.id ?? null}
-            onGo={(question) => goTo(section, question)}
-            variant={listening ? "listening" : "reading"}
-          />
-        </nav>
+          <AppIcon name="questions" width="18" height="18" />
+          <span data-workspace-board-label="">Bảng câu hỏi</span>
+        </button>
+
+        <button
+          type="button"
+          className={actionClass + " border-[color:var(--primary)] bg-[var(--primary)] text-[color:var(--on-primary)] enabled:hover:bg-[var(--primary-hover)]"}
+          disabled={disabled || currentIndex < 0}
+          aria-label={nextSection
+            ? "Chuyển đến phần tiếp theo"
+            : "Mở xác nhận nộp bài"}
+          title={nextSection
+            ? "Chuyển đến phần tiếp theo"
+            : "Xác nhận nộp bài"}
+          onClick={() => {
+            if (nextSection) {
+              goTo(nextSection);
+            } else {
+              setSubmitOpen(true);
+            }
+          }}
+        >
+          Tiếp theo
+          <AppIcon name="arrow" width="16" height="16" />
+        </button>
       </div>
-
-      {listening && (
-        <>
-          <button
-            type="button"
-            className={actionClass + " hidden max-[768px]:inline-flex max-[768px]:gap-[6px] max-[768px]:text-[11px] max-[381px]:px-2"}
-            onClick={() => setNavigatorOpen(true)}
-          >
-            <AppIcon name="questions" width="18" height="18" />
-            Bảng câu hỏi
-          </button>
-
-          <button
-            type="button"
-            className={actionClass + " max-[901px]:px-[9px] max-[901px]:text-[11px] max-[381px]:gap-[5px] max-[381px]:px-2"}
-            disabled={sections.indexOf(section) >= sections.length - 1}
-            onClick={() => goTo(sections[sections.indexOf(section) + 1])}
-          >
-            Section kế tiếp
-            <AppIcon name="arrow" width="16" height="16" />
-          </button>
-        </>
-      )}
-    </NavigatorContainer>
+    </footer>
   );
 }
 
@@ -179,7 +143,7 @@ export function QuestionButtons({
       const colorClass = reading
         ? answered
           ? "border-[color:var(--primary)] bg-[var(--primary)] font-semibold text-[color:var(--on-primary)] hover:bg-[var(--primary-hover)]"
-          : "border-[color:var(--control-border)] bg-[var(--surface)] font-medium text-[color:var(--text)] hover:bg-[var(--surface-hover)]"
+          : "border-[color:var(--control-border)] bg-transparent font-medium text-[color:var(--text)] hover:bg-[var(--surface-hover)]"
         : active
           ? readingDialog
             ? answered
@@ -192,12 +156,12 @@ export function QuestionButtons({
 
       const currentClass = active && (reading || readingDialog)
         ? reading
-          ? "outline-solid outline-2 outline-offset-2 outline-[color:var(--primary)]"
+          ? "outline-solid outline-2 outline-offset-1 outline-[color:var(--primary)]"
           : "outline-solid outline-2 outline-offset-1 outline-[color:var(--primary)]"
         : "outline-none";
 
       const focusClass = reading
-        ? "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[color:var(--primary)]"
+        ? "focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[color:var(--brand-accent)]"
         : readingDialog
           ? "focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-[color:var(--brand-accent)]"
           : "focus-visible:outline-solid focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-[color:var(--brand-accent)]";

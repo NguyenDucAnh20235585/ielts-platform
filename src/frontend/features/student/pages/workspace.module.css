@@ -1,17 +1,21 @@
 .workspace :is(h1, h2, h3, p):where(:not([data-workspace-local-spacing], [data-workspace-markdown] *)) {
   margin: 0;
 }
+
 .workspace svg {
   flex-shrink: 0;
 }
+
 .workspace button:disabled {
   cursor: not-allowed;
   opacity: 0.55;
 }
+
 .workspace :is(button, a, input, select):where(:not([data-workspace-local-focus])):focus-visible {
   outline: 3px solid var(--brand-accent);
   outline-offset: 4px;
 }
+
 @media (prefers-reduced-motion: no-preference) {
   :global([data-theme-ready="true"]) .workspace {
     transition:
@@ -21,13 +25,274 @@
   }
 }
 
-@media (min-width: 768px) and (min-height: 480px) {
-  :global(html):has(.workspace:not(.listeningWorkspace)),
-  :global(body):has(.workspace:not(.listeningWorkspace)) {
-    overflow: hidden;
+:global(html):has(.workspace),
+:global(body):has(.workspace) {
+  overflow: hidden;
+}
+
+.workspace {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* RC03.4: shared workspace chrome */
+
+.workspace > [data-workspace-header] {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  min-height: 60px;
+  gap: 12px;
+  padding: 6px 20px;
+}
+
+.workspace [data-workspace-title],
+.workspace [data-workspace-actions] {
+  min-width: 0;
+}
+
+.workspace [data-workspace-actions] {
+  justify-self: stretch;
+}
+
+.workspace > [data-workspace-section-tabs] {
+  min-height: 48px;
+  gap: 12px;
+  padding-inline: 20px;
+}
+
+.workspace [data-workspace-section-tabs] button {
+  min-height: 46px;
+  padding: 6px 12px;
+}
+
+.workspace > [data-workspace-footer] {
+  min-height: 56px;
+  gap: 12px;
+  padding: 4px 20px;
+  padding-bottom: max(4px, env(safe-area-inset-bottom));
+}
+
+.workspace [data-workspace-question-strip] {
+  overscroll-behavior-x: contain;
+}
+
+.workspace [data-workspace-footer-actions] {
+  flex-shrink: 0;
+}
+
+/* Reading adaptive content layout: preserved. */
+
+.workspace[data-adaptive-layout] [data-adaptive-main] {
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.workspace[data-adaptive-layout="horizontal"] [data-adaptive-main] {
+  grid-template-columns:
+    minmax(0, var(--passage-width, 50fr))
+    12px
+    minmax(0, var(--questions-width, 50fr));
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.workspace[data-adaptive-layout="vertical"] [data-adaptive-main] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows:
+    minmax(0, var(--passage-width, 50fr))
+    20px
+    minmax(0, var(--questions-width, 50fr));
+}
+
+.workspace[data-adaptive-layout] [data-adaptive-main] > :is(section, div[role="region"]) {
+  min-width: 0;
+  min-height: 0;
+  width: auto;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.workspace[data-adaptive-layout="vertical"] [data-adaptive-main] > :is(section, div[role="region"]) {
+  padding: 14px 18px 24px;
+}
+
+@media (pointer: coarse) {
+  .workspace[data-adaptive-layout="horizontal"] [data-adaptive-main] {
+    grid-template-columns:
+      minmax(0, var(--passage-width, 50fr))
+      20px
+      minmax(0, var(--questions-width, 50fr));
+  }
+}
+
+/* Listening content: single scroll region. */
+
+.listeningWorkspace > main {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.listeningWorkspace > main > [role="region"] {
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-color: var(--control-border) transparent;
+}
+
+/* Reduce chrome density, not exam typography. */
+
+@media (max-width: 1100px) {
+  .workspace [data-workspace-mode-label] {
+    display: none;
   }
 
-  .workspace:not(.listeningWorkspace) {
-    min-height: 0;
+  .workspace [data-workspace-save] > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 899px), (max-height: 600px) {
+  .workspace > [data-workspace-header] {
+    min-height: 44px;
+    padding: 3px 10px;
+    gap: 6px;
+  }
+
+  .workspace [data-workspace-title],
+  .workspace [data-workspace-actions] {
+    gap: 6px;
+  }
+
+  .workspace [data-workspace-title] h1 {
+    font-size: 13px;
+  }
+
+  .workspace [data-workspace-timer] strong {
+    font-size: 18px;
+  }
+
+  .workspace [data-workspace-mode-label] {
+    display: none;
+  }
+
+  .workspace > [data-workspace-section-tabs] {
+    min-height: 38px;
+    gap: 8px;
+    padding-inline: 8px;
+  }
+
+  .workspace [data-workspace-section-tabs] button {
+    min-height: 38px;
+    padding: 4px 8px;
+  }
+
+  .workspace > [data-workspace-footer] {
+    min-height: 44px;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+
+  .workspace [data-workspace-question-strip] {
+    padding-block: 5px;
+  }
+
+  .workspace[data-adaptive-layout] [data-adaptive-main] > :is(section, div[role="region"]),
+  .listeningWorkspace > main > [role="region"] {
+    padding: 12px 16px 24px;
+  }
+
+  .workspace[data-adaptive-layout] [data-adaptive-main] > section h2[data-workspace-local-spacing] {
+    margin-bottom: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .workspace [data-workspace-board-label] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .workspace [data-workspace-footer-actions] {
+    gap: 6px;
+  }
+
+  .workspace [data-workspace-footer-actions] > button {
+    padding-inline: 9px;
+    font-size: 12px;
+  }
+
+  .workspace [data-workspace-question-strip] button {
+    min-width: 34px;
+    min-height: 34px;
+  }
+}
+
+@media (max-width: 599px) {
+  .workspace > [data-workspace-header] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    row-gap: 2px;
+  }
+
+  .workspace [data-workspace-title] {
+    grid-column: 1 / -1;
+  }
+
+  .workspace [data-workspace-timer] {
+    justify-content: flex-start;
+  }
+
+  .workspace [data-workspace-timer] svg {
+    display: none;
+  }
+
+  .workspace [data-workspace-actions] {
+    justify-content: flex-end;
+  }
+
+  .workspace [data-workspace-section-tabs] button {
+    font-size: 12px;
+  }
+}
+
+/* Short landscape: preserve usable exam content. */
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .workspace > [data-workspace-header] {
+    min-height: 40px;
+    padding-block: 2px;
+  }
+
+  .workspace > [data-workspace-footer] {
+    min-height: 44px;
+    padding-block: 2px;
+    padding-bottom: max(2px, env(safe-area-inset-bottom));
+  }
+
+  .workspace[data-adaptive-layout] [data-adaptive-main] > :is(section, div[role="region"]),
+  .listeningWorkspace > main > [role="region"] {
+    padding: 8px 12px 16px;
+  }
+
+  .workspace[data-adaptive-layout] [data-adaptive-main] > section h2[data-workspace-local-spacing] {
+    margin-bottom: 8px;
   }
 }
