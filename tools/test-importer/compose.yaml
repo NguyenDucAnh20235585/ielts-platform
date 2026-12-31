@@ -1,0 +1,13 @@
+# docker compose up -d --build   (start.bat does this)
+services:
+  importer:
+    build: .
+    image: ielts-test-importer:local
+    ports:
+      - "127.0.0.1:8765:8765"          # reachable from this computer only
+    volumes:
+      # Books, page images and results live outside the repo (copyright, OI-26).
+      - ${IMPORTER_DATA:-../../../ocr-output}:/work/ocr-output
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # optional local AI (Ollama) on this computer
+    restart: "no"

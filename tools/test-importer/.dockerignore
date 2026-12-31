@@ -1,0 +1,8 @@
+.env
+out/
+tests/
+**/__pycache__
+.pytest_cache
+*.pdf
+*.mp3
+*.png
