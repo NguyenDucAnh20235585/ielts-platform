@@ -1,0 +1,870 @@
+{
+ "test": {
+  "title": "Sample Listening (original content)",
+  "type": "LISTENING",
+  "description": null
+ },
+ "sections": [
+  {
+   "title": "Part 1",
+   "instruction": null,
+   "content": null,
+   "audio_object_key": null,
+   "groups": [
+    {
+     "instruction": "**Questions 1–10**\n\nComplete the notes below.\n\nWrite ONE WORD AND/OR A NUMBER for each answer.",
+     "content": "Riverside Community Garden\nExample\nMeeting day: Saturday\n- Location: behind the {{gap:1}}\n- Yearly membership: £ {{gap:2}}\n- Bring your own {{gap:3}} and gloves\n- Tools are kept in the {{gap:4}}\n- Contact person: Maria {{gap:5}}\n- Next open day: {{gap:6}} May\n- Children must be over {{gap:7}} years old\n- Vegetables are sold at the {{gap:8}}\n- Money is spent on new {{gap:9}}\n- Newsletter comes out every {{gap:10}}",
+     "options": null,
+     "rules": {
+      "max_words": 1,
+      "allow_number": true
+     },
+     "image_object_key": null,
+     "questions": [
+      {
+       "number": 1,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Location: behind the ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "church"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 2,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Yearly membership: £ ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "35"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 3,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Bring your own ______ and gloves",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "spade"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 4,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Tools are kept in the ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "shed"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 5,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Contact person: Maria ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "Cole"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 6,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Next open day: ______ May",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "14"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 7,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Children must be over ______ years old",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "10"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 8,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Vegetables are sold at the ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "gate"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 9,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Money is spent on new ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "seeds"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 10,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Newsletter comes out every ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "month"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Part 2",
+   "instruction": null,
+   "content": null,
+   "audio_object_key": null,
+   "groups": [
+    {
+     "instruction": "**Questions 11–14**\n\nChoose the correct letter, A, B or C.",
+     "content": null,
+     "options": null,
+     "rules": null,
+     "image_object_key": null,
+     "questions": [
+      {
+       "number": 11,
+       "type": "MCQ_SINGLE",
+       "answer_format": "CHOICE",
+       "content": "What is the main aim of the town cycle scheme?",
+       "options": [
+        {
+         "key": "A",
+         "text": "to reduce traffic in the centre"
+        },
+        {
+         "key": "B",
+         "text": "to improve the health of workers"
+        },
+        {
+         "key": "C",
+         "text": "to save money on buses"
+        }
+       ],
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "A"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 12,
+       "type": "MCQ_SINGLE",
+       "answer_format": "CHOICE",
+       "content": "Bikes can be borrowed for up to",
+       "options": [
+        {
+         "key": "A",
+         "text": "two hours."
+        },
+        {
+         "key": "B",
+         "text": "one day."
+        },
+        {
+         "key": "C",
+         "text": "one week."
+        }
+       ],
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "B"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 13,
+       "type": "MCQ_SINGLE",
+       "answer_format": "CHOICE",
+       "content": "Riders must first",
+       "options": [
+        {
+         "key": "A",
+         "text": "pay a deposit."
+        },
+        {
+         "key": "B",
+         "text": "watch a safety video."
+        },
+        {
+         "key": "C",
+         "text": "show a driving licence."
+        }
+       ],
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "B"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 14,
+       "type": "MCQ_SINGLE",
+       "answer_format": "CHOICE",
+       "content": "The scheme will be extended to",
+       "options": [
+        {
+         "key": "A",
+         "text": "the university."
+        },
+        {
+         "key": "B",
+         "text": "the hospital."
+        },
+        {
+         "key": "C",
+         "text": "the railway station."
+        }
+       ],
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "C"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      }
+     ]
+    },
+    {
+     "instruction": "**Questions 15–20**\n\nWhat does the speaker say about each of the following places?\n\nChoose SIX answers from the box and write the correct letter, A–G, next to Questions 15–20.",
+     "content": null,
+     "options": [
+      {
+       "key": "A",
+       "text": "has recently been repainted"
+      },
+      {
+       "key": "B",
+       "text": "is closed on Mondays"
+      },
+      {
+       "key": "C",
+       "text": "has free parking"
+      },
+      {
+       "key": "D",
+       "text": "offers guided tours"
+      },
+      {
+       "key": "E",
+       "text": "needs more volunteers"
+      },
+      {
+       "key": "F",
+       "text": "has a new café"
+      },
+      {
+       "key": "G",
+       "text": "is only open in summer"
+      }
+     ],
+     "rules": null,
+     "image_object_key": null,
+     "questions": [
+      {
+       "number": 15,
+       "type": "MATCHING_FEATURES",
+       "answer_format": "CHOICE",
+       "content": "the library …………………",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "F"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 16,
+       "type": "MATCHING_FEATURES",
+       "answer_format": "CHOICE",
+       "content": "the old mill …………………",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "D"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 17,
+       "type": "MATCHING_FEATURES",
+       "answer_format": "CHOICE",
+       "content": "the sports hall …………………",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "B"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 18,
+       "type": "MATCHING_FEATURES",
+       "answer_format": "CHOICE",
+       "content": "the museum …………………",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "A"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 19,
+       "type": "MATCHING_FEATURES",
+       "answer_format": "CHOICE",
+       "content": "the boat house …………………",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "G"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 20,
+       "type": "MATCHING_FEATURES",
+       "answer_format": "CHOICE",
+       "content": "the market hall …………………",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "choice": "E"
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Part 3",
+   "instruction": null,
+   "content": null,
+   "audio_object_key": null,
+   "groups": [
+    {
+     "instruction": "**Questions 21–22**\n\nChoose TWO letters, A–E.\n\nWhich TWO problems did the students have with their survey?",
+     "content": null,
+     "options": null,
+     "rules": null,
+     "image_object_key": null,
+     "questions": [
+      {
+       "number": 21,
+       "type": "MCQ_MULTI",
+       "answer_format": "MULTI_CHOICE",
+       "content": "Questions 21–22",
+       "options": [
+        {
+         "key": "A",
+         "text": "too few people replied"
+        },
+        {
+         "key": "B",
+         "text": "the questions were unclear"
+        },
+        {
+         "key": "C",
+         "text": "the deadline was too short"
+        },
+        {
+         "key": "D",
+         "text": "the software stopped working"
+        },
+        {
+         "key": "E",
+         "text": "some answers were lost"
+        }
+       ],
+       "config": {
+        "select_count": 2
+       },
+       "answer_key": {
+        "correct_answer": {
+         "choices": [
+          "A",
+          "E"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      }
+     ]
+    },
+    {
+     "instruction": "**Questions 23–24**\n\nChoose TWO letters, A–E.\n\nWhich TWO changes will they make to their report?",
+     "content": null,
+     "options": null,
+     "rules": null,
+     "image_object_key": null,
+     "questions": [
+      {
+       "number": 23,
+       "type": "MCQ_MULTI",
+       "answer_format": "MULTI_CHOICE",
+       "content": "Questions 23–24",
+       "options": [
+        {
+         "key": "A",
+         "text": "add more charts"
+        },
+        {
+         "key": "B",
+         "text": "shorten the introduction"
+        },
+        {
+         "key": "C",
+         "text": "include interview quotes"
+        },
+        {
+         "key": "D",
+         "text": "remove the second survey"
+        },
+        {
+         "key": "E",
+         "text": "compare results with last year"
+        }
+       ],
+       "config": {
+        "select_count": 2
+       },
+       "answer_key": {
+        "correct_answer": {
+         "choices": [
+          "C",
+          "E"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      }
+     ]
+    },
+    {
+     "instruction": "**Questions 25–30**\n\nComplete the sentences below.\n\nWrite ONE WORD ONLY for each answer.",
+     "content": null,
+     "options": null,
+     "rules": {
+      "max_words": 1,
+      "allow_number": false
+     },
+     "image_object_key": null,
+     "questions": [
+      {
+       "number": 25,
+       "type": "SENTENCE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "The tutor suggests reading an article about {{gap}} habits.",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "sleep"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 26,
+       "type": "SENTENCE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "The students will meet again in the {{gap}}",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "library"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 27,
+       "type": "SENTENCE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "Their final report must include a {{gap}} of sources.",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "list"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 28,
+       "type": "SENTENCE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "The presentation should last no longer than {{gap}} minutes.",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "ten",
+          "10"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 29,
+       "type": "SENTENCE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "Each student will describe one {{gap}} of the project.",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "stage"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 30,
+       "type": "SENTENCE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "They plan to ask a {{gap}} for feedback.",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "lecturer"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Part 4",
+   "instruction": null,
+   "content": null,
+   "audio_object_key": null,
+   "groups": [
+    {
+     "instruction": "**Questions 31–40**\n\nComplete the notes below.\n\nWrite ONE WORD ONLY for each answer.",
+     "content": "Urban bees\n- Bees in cities often live on {{gap:31}}\n- City gardens offer a wide {{gap:32}} of flowers\n- Bees need a steady supply of {{gap:33}}\n- Pollution can damage their {{gap:34}}\n- Some councils now plant flowers beside {{gap:35}}\n- Beekeepers must register with the {{gap:36}}\n- Honey from cities may contain less {{gap:37}}\n- Rooftop hives are checked every {{gap:38}}\n- Researchers attach tiny {{gap:39}} to some bees\n- The project will finish in {{gap:40}}",
+     "options": null,
+     "rules": {
+      "max_words": 1,
+      "allow_number": false
+     },
+     "image_object_key": null,
+     "questions": [
+      {
+       "number": 31,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Bees in cities often live on ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "roofs"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 32,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- City gardens offer a wide ______ of flowers",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "range"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 33,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Bees need a steady supply of ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "water"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 34,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Pollution can damage their ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "wings"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 35,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Some councils now plant flowers beside ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "roads"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 36,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Beekeepers must register with the ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "council"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 37,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Honey from cities may contain less ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "sugar"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 38,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Rooftop hives are checked every ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "week"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 39,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- Researchers attach tiny ______ to some bees",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "sensors"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      },
+      {
+       "number": 40,
+       "type": "NOTE_COMPLETION",
+       "answer_format": "TEXT",
+       "content": "- The project will finish in ______",
+       "options": null,
+       "config": null,
+       "answer_key": {
+        "correct_answer": {
+         "accepted": [
+          "spring"
+         ]
+        },
+        "grading_config": null,
+        "explanation": null
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "flags": []
+}
